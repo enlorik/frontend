@@ -1,5 +1,5 @@
 """Measure the independent renderer only, with the reference loaded after rendering."""
-import argparse, io, json, os, re
+import argparse, hashlib, io, json, os, re
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -22,6 +22,19 @@ def render(html):
         assert page.locator('.seg2').get_attribute('aria-pressed') == 'true'
         page.locator('.sw1').click()
         assert page.locator('.sw1').get_attribute('aria-checked') == 'false'
+        page.locator('.sw2').click()
+        assert page.locator('.sw2').get_attribute('aria-checked') == 'false'
+        page.locator('.opt2').click()
+        assert page.locator('.opt2').get_attribute('aria-pressed') == 'true'
+        page.locator('.tab3').click()
+        assert 'tab-active' in page.locator('.tab3').get_attribute('class')
+        page.locator('.slider-input').fill('25')
+        assert page.locator('.thumb').evaluate('(e) => parseFloat(e.style.left)') == 56
+        for width in (375, 600, 1024):
+            page.set_viewport_size({'width':width,'height':900})
+            box = page.locator('#frame').bounding_box()
+            assert abs(box['width'] - min(width,768)) < 1
+            assert page.locator('.sw2').bounding_box()['x'] >= 0
         browser.close()
         return np.asarray(Image.open(io.BytesIO(screenshot)).convert('RGB'))
 def metrics(ref, actual):
@@ -35,7 +48,11 @@ def main():
     parser.add_argument('--compare',type=Path)
     args=parser.parse_args()
     actual=render(args.html.read_text())
-    ref=np.asarray(Image.open(ROOT/'reference/original.jpeg').convert('RGB'))
+    raw=(ROOT/'reference/original.jpeg').read_bytes()
+    blob=hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest()
+    if blob != '325760690b72e20ac0a4a2011208a2310eddc68f':
+        raise ValueError(f'Immutable reference changed: {blob}')
+    ref=np.asarray(Image.open(io.BytesIO(raw)).convert('RGB'))
     m=metrics(ref,actual); args.out.mkdir(parents=True,exist_ok=True)
     Image.fromarray(actual).save(args.out/'render.png')
     Image.fromarray(np.minimum(np.abs(ref.astype(np.int16)-actual.astype(np.int16))*5,255).astype(np.uint8)).save(args.out/'diff.png')
