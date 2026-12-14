@@ -87,7 +87,12 @@ def main():
     if blob != '325760690b72e20ac0a4a2011208a2310eddc68f':
         raise ValueError(f'Immutable reference changed: {blob}')
     ref=np.asarray(Image.open(io.BytesIO(raw)).convert('RGB'))
-    m=metrics(ref,actual); args.out.mkdir(parents=True,exist_ok=True)
+    m=metrics(ref,actual)
+    # Fixed before tuning: first 80 rows are bare paper above all seven panels.
+    paper_rows = slice(0, 80)
+    paper_error = ref[paper_rows].astype(np.int16) - actual[paper_rows].astype(np.int16)
+    m['top_paper_MAE'] = float(np.abs(paper_error).mean())
+    args.out.mkdir(parents=True,exist_ok=True)
     Image.fromarray(actual).save(args.out/'render.png')
     Image.fromarray(np.minimum(np.abs(ref.astype(np.int16)-actual.astype(np.int16))*5,255).astype(np.uint8)).save(args.out/'diff.png')
     (args.out/'metrics.json').write_text(json.dumps(m,indent=2)+'\n');print(json.dumps(m,indent=2))
@@ -100,7 +105,7 @@ def main():
             base = np.asarray(base_image.convert('RGB'))
         save_comparison(ref, base, actual, prev, m, args.out/'comparison.png')
         summary+='\nVisual comparison: open the glass-accuracy artifact and view comparison.png.\n'
-        summary+='\nSame-environment comparison with base branch:\n\n'+''.join(f'- {k}: {m[k]-prev[k]:+.5f}\n' for k in ('exact_pixels_percent','within_5_percent','MAE','SSIM'))
+        summary+='\nSame-environment comparison with base branch:\n\n'+''.join(f'- {k}: {m[k]-prev[k]:+.5f}\n' for k in ('exact_pixels_percent','within_5_percent','MAE','SSIM','top_paper_MAE') if k in prev)
         failed=m['MAE']>prev['MAE']+0.02 or m['SSIM']<prev['SSIM']-0.0005 or m['within_5_percent']<prev['within_5_percent']-0.2 or m['exact_pixels_percent']<prev['exact_pixels_percent']-0.2
         if failed: summary+='\n**Regression guard failed.**\n'
     if os.getenv('GITHUB_STEP_SUMMARY'):
