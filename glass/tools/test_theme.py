@@ -62,6 +62,14 @@ def main():
                 assert layer.evaluate("(e)=>getComputedStyle(e).padding") == '1px'
         for channel in page.locator('.glass-rim-channel').all():
             assert channel.evaluate("(e)=>e.previousElementSibling.classList.contains('glass-rim-depth') && e.nextElementSibling.classList.contains('glass-glint')")
+        # Reusable optical joints retain native layout and do not intercept interaction.
+        for klass, height in [('glass-joint-recessed', 3), ('glass-joint-raised', 2)]:
+            joint = page.locator('.'+klass)
+            assert joint.count() == 1
+            assert joint.get_attribute('aria-hidden') == 'true'
+            assert joint.evaluate("(e)=>getComputedStyle(e).pointerEvents") == 'none'
+            assert abs(joint.bounding_box()['height'] - height) < 0.1
+            assert joint.evaluate("(e)=>getComputedStyle(e).backgroundImage.startsWith('linear-gradient(')")
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');

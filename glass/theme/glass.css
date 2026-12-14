@@ -52,3 +52,8 @@
 .glass-occlusion{background:radial-gradient(ellipse calc(var(--edge-radius)*0.8) calc(var(--edge-radius)*0.8) at calc(100% - var(--edge-radius)*.15) calc(var(--edge-radius)*.15),rgba(var(--edge-rgb),0.24),transparent),linear-gradient(180deg,rgba(var(--edge-rgb),0.12),transparent 7px),linear-gradient(90deg,rgba(115,142,155,0),transparent 7px)}
 .glass-surface:before{left:2px;top:2px;border-top-color:rgba(var(--edge-rgb),0.09)}
 .glass-surface:after{left:5px;top:3px}
+
+/* Geometry-independent internal optical joints. Position them in caller layout. */
+.glass-joint{display:block;box-sizing:border-box;height:2px;background:linear-gradient(90deg,#c8d6cf77,#fff9 50%,#d1dcd588);pointer-events:none}
+.glass-joint-recessed{height:3px;background:linear-gradient(180deg,rgba(255,255,255,0.12) 0%,rgba(255,255,255,0.12) 50%,rgba(99,142,131,0.2) 100%);box-shadow:0 3px 6px 1px rgba(89,139,125,0.2),0 -1px 2px rgba(255,255,255,.18)}
+.glass-joint-raised{box-shadow:0 1px 3px #fff8,0 -1px 2px rgba(255,255,255,0.2)}
