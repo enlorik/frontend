@@ -60,6 +60,7 @@ def regional_metrics(ref, actual):
     top = left.copy()
     bottom = left.copy()
     top_right = left.copy()
+    nearest_surface = np.full(xx.shape, np.inf)
     for x, y, w, h, r in [(49,104,313,351,33),(397,103,323,319,32),
                          (49,492,313,117,31),(397,469,321,138,32),
                          (49,661,174,184,20),(249,644,194,276,35),
@@ -67,6 +68,7 @@ def regional_metrics(ref, actual):
         qx = np.abs(xx+.5-x-w/2)-(w/2-r)
         qy = np.abs(yy+.5-y-h/2)-(h/2-r)
         dist = np.hypot(np.maximum(qx,0),np.maximum(qy,0))+np.minimum(np.maximum(qx,qy),0)-r
+        nearest_surface = np.minimum(nearest_surface, dist)
         left |= (abs(dist)<=6)&(xx<x+9)&(yy>y+r)&(yy<y+h-r)
         corner |= (abs(dist)<=7)&(xx>x+w-r)&(yy>y+h-r)
         top |= (abs(dist)<=6)&(yy<y+9)&(xx>x+r)&(xx<x+w-r)
@@ -87,6 +89,7 @@ def regional_metrics(ref, actual):
         'top_rim_MAE': float(diff[top].mean()),
         'bottom_rim_MAE': float(diff[bottom].mean()),
         'top_right_corner_MAE': float(diff[top_right].mean()),
+        'exterior_shadow_MAE': float(diff[(nearest_surface > 2) & (nearest_surface < 65)].mean()),
     }
 
 def save_comparison(ref, base, actual, prev, current, destination):
