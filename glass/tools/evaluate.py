@@ -32,8 +32,18 @@ def render(html):
         assert abs(page.locator('.thumb').evaluate('(e) => parseFloat(e.style.left)') - 56) < 0.001
         for width in (375, 600, 1024):
             page.set_viewport_size({'width':width,'height':900})
+            expected_width = min(width, 768)
+            # set_viewport_size can return before the browser dispatches resize.
+            page.wait_for_function(
+                """expected => {
+                    const frame = document.querySelector('#frame');
+                    return frame && Math.abs(frame.getBoundingClientRect().width - expected) < 1;
+                }""",
+                arg=expected_width,
+                timeout=3000,
+            )
             box = page.locator('#frame').bounding_box()
-            assert abs(box['width'] - min(width,768)) < 1
+            assert box is not None and abs(box['width'] - expected_width) < 1
             assert page.locator('.sw2').bounding_box()['x'] >= 0
         browser.close()
         return np.asarray(Image.open(io.BytesIO(screenshot)).convert('RGB'))
