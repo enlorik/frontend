@@ -17,7 +17,7 @@ jobs:
           python-version: '3.12'
       - run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-inter fonts-freefont-ttf fonts-liberation
+          sudo apt-get install -y fonts-inter=4.0+ds-1 fonts-freefont-ttf=20211204+svn4273-2 fonts-liberation=1:2.1.5-3
           pip install -r glass/requirements.txt
           python -m playwright install --with-deps chromium
       - name: Score base branch in same environment
@@ -34,6 +34,8 @@ jobs:
           else
             python glass/tools/evaluate.py
           fi
+      - name: Test reusable theme on unseen layouts
+        run: python glass/tools/test_theme.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
