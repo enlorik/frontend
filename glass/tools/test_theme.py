@@ -1,0 +1,47 @@
+"""Exercise reusable theme without loading the benchmark or reference."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+def main():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(args=['--no-sandbox'])
+        page = browser.new_page(viewport={'width': 768, 'height': 900})
+        # Serve only the three independent theme files via a synthetic origin.
+        assets = {'/': ('demo.html', 'text/html'), '/glass.css': ('glass.css', 'text/css'), '/glass.js': ('glass.js', 'text/javascript')}
+        def route(r):
+            path = r.request.url.removeprefix('https://theme.test')
+            if path not in assets:
+                return r.abort()
+            name, mime = assets[path]
+            r.fulfill(body=(ROOT/'theme'/name).read_text(), content_type=mime)
+        page.route('**/*', route)
+        page.goto('https://theme.test/')
+        page.wait_for_function("document.querySelector('article').style.getPropertyValue('--glass-paint').includes('radial-gradient')")
+        for width in (320, 487, 913, 1280):
+            page.set_viewport_size({'width':width,'height':900})
+            page.evaluate("document.fonts.ready")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            for article in page.locator('article').all():
+                box = article.bounding_box()
+                assert box and box['x'] >= 0 and box['x'] + box['width'] <= width + 1
+            page.get_by_role('button',name='Native control').focus()
+            assert page.get_by_role('button',name='Native control').evaluate("(e)=>e===document.activeElement")
+        result = page.evaluate("""async () => {
+            const {paint,pigment} = await import('/glass.js');
+            const a = document.createElement('article');
+            a.className = 'glass-surface';
+            a.style.width = '137px';
+            a.style.height = '251px';
+            document.body.append(a);
+            paint(a,{lobes:[{x:.2,y:.8,sx:.15,sy:.42,rgb:[120,150,180],alpha:.4}]});
+            let rejects = false;
+            try { pigment({sx:0}); } catch(e) { rejects = e instanceof RangeError; }
+            return {rejects, gradient:getComputedStyle(a).backgroundImage, width:a.offsetWidth,height:a.offsetHeight};
+        }""")
+        assert result['rejects'] and 'radial-gradient' in result['gradient']
+        assert result['width']==137 and result['height']==251
+        browser.close()
+        print('Reusable theme: four unseen viewport widths, native focus, new geometry, custom pigment and invalid-input guard passed.')
+if __name__ == '__main__':
+    main()
