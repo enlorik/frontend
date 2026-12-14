@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from skimage.metrics import structural_similarity
+from scipy.ndimage import binary_dilation
 ROOT = Path(__file__).resolve().parents[1]
 def render(html):
     if re.search(r'data:image|<\s*(img|canvas|svg)\b|\burl\s*\(', html, re.I):
@@ -51,6 +52,34 @@ def metrics(ref, actual):
     if ref.shape != actual.shape: raise ValueError(f'Size mismatch: {ref.shape} vs {actual.shape}')
     d = np.abs(ref.astype(np.int16)-actual.astype(np.int16)); maximum=d.max(axis=2)
     return {'exact_pixels_percent':float(100*np.mean(maximum==0)), 'within_1_percent':float(100*np.mean(maximum<=1)), 'within_5_percent':float(100*np.mean(maximum<=5)), 'MAE':float(d.mean()), 'RMSE':float(np.sqrt(np.mean(d.astype(float)**2))), 'SSIM':float(structural_similarity(ref,actual,channel_axis=2,data_range=255)), 'pixels':int(maximum.size)}
+def regional_metrics(ref, actual):
+    """Fixed reference/geometry masks; report detail scores alongside global metrics."""
+    yy, xx = np.mgrid[:1024, :768]
+    left = np.zeros(xx.shape, dtype=bool)
+    corner = left.copy()
+    for x, y, w, h, r in [(49,104,313,351,33),(397,103,323,319,32),
+                         (49,492,313,117,31),(397,469,321,138,32),
+                         (49,661,174,184,20),(249,644,194,276,35),
+                         (471,638,247,282,41)]:
+        qx = np.abs(xx+.5-x-w/2)-(w/2-r)
+        qy = np.abs(yy+.5-y-h/2)-(h/2-r)
+        dist = np.hypot(np.maximum(qx,0),np.maximum(qy,0))+np.minimum(np.maximum(qx,qy),0)-r
+        left |= (abs(dist)<=6)&(xx<x+9)&(yy>y+r)&(yy<y+h-r)
+        corner |= (abs(dist)<=7)&(xx>x+w-r)&(yy>y+h-r)
+    text_box = (xx>=428)&(xx<710)&(yy>=150)&(yy<270)
+    text_mask = binary_dilation((ref.mean(2)<180)&text_box, iterations=2)&text_box
+    diff = np.abs(ref.astype(np.int16)-actual.astype(np.int16))
+    chroma = np.ptp(actual.astype(np.int16), axis=2)
+    ref_chroma = np.ptp(ref.astype(np.int16), axis=2)
+    return {
+        'text_rgb_MAE': float(diff[text_mask].mean()),
+        'text_chroma_MAE': float(np.abs(chroma-ref_chroma)[text_mask].mean()),
+        'text_mean_channel_spread': float(chroma[text_mask].mean()),
+        'reference_mean_channel_spread': float(ref_chroma[text_mask].mean()),
+        'left_rim_MAE': float(diff[left].mean()),
+        'lower_right_corner_MAE': float(diff[corner].mean()),
+    }
+
 def save_comparison(ref, base, actual, prev, current, destination):
     """Make a full-resolution comparison without altering any scored pixels."""
     if base.shape != ref.shape or actual.shape != ref.shape:
@@ -93,12 +122,19 @@ def main():
     (args.out/'metrics.json').write_text(json.dumps(m,indent=2)+'\n');print(json.dumps(m,indent=2))
     summary='## Glass: independent renderer\n\n| Metric | Value |\n|---|---:|\n'+''.join(f'| {k} | {v:.5f} |\n' for k,v in m.items())
     summary+='\nExact pixel match is the 100% target; SSIM and tolerance are diagnostic, not equivalent.\n'
+    regional = regional_metrics(ref, actual)
+    (args.out/'regional_metrics.json').write_text(json.dumps(regional,indent=2)+'\n')
+    print('Regional metrics:', json.dumps(regional))
+    summary += '\n### Regional diagnostics (fixed reference masks)\n\n'+''.join(f'- {k}: {v:.5f}\n' for k,v in regional.items())
     failed=False
     if args.compare:
         prev=json.loads(args.compare.read_text())
         with Image.open(args.compare.with_name('render.png')) as base_image:
             base = np.asarray(base_image.convert('RGB'))
         save_comparison(ref, base, actual, prev, m, args.out/'comparison.png')
+        base_regional = regional_metrics(ref, base)
+        print('Base regional metrics:', json.dumps(base_regional))
+        summary += '\nRegional deltas (candidate minus base):\n'+''.join(f'- {k}: {v-base_regional[k]:+.5f}\n' for k,v in regional.items())
         summary+='\nVisual comparison: open the glass-accuracy artifact and view comparison.png.\n'
         summary+='\nSame-environment comparison with base branch:\n\n'+''.join(f'- {k}: {m[k]-prev[k]:+.5f}\n' for k in ('exact_pixels_percent','within_5_percent','MAE','SSIM'))
         failed=m['MAE']>prev['MAE']+0.02 or m['SSIM']<prev['SSIM']-0.0005 or m['within_5_percent']<prev['within_5_percent']-0.2 or m['exact_pixels_percent']<prev['exact_pixels_percent']-0.2
