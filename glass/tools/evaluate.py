@@ -2,7 +2,7 @@
 import argparse, hashlib, io, json, os, re
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from skimage.metrics import structural_similarity
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +51,30 @@ def metrics(ref, actual):
     if ref.shape != actual.shape: raise ValueError(f'Size mismatch: {ref.shape} vs {actual.shape}')
     d = np.abs(ref.astype(np.int16)-actual.astype(np.int16)); maximum=d.max(axis=2)
     return {'exact_pixels_percent':float(100*np.mean(maximum==0)), 'within_1_percent':float(100*np.mean(maximum<=1)), 'within_5_percent':float(100*np.mean(maximum<=5)), 'MAE':float(d.mean()), 'RMSE':float(np.sqrt(np.mean(d.astype(float)**2))), 'SSIM':float(structural_similarity(ref,actual,channel_axis=2,data_range=255)), 'pixels':int(maximum.size)}
+def save_comparison(ref, base, actual, prev, current, destination):
+    """Make a full-resolution comparison without altering any scored pixels."""
+    if base.shape != ref.shape or actual.shape != ref.shape:
+        raise ValueError(f'Comparison image shapes differ: {ref.shape}, {base.shape}, {actual.shape}')
+    height, width = ref.shape[:2]
+    gap, header = 12, 72
+    sheet = Image.new('RGB', (3 * width + 4 * gap, height + header + gap), '#f4f1ed')
+    draw = ImageDraw.Draw(sheet)
+    title = ImageFont.load_default(size=20)
+    detail = ImageFont.load_default(size=15)
+    unchanged = np.array_equal(base, actual)
+    panels = [
+        ('Original photo', 'JPEG reference', ref),
+        ('Before | base branch', f"{prev['exact_pixels_percent']:.2f}% exact", base),
+        ('After | this PR', f"{current['exact_pixels_percent']:.2f}% exact"
+         + (' | no visual change' if unchanged else ''), actual),
+    ]
+    for i, (label, note, pixels) in enumerate(panels):
+        x = gap + i * (width + gap)
+        draw.text((x, 13), label, font=title, fill='#242b28')
+        draw.text((x, 41), note, font=detail, fill='#41534c')
+        sheet.paste(Image.fromarray(pixels), (x, header))
+    sheet.save(destination)
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--html',type=Path,default=ROOT/'benchmark/index.html')
@@ -72,6 +96,10 @@ def main():
     failed=False
     if args.compare:
         prev=json.loads(args.compare.read_text())
+        with Image.open(args.compare.with_name('render.png')) as base_image:
+            base = np.asarray(base_image.convert('RGB'))
+        save_comparison(ref, base, actual, prev, m, args.out/'comparison.png')
+        summary+='\nVisual comparison: open the glass-accuracy artifact and view comparison.png.\n'
         summary+='\nSame-environment comparison with base branch:\n\n'+''.join(f'- {k}: {m[k]-prev[k]:+.5f}\n' for k in ('exact_pixels_percent','within_5_percent','MAE','SSIM'))
         failed=m['MAE']>prev['MAE']+0.02 or m['SSIM']<prev['SSIM']-0.0005 or m['within_5_percent']<prev['within_5_percent']-0.2 or m['exact_pixels_percent']<prev['exact_pixels_percent']-0.2
         if failed: summary+='\n**Regression guard failed.**\n'
