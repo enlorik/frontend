@@ -57,8 +57,15 @@
 .panel:after{box-shadow:0 0 2.1px rgba(var(--edge-rgb),.033),inset 3px 2px 2px rgba(255,255,255,0.24)}
 .panel:before{box-shadow:inset 0 0 .5px rgba(var(--edge-rgb),.1),inset 0 -3px 1px rgba(255,255,255,0.34),inset 0 0 2.1px rgba(255,255,255,.188),inset -1px -1px 1px rgba(255,255,255,.3)}
 .panel,.panel.p7{border-bottom-color:rgba(var(--edge-rgb),.10)}
+
+/* Localized specular reflection, not an all-around highlight. */
+.glass-glint{position:absolute;box-sizing:border-box;inset:1px;padding:4px;border-radius:max(0px,calc(var(--edge-radius) - 2px));pointer-events:none;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;mix-blend-mode:screen;background:radial-gradient(ellipse calc(var(--edge-radius)*1.2) calc(var(--edge-radius)*1.2) at calc(100% - var(--edge-radius)*.25) calc(100% - var(--edge-radius)*.25),rgba(255,255,255,.65),transparent)}
+.panel:before{border-right-color:#fff8}
+.panel,.panel.p7{border-left-color:rgba(var(--edge-rgb),.06)}
+.panel:after{border-left-color:#fff4;inset:4px}
+.title,.copy,.label:not(.tab-active){filter:grayscale(.7);will-change:transform}
 </style></head><body><main id="frame"><div id="stage" data-mode="css" aria-label="Glass UI component study">
-<div class="panel p1"></div><div class="panel p2"></div><div class="panel p3"></div><div class="panel p4"></div><div class="panel p5"></div><div class="panel p6"></div><div class="panel p7"></div><div class="lower"></div><div class="division d1"></div><div class="division d2"></div>
+<div class="panel p1"><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p2"><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p3"><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p4"><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p5"><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p6"><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p7"><span class="glass-glint" aria-hidden="true"></span></div><div class="lower"></div><div class="division d1"></div><div class="division d2"></div>
 <div class="control seg"><div class="selected"></div></div><div class="track"><div class="thumb"></div></div><div class="control tabs"></div><div class="control options"></div><div class="control switch"><div class="knob"></div></div><div class="control switch rose"><div class="knob"></div></div>
 
 <div class="labels"><button class="label seg1" aria-pressed="true">Segmented</button><button class="label seg2" aria-pressed="false">Control</button><h1 class="title">Card Title</h1><p class="copy"><span>Lorem ipsum dolor sit amet, consectetur</span><span>adipiscing elit, sed do eiusmod tempor</span><span>incididunt ut labore et dolore magna aliqua.</span></p><input class="slider-input" type="range" min="0" max="100" value="75" aria-label="Slider"><button class="label tab1">Tab 1</button><button class="label tab2">Tab 2</button><button class="label tab3">Tab 3</button><button class="label opt1" aria-pressed="false">Option A</button><button class="label opt2" aria-pressed="false">Option B</button><button class="label sw1" role="switch" aria-checked="true">Switch</button><button class="label sw2" role="switch" aria-checked="true">Switch</button></div>
