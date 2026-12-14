@@ -70,6 +70,22 @@ def main():
             assert joint.evaluate("(e)=>getComputedStyle(e).pointerEvents") == 'none'
             assert abs(joint.bounding_box()['height'] - height) < 0.1
             assert joint.evaluate("(e)=>getComputedStyle(e).backgroundImage.startsWith('linear-gradient(')")
+        # Raised control edges preserve light on top and use material-specific absorption below.
+        control_rims = page.evaluate("""() => {
+            const parent = document.createElement('div');
+            parent.innerHTML = '<div class="glass-selection"></div><div class="glass-knob"></div><div class="glass-rose"><div class="glass-knob"></div></div>';
+            document.body.append(parent);
+            const rims = Array.from(parent.querySelectorAll('.glass-selection,.glass-knob'), e => {
+                const s = getComputedStyle(e);
+                return [s.borderTopColor,s.borderLeftColor,s.borderBottomColor,s.borderRightColor];
+            });
+            parent.remove();
+            return rims;
+        }""")
+        assert control_rims[0] == ['rgba(230, 250, 246, 0.74)', 'rgba(59, 114, 106, 0.4)', 'rgba(59, 114, 106, 0.6)', 'rgba(59, 114, 106, 0.12)']
+        assert control_rims[1][2:] == ['rgba(91, 118, 108, 0.4)'] * 2
+        assert control_rims[2][2:] == ['rgba(153, 111, 101, 0.4)'] * 2
+        assert control_rims[1][:2] == control_rims[2][:2]
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');
