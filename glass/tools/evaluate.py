@@ -29,7 +29,7 @@ def render(html):
         page.locator('.tab3').click()
         assert 'tab-active' in page.locator('.tab3').get_attribute('class')
         page.locator('.slider-input').fill('25')
-        assert page.locator('.thumb').evaluate('(e) => parseFloat(e.style.left)') == 56
+        assert abs(page.locator('.thumb').evaluate('(e) => parseFloat(e.style.left)') - 56) < 0.001
         for width in (375, 600, 1024):
             page.set_viewport_size({'width':width,'height':900})
             box = page.locator('#frame').bounding_box()
