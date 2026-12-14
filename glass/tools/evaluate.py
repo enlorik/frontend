@@ -57,6 +57,9 @@ def regional_metrics(ref, actual):
     yy, xx = np.mgrid[:1024, :768]
     left = np.zeros(xx.shape, dtype=bool)
     corner = left.copy()
+    top = left.copy()
+    bottom = left.copy()
+    top_right = left.copy()
     for x, y, w, h, r in [(49,104,313,351,33),(397,103,323,319,32),
                          (49,492,313,117,31),(397,469,321,138,32),
                          (49,661,174,184,20),(249,644,194,276,35),
@@ -66,6 +69,9 @@ def regional_metrics(ref, actual):
         dist = np.hypot(np.maximum(qx,0),np.maximum(qy,0))+np.minimum(np.maximum(qx,qy),0)-r
         left |= (abs(dist)<=6)&(xx<x+9)&(yy>y+r)&(yy<y+h-r)
         corner |= (abs(dist)<=7)&(xx>x+w-r)&(yy>y+h-r)
+        top |= (abs(dist)<=6)&(yy<y+9)&(xx>x+r)&(xx<x+w-r)
+        bottom |= (abs(dist)<=6)&(yy>y+h-9)&(xx>x+r)&(xx<x+w-r)
+        top_right |= (abs(dist)<=7)&(xx>x+w-r)&(yy<y+r)
     text_box = (xx>=428)&(xx<710)&(yy>=150)&(yy<270)
     text_mask = binary_dilation((ref.mean(2)<180)&text_box, iterations=2)&text_box
     diff = np.abs(ref.astype(np.int16)-actual.astype(np.int16))
@@ -78,6 +84,9 @@ def regional_metrics(ref, actual):
         'reference_mean_channel_spread': float(ref_chroma[text_mask].mean()),
         'left_rim_MAE': float(diff[left].mean()),
         'lower_right_corner_MAE': float(diff[corner].mean()),
+        'top_rim_MAE': float(diff[top].mean()),
+        'bottom_rim_MAE': float(diff[bottom].mean()),
+        'top_right_corner_MAE': float(diff[top_right].mean()),
     }
 
 def save_comparison(ref, base, actual, prev, current, destination):
