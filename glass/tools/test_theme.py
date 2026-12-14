@@ -48,7 +48,7 @@ def main():
             assert occlusion.evaluate("(e)=>getComputedStyle(e).maskComposite.split(',').map(s=>s.trim())") == ['exclude', 'exclude']
             assert occlusion.evaluate("(e)=>getComputedStyle(e).maskClip.split(',').map(s=>s.trim())") == ['content-box', 'border-box']
             assert occlusion.evaluate("(e)=>getComputedStyle(e).padding") == '2px'
-            assert occlusion.evaluate("(e)=>e.nextElementSibling.classList.contains('glass-glint')")
+            assert occlusion.evaluate("(e)=>e.nextElementSibling.classList.contains('glass-rim-depth')")
         # Both new annuli are optional, purely decorative and keep native controls clickable.
         for klass, blend in [('glass-rim-depth','multiply'),('glass-rim-channel','screen')]:
             layers = page.locator('.'+klass)
