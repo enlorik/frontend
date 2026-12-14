@@ -1,0 +1,41 @@
+name: Glass pixel accuracy
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-inter fonts-freefont-ttf fonts-liberation
+          pip install -r glass/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Score base branch in same environment
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git show "$BASE_SHA:glass/benchmark/index.html" > /tmp/base.html
+          python glass/tools/evaluate.py --html /tmp/base.html --out /tmp/glass-base
+      - name: Score independent renderer
+        run: |
+          if [ -f /tmp/glass-base/metrics.json ]; then
+            python glass/tools/evaluate.py --compare /tmp/glass-base/metrics.json
+          else
+            python glass/tools/evaluate.py
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glass-accuracy
+          path: glass/results/
