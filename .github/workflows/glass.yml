@@ -36,6 +36,8 @@ jobs:
           fi
       - name: Test reusable theme on unseen layouts
         run: python glass/tools/test_theme.py
+      - name: Fit offline paper optics and report holdout error
+        run: python glass/tools/fit_paper.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
