@@ -52,6 +52,11 @@
 .panel:before{border-left-color:rgba(var(--edge-rgb),.12)}
 .panel:before{border-bottom-color:#fff3}
 .panel:before{border-right-color:#fff6}
+/* Full-frame fit: pigment-tinted transmission and offset inner reflections. */
+.panel:before{border-bottom-color:color-mix(in srgb, color-mix(in srgb, rgb(var(--edge-rgb)) 15%, white) 25%, transparent)}
+.panel:after{box-shadow:0 0 2.1px rgba(var(--edge-rgb),.033),inset 3px 2px 2px rgba(255,255,255,0.24)}
+.panel:before{box-shadow:inset 0 0 .5px rgba(var(--edge-rgb),.1),inset 0 -3px 1px rgba(255,255,255,0.34),inset 0 0 2.1px rgba(255,255,255,.188),inset -1px -1px 1px rgba(255,255,255,.3)}
+.panel,.panel.p7{border-bottom-color:rgba(var(--edge-rgb),.10)}
 </style></head><body><main id="frame"><div id="stage" data-mode="css" aria-label="Glass UI component study">
 <div class="panel p1"></div><div class="panel p2"></div><div class="panel p3"></div><div class="panel p4"></div><div class="panel p5"></div><div class="panel p6"></div><div class="panel p7"></div><div class="lower"></div><div class="division d1"></div><div class="division d2"></div>
 <div class="control seg"><div class="selected"></div></div><div class="track"><div class="thumb"></div></div><div class="control tabs"></div><div class="control options"></div><div class="control switch"><div class="knob"></div></div><div class="control switch rose"><div class="knob"></div></div>
