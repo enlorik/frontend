@@ -27,6 +27,10 @@ def main():
                 assert box and box['x'] >= 0 and box['x'] + box['width'] <= width + 1
             page.get_by_role('button',name='Native control').focus()
             assert page.get_by_role('button',name='Native control').evaluate("(e)=>e===document.activeElement")
+        control = page.get_by_role('button',name='Native control')
+        assert control.evaluate("(e)=>getComputedStyle(e).borderTopColor") == 'rgba(255, 255, 255, 0.4)'
+        assert control.evaluate("(e)=>getComputedStyle(e, '::after').pointerEvents") == 'none'
+        assert control.evaluate("(e)=>getComputedStyle(e, '::after').borderTopLeftRadius") == '28px'
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');
