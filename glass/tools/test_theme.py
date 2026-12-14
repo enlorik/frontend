@@ -36,7 +36,9 @@ def main():
         for glint in glints.all():
             assert glint.evaluate("(e)=>getComputedStyle(e).pointerEvents") == 'none'
             assert glint.evaluate("(e)=>getComputedStyle(e).mixBlendMode") == 'screen'
-            assert glint.evaluate("(e)=>getComputedStyle(e).maskComposite") == 'exclude'
+            # Chromium serializes one composite operator per mask layer.
+            assert glint.evaluate("(e)=>getComputedStyle(e).maskComposite.split(',').map(s=>s.trim())") == ['exclude', 'exclude']
+            assert glint.evaluate("(e)=>getComputedStyle(e).maskClip.split(',').map(s=>s.trim())") == ['content-box', 'border-box']
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');
