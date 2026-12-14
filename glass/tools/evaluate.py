@@ -79,7 +79,9 @@ def regional_metrics(ref, actual):
     diff = np.abs(ref.astype(np.int16)-actual.astype(np.int16))
     chroma = np.ptp(actual.astype(np.int16), axis=2)
     ref_chroma = np.ptp(ref.astype(np.int16), axis=2)
+    seam = ((yy >= 235) & (yy < 264) | (yy >= 334) & (yy < 366)) & (xx >= 51) & (xx < 360)
     return {
+        'interior_joint_MAE': float(diff[seam].mean()),
         'text_rgb_MAE': float(diff[text_mask].mean()),
         'text_chroma_MAE': float(np.abs(chroma-ref_chroma)[text_mask].mean()),
         'text_mean_channel_spread': float(chroma[text_mask].mean()),
