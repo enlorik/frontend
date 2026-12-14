@@ -45,3 +45,10 @@
 .glass-occlusion{position:absolute;box-sizing:border-box;inset:0px;padding:2px;border-radius:max(0px,calc(var(--edge-radius) - 1px));pointer-events:none;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;mix-blend-mode:multiply;background:radial-gradient(ellipse calc(var(--edge-radius)*.8) calc(var(--edge-radius)*.8) at calc(100% - var(--edge-radius)*.15) calc(var(--edge-radius)*.15),rgba(var(--edge-rgb),0.15),transparent),linear-gradient(180deg,rgba(var(--edge-rgb),0.12),transparent 7px)}
 .glass-copy{color:#343434}
 .glass-heading{color:#383838}
+
+/* Alternating optical bands: outer absorption, cool reflection, inner absorption. */
+.glass-rim-channel{position:absolute;box-sizing:border-box;inset:1px;padding:1px;border-radius:max(0px,calc(var(--edge-radius) - 2px));pointer-events:none;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;background:linear-gradient(180deg,rgba(229,247,252,0.15),transparent 8px),linear-gradient(90deg,rgba(229,247,252,0.15),transparent 8px);mix-blend-mode:screen}
+.glass-rim-depth{position:absolute;box-sizing:border-box;inset:3px;padding:1px;border-radius:max(0px,calc(var(--edge-radius) - 4px));pointer-events:none;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;background:radial-gradient(ellipse calc(var(--edge-radius)*.8) calc(var(--edge-radius)*.8) at calc(100% - var(--edge-radius)*.15) calc(var(--edge-radius)*.15),rgba(145,151,154,0.05),transparent),linear-gradient(180deg,rgba(145,151,154,0.05),transparent 9px),linear-gradient(90deg,rgba(145,151,154,0.23),transparent 9px);mix-blend-mode:multiply}
+.glass-occlusion{background:radial-gradient(ellipse calc(var(--edge-radius)*0.8) calc(var(--edge-radius)*0.8) at calc(100% - var(--edge-radius)*.15) calc(var(--edge-radius)*.15),rgba(var(--edge-rgb),0.24),transparent),linear-gradient(180deg,rgba(var(--edge-rgb),0.12),transparent 7px),linear-gradient(90deg,rgba(115,142,155,0),transparent 7px)}
+.glass-surface:before{left:2px;top:2px;border-top-color:rgba(var(--edge-rgb),0.09)}
+.glass-surface:after{left:5px;top:3px}

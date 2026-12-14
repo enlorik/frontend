@@ -49,6 +49,19 @@ def main():
             assert occlusion.evaluate("(e)=>getComputedStyle(e).maskClip.split(',').map(s=>s.trim())") == ['content-box', 'border-box']
             assert occlusion.evaluate("(e)=>getComputedStyle(e).padding") == '2px'
             assert occlusion.evaluate("(e)=>e.nextElementSibling.classList.contains('glass-glint')")
+        # Both new annuli are optional, purely decorative and keep native controls clickable.
+        for klass, blend in [('glass-rim-depth','multiply'),('glass-rim-channel','screen')]:
+            layers = page.locator('.'+klass)
+            assert layers.count() == 3
+            for layer in layers.all():
+                assert layer.get_attribute('aria-hidden') == 'true'
+                assert layer.evaluate("(e)=>getComputedStyle(e).pointerEvents") == 'none'
+                assert layer.evaluate("(e)=>getComputedStyle(e).mixBlendMode") == blend
+                assert layer.evaluate("(e)=>getComputedStyle(e).maskComposite.split(',').map(s=>s.trim())") == ['exclude', 'exclude']
+                assert layer.evaluate("(e)=>getComputedStyle(e).maskClip.split(',').map(s=>s.trim())") == ['content-box', 'border-box']
+                assert layer.evaluate("(e)=>getComputedStyle(e).padding") == '1px'
+        for channel in page.locator('.glass-rim-channel').all():
+            assert channel.evaluate("(e)=>e.previousElementSibling.classList.contains('glass-rim-depth') && e.nextElementSibling.classList.contains('glass-glint')")
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');
