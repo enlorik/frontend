@@ -40,3 +40,8 @@
 .glass-surface,.glass-surface.glass-rose{border-left-color:rgba(var(--edge-rgb),.06)}
 .glass-surface:after{border-left-color:#fff4;inset:4px}
 .glass-text{filter:grayscale(.7);will-change:transform}
+
+/* Directional absorption, masked to the outer 2px rim; keep Screen glint above. */
+.glass-occlusion{position:absolute;box-sizing:border-box;inset:0px;padding:2px;border-radius:max(0px,calc(var(--edge-radius) - 1px));pointer-events:none;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;mix-blend-mode:multiply;background:radial-gradient(ellipse calc(var(--edge-radius)*.8) calc(var(--edge-radius)*.8) at calc(100% - var(--edge-radius)*.15) calc(var(--edge-radius)*.15),rgba(var(--edge-rgb),0.15),transparent),linear-gradient(180deg,rgba(var(--edge-rgb),0.12),transparent 7px)}
+.glass-copy{color:#343434}
+.glass-heading{color:#383838}
