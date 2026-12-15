@@ -9,7 +9,7 @@ from scipy.ndimage import binary_dilation
 ROOT = Path(__file__).resolve().parents[1]
 def render(html):
     if re.search(r'data:image|<\s*(img|canvas|svg)\b|\burl\s*\(', html, re.I):
-        raise ValueError('Benchmark currently permits only CSS/HTML; no raster/URL surfaces')
+        raise ValueError('Benchmark forbids embedded images, static canvas/SVG surfaces and URL assets')
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=['--no-sandbox'], **({'executable_path':os.environ['CHROMIUM_PATH']} if 'CHROMIUM_PATH' in os.environ else {}))
         page = browser.new_page(viewport={'width':768,'height':1024},device_scale_factor=1)
@@ -17,6 +17,20 @@ def render(html):
         page.set_content(html.replace('new URLSearchParams(location.search)', "new URLSearchParams('capture=1&mode=css')"))
         page.evaluate('document.fonts.ready')
         page.evaluate('document.body.classList.add("capture")')
+        # Explicit procedural-canvas contract: geometry-only edge overlays, no image assets.
+        # Old base commits legitimately contain no canvas. Network requests remain blocked.
+        assert page.locator('img,svg,video').count() == 0
+        canvases = page.locator('canvas')
+        assert canvases.count() == (7 if 'function mountOpticalProfile(' in html else 0)
+        for canvas in canvases.all():
+            assert canvas.evaluate("""c => {
+                const e=c.parentElement,s=getComputedStyle(c);
+                const ctx=c.getContext('2d');
+                return c.className==='glass-profile' && e.classList.contains('panel') &&
+                    c.getAttribute('aria-hidden')==='true' && s.pointerEvents==='none' &&
+                    c.width===e.offsetWidth+16 && c.height===e.offsetHeight+16 &&
+                    ctx.getImageData(c.width>>1,c.height>>1,1,1).data[3]===0;
+            }""")
         screenshot = page.screenshot(animations='disabled')
         # Smoke-test native states after taking the baseline.
         page.locator('.seg2').click()
