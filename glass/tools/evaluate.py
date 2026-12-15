@@ -80,7 +80,27 @@ def regional_metrics(ref, actual):
     chroma = np.ptp(actual.astype(np.int16), axis=2)
     ref_chroma = np.ptp(ref.astype(np.int16), axis=2)
     seam = ((yy >= 235) & (yy < 264) | (yy >= 334) & (yy < 366)) & (xx >= 51) & (xx < 360)
+    # Approximate control boundaries, independent of observed residuals.
+    control_regions = {
+        'control_shell': [(79,145,254,64,32),(83,522,249,56,15),(425,505,263,68,34),(58,721,155,76,38),(499,733,189,71,35.5)],
+        'selected_segment': [(83,149,143,56,28)],
+        'control_knob': [(247,382,34,34,17),(153,727,54,64,27),(610,741,67,54,27)],
+        'slider_track': [(83,393,245,15,7.5)],
+    }
+    control_masks = {}
+    for name, rects in control_regions.items():
+        mask = np.zeros(xx.shape, dtype=bool)
+        for x,y,w,h,r in rects:
+            r = min(r,w/2,h/2)
+            qx = np.abs(xx+.5-x-w/2)-(w/2-r)
+            qy = np.abs(yy+.5-y-h/2)-(h/2-r)
+            dist = np.hypot(np.maximum(qx,0),np.maximum(qy,0))+np.minimum(np.maximum(qx,qy),0)-r
+            mask |= abs(dist)<=5
+        control_masks[name] = mask
+    control_union = np.logical_or.reduce(list(control_masks.values()))
     return {
+        'control_rim_MAE': float(diff[control_union].mean()),
+        **{name+'_rim_MAE': float(diff[mask].mean()) for name,mask in control_masks.items()},
         'interior_joint_MAE': float(diff[seam].mean()),
         'text_rgb_MAE': float(diff[text_mask].mean()),
         'text_chroma_MAE': float(np.abs(chroma-ref_chroma)[text_mask].mean()),
