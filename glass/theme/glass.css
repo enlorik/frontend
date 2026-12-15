@@ -67,3 +67,9 @@
 /* Directional inner reflection: preserve the darker raised rim underneath. */
 .glass-selection::after{content:"";position:absolute;pointer-events:none;inset:1px;border-radius:inherit;border:1px solid transparent;border-bottom-color:rgba(255,255,255,0.25)}
 .glass-control::after{border-bottom-color:rgba(255,255,255,0.15);border-right-color:rgba(255,255,255,0.15)}
+
+/* Segmented controls: the lettering is crisp; the depth belongs to the glass. */
+.glass-segment-label{font-family:Inter,Arial,sans-serif;font-size:17px;font-weight:400;letter-spacing:0;text-shadow:none}
+.glass-segment-label[aria-pressed="true"]{font-weight:300;color:#fff}
+.glass-segment-mint{--glass-mint-fill:linear-gradient(180deg,#a4d5ce 0%,#9accC3 48%,#88bfb7 100%);background:var(--glass-mint-fill)}
+.glass-slider-optics{--glass-track-fill:linear-gradient(180deg,#a4b9afaa 0%,#cfdfd5ba 54%,#f8fcf6e8 100%);background:var(--glass-track-fill);border-bottom-color:#fff}

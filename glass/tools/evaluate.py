@@ -98,7 +98,23 @@ def regional_metrics(ref, actual):
             mask |= abs(dist)<=5
         control_masks[name] = mask
     control_union = np.logical_or.reduce(list(control_masks.values()))
+    # Separate fixed regions for the two labels, unlettered mint, the join, and the track.
+    def box(x0,y0,x1,y1):
+        return (xx>=x0)&(xx<x1)&(yy>=y0)&(yy<y1)
+    segment_label = box(105,163,203,188)
+    inactive_label = box(242,163,312,188)
+    mint = box(100,154,211,200)&~box(103,160,205,190)
+    join = box(223,153,234,201)
+    track_interior = box(95,393,235,408)
+    button_diagnostics = {
+        'segment_label_MAE': segment_label,
+        'inactive_segment_label_MAE': inactive_label,
+        'selected_mint_fill_MAE': mint,
+        'segment_join_MAE': join,
+        'slider_interior_MAE': track_interior,
+    }
     return {
+        **{name: float(diff[mask].mean()) for name,mask in button_diagnostics.items()},
         'control_rim_MAE': float(diff[control_union].mean()),
         **{name+'_rim_MAE': float(diff[mask].mean()) for name,mask in control_masks.items()},
         'interior_joint_MAE': float(diff[seam].mean()),
