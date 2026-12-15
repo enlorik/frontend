@@ -108,3 +108,9 @@
 .glass-rim-channel{inset:1px;padding:2px;border-radius:max(0px,calc(var(--edge-radius) - 2px));background:linear-gradient(180deg,rgba(229,247,252,0.05),transparent 8px),linear-gradient(90deg,rgba(229,247,252,0.05),transparent 8px)}
 .glass-glint{inset:0px;padding:6px;border-radius:max(0px,calc(var(--edge-radius) - 1px));background:radial-gradient(ellipse calc(var(--edge-radius)*1.2) calc(var(--edge-radius)*1.2) at calc(100% - var(--edge-radius)*.25) calc(100% - var(--edge-radius)*.25),rgba(255,255,255,0.8),transparent)}
 .glass-surface,.glass-surface.glass-rose{border-left-color:rgba(var(--edge-rgb),0.02);border-top-color:rgba(var(--edge-rgb),0.07);border-bottom-color:rgba(var(--edge-rgb),0.18)}
+
+/* Directional rim thickness and soft specular falloff. */
+.glass-glint{filter:blur(1.2px);background:radial-gradient(ellipse calc(var(--edge-radius)*1.2) calc(var(--edge-radius)*1) at calc(100% - var(--edge-radius)*.25) calc(100% - var(--edge-radius)*.25),rgba(255,255,255,.8),transparent)}
+.glass-rim-depth{padding:1px 1px 2px 1px}
+.glass-rim-channel{padding:2px 1px 1px 3px}
+.glass-occlusion{padding:2px 3px 1px 2px;filter:blur(.3px)}

@@ -61,6 +61,7 @@ def regional_metrics(ref, actual):
     bottom = left.copy()
     top_right = left.copy()
     all_rims = left.copy()
+    right = left.copy()
     nearest_surface = np.full(xx.shape, np.inf)
     for x, y, w, h, r in [(49,104,313,351,33),(397,103,323,319,32),
                          (49,492,313,117,31),(397,469,321,138,32),
@@ -71,6 +72,7 @@ def regional_metrics(ref, actual):
         dist = np.hypot(np.maximum(qx,0),np.maximum(qy,0))+np.minimum(np.maximum(qx,qy),0)-r
         nearest_surface = np.minimum(nearest_surface, dist)
         all_rims |= abs(dist) <= 7
+        right |= (abs(dist)<=6)&(xx>x+w-9)&(yy>y+r)&(yy<y+h-r)
         left |= (abs(dist)<=6)&(xx<x+9)&(yy>y+r)&(yy<y+h-r)
         corner |= (abs(dist)<=7)&(xx>x+w-r)&(yy>y+h-r)
         top |= (abs(dist)<=6)&(yy<y+9)&(xx>x+r)&(xx<x+w-r)
@@ -141,6 +143,7 @@ def regional_metrics(ref, actual):
         'reference_mean_channel_spread': float(ref_chroma[text_mask].mean()),
         'all_panel_rims_MAE': float(diff[all_rims].mean()),
         'left_rim_MAE': float(diff[left].mean()),
+        'right_rim_MAE': float(diff[right].mean()),
         'lower_right_corner_MAE': float(diff[corner].mean()),
         'top_rim_MAE': float(diff[top].mean()),
         'bottom_rim_MAE': float(diff[bottom].mean()),
