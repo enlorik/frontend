@@ -165,7 +165,7 @@ function mountOpticalProfile(element) {
     const ctx=canvas.getContext('2d');
     if (!ctx) return;
     const im=ctx.createImageData(canvas.width,canvas.height);
-    for(let y=0;y<canvas.height;y++) for(let x=0;x<canvas.width;x++) {
+    for(let y=0;canvas.height > y;y++) for(let x=0;canvas.width > x;x++) {
       const u=x+.5-pad-w/2,v=y+.5-pad-h/2;
       const qx=Math.abs(u)-(w/2-r),qy=Math.abs(v)-(h/2-r);
       const a=Math.max(qx,0),b=Math.max(qy,0),den=Math.hypot(a,b);
