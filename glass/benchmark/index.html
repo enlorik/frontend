@@ -100,6 +100,20 @@
 .seg:after{inset:3px;border-top-color:rgba(255,255,255,.45);border-left-color:rgba(255,255,255,.45);border-bottom-color:rgba(255,255,255,.15);border-right-color:rgba(255,255,255,.15)}
 .track{box-shadow:inset 0 2px 5px rgba(106,133,117,.15),0 1px 1px #fff9}
 .thumb{box-shadow:inset 0 0 0 1px #fff6,6px 13px 12px rgba(97,126,115,.4),0 2px 3px #5a766b35;background:linear-gradient(140deg,#f9f6f1,#ebe9e3)}
+/* Remaining controls: measured typography and directional inner reflections. */
+.tab1,.tab2,.tab3{font-family:"Inter Display",Arial,sans-serif;font-size:19px;font-weight:300;letter-spacing:0px}
+.opt1,.opt2{font-family:"Inter Display",Arial,sans-serif;font-size:20px;font-weight:400;letter-spacing:0px;color:#303b39}
+.sw1,.sw2{font-family:"Inter Display",Arial,sans-serif;font-size:20px;font-weight:400}
+.tab1{transform:translate(-1px,0px) scaleX(1.04)}
+.tab2{transform:translate(1px,0px) scaleX(1)}
+.opt1{transform:translate(0px,1px) scaleX(1)}
+.sw2{font-family:Inter,Arial,sans-serif;font-size:20px;font-weight:300;letter-spacing:0px}
+.tabs:after{inset:2px;border-top-color:rgba(255,255,255,0.2);border-left-color:rgba(255,255,255,0.2);border-bottom-color:rgba(255,255,255,0.45);border-right-color:rgba(255,255,255,0.45)}
+.options:after{inset:3px;border-top-color:rgba(255,255,255,0.45);border-left-color:rgba(255,255,255,0.45);border-bottom-color:rgba(255,255,255,0.15);border-right-color:rgba(255,255,255,0.15)}
+.switch:not(.rose):after{inset:2px;border-top-color:rgba(255,255,255,0.7);border-left-color:rgba(255,255,255,0.7);border-bottom-color:rgba(255,255,255,0.15);border-right-color:rgba(255,255,255,0.15)}
+.switch.rose .knob{box-shadow:inset 0 0 0 1px #fff8,6px 8px 7px rgba(141,100,85,0.3),0 2px 3px #866a6055}
+.tab1:not(.tab-active),.tab2:not(.tab-active),.tab3:not(.tab-active){color:#333333}
+.tab-active{color:#387d70}
 </style></head><body><main id="frame"><div id="stage" data-mode="css" aria-label="Glass UI component study">
 <div class="panel p1"><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p2"><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p3"><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p4"><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p5"><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p6"><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p7"><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="lower"></div><div class="division d1"></div><div class="division d2"></div>
 <div class="control seg"><div class="selected glass-segment-mint"></div></div><div class="track"><div class="thumb"></div></div><div class="control tabs"></div><div class="control options"></div><div class="control switch"><div class="knob"></div></div><div class="control switch rose"><div class="knob"></div></div>
