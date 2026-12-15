@@ -298,4 +298,40 @@ function mountOpticalProfile(element) {
   return ()=>{observer.disconnect();canvas.remove()};
 }
 document.querySelectorAll('.panel').forEach(mountOpticalProfile);
+/** Geometry-only nonnegative light mixture; coefficients fitted offline, no image input. */
+const CONTROL_LIGHT_PROFILES = {"shell":[[0,0.001818,0],[0.109735,0,0],[0,0.079673,0],[0.04284,0.034373,0],[0.52779,0,0],[0.363106,0,0],[0.307737,0,0],[0.053928,0,0],[0.732446,0.200219,0],[0.884755,0.117864,0],[0.544469,0.204582,0],[0.148807,0.062162,0.040637],[0.161251,0.041388,0.060784],[0.019335,0.046521,0.107313],[0.005168,0,0],[0,0.002939,0],[0,0.047329,0],[0.30855,0,0],[0.240229,0,0],[0.124145,0,0],[0.128762,0.011314,0],[0.132246,0,0],[0,0.058618,0],[0.104347,0.038762,0.060354],[0.053352,0.002096,0.024954],[0.101592,0,0],[0.017732,0,0.003426],[0.045895,0,0.009392]],"raised":[[0.060752,0.076044,0],[0.063057,0.073507,0],[0.08076,0.038135,0],[0.112187,0,0],[0.411835,0.069826,0],[0.489949,0.072241,0],[0.442613,0.020731,0],[0.1963,0.048981,0],[0.137968,0.030447,0],[0.014821,0,0],[0.476327,0.21835,0.009241],[0.079843,0,0],[0.121752,0,0],[0.769714,0.22908,0.042941],[0.078096,0.074544,0],[0,0.06435,0],[0,0.067041,0],[0,0.022733,0.022898],[0,0.047079,0.19873],[0.316151,0.025612,0.000174],[0.532366,0,0],[0,0.004265,0],[0.005078,0,0],[0.131905,0,0],[0,0.389354,0.29878],[0.169726,0,0.301024],[0,0.060278,0],[0,0,0]],"track":[[0.097296,0.063024,0],[0.12186,0.17404,0],[0,0.086414,0],[0.557484,0.051923,0],[0.444564,0,0],[0.051723,0,0],[0.115893,0,0],[0.268944,0.100509,0],[0,0.048655,0],[0.163075,0,0],[0.915661,0.19435,0],[0,0.038499,0.010193],[0,0.023097,0.029994],[0,0.034658,0.031613],[0,0.018326,0],[0.0015,0.013396,0],[0.074956,0,0],[0.039836,0.003147,0],[0.187297,0.028598,0],[0.032199,0.000027,0],[0,0.005034,0],[0,0.020866,0],[0.472604,0.015645,0],[0,0,0],[0.181994,0.087499,0],[0.018994,0.013775,0],[0,0.001925,0],[0.071928,0.021922,0]]};
+function mountControlOptics(element, coefficients, gain=1, warm=false) {
+  const canvas=document.createElement('canvas');canvas.className='glass-control-profile';canvas.setAttribute('aria-hidden','true');
+  Object.assign(canvas.style,{position:'absolute',pointerEvents:'none',zIndex:'2'});element.append(canvas);
+  const pad=8, centers=[-6,-4,-2,0,2,4,6], sigma=1.1;
+  const palette=warm?[[255,255,255],[100,90,82],[250,195,181]]:[[255,255,255],[75,110,105],[155,220,218]];
+  function draw(){
+    const s=getComputedStyle(element),box=element.getBoundingClientRect(),w=parseFloat(s.width),h=parseFloat(s.height);
+    if(!w||!h||!box.width)return;
+    const scale=box.width/w, x=box.x/scale,y=box.y/scale,fx=x-Math.floor(x+1e-6),fy=y-Math.floor(y+1e-6);
+    const ellipse=s.borderTopLeftRadius.includes('%'),r=Math.min(parseFloat(s.borderTopLeftRadius)||0,w/2,h/2);
+    const W=Math.ceil(w+fx)+2*pad,H=Math.ceil(h+fy)+2*pad;
+    canvas.width=W;canvas.height=H;
+    Object.assign(canvas.style,{left:(-pad-fx-parseFloat(s.borderLeftWidth))+'px',top:(-pad-fy-parseFloat(s.borderTopWidth))+'px',width:W+'px',height:H+'px'});
+    const ctx=canvas.getContext('2d');if(!ctx)return;const im=ctx.createImageData(W,H);
+    for(let j=0;H>j;j++)for(let i=0;W>i;i++){
+      const u=i+.5-pad-fx-w/2,v=j+.5-pad-fy-h/2;
+      let d,nx,ny;
+      if(ellipse){const a=w/2,b=h/2,k0=Math.hypot(u/a,v/b),k1=Math.hypot(u/(a*a),v/(b*b));d=k1<1e-8?-Math.min(a,b):k0*(k0-1)/k1;nx=k1?u/(a*a*k1):0;ny=k1?v/(b*b*k1):0}
+      else{const qx=Math.abs(u)-(w/2-r),qy=Math.abs(v)-(h/2-r),a=Math.max(qx,0),b=Math.max(qy,0),den=Math.hypot(a,b);d=den+Math.min(Math.max(qx,qy),0)-r;nx=Math.sign(u)*(den?a/den:qx>=qy?1:0);ny=Math.sign(v)*(den?b/den:qy>qx?1:0)}
+      if(Math.abs(d)>7)continue;
+      const dirs=[Math.max(-nx,0)**2,Math.max(nx,0)**2,Math.max(-ny,0)**2,Math.max(ny,0)**2],weights=[0,0,0];
+      for(let k=0;4>k;k++)for(let l=0;7>l;l++){const z=dirs[k]*Math.exp(-.5*((d-centers[l])/sigma)**2)*gain;for(let c=0;3>c;c++)weights[c]+=z*coefficients[k*7+l][c]}
+      const total=weights.reduce((a,b)=>a+b,0);if(total<=0)continue;const p=(j*W+i)*4;
+      for(let c=0;3>c;c++)im.data[p+c]=weights.reduce((sum,z,k)=>sum+z*palette[k][c],0)/total;
+      im.data[p+3]=255*Math.min(.65,total);
+    }
+    ctx.putImageData(im,0,0);
+  }
+  draw();const observer=new ResizeObserver(draw);observer.observe(element);return ()=>{observer.disconnect();canvas.remove()};
+}
+document.querySelectorAll('.control').forEach(e=>mountControlOptics(e,CONTROL_LIGHT_PROFILES.shell,.8,e.matches('.rose,.options')));
+document.querySelectorAll('.selected,.knob').forEach(e=>mountControlOptics(e,CONTROL_LIGHT_PROFILES.raised,.5,!!e.closest('.rose')));
+mountControlOptics(document.querySelector('.track'),CONTROL_LIGHT_PROFILES.track,.75);
+
 </script></body></html>

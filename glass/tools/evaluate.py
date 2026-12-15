@@ -20,7 +20,7 @@ def render(html):
         # Explicit procedural-canvas contract: geometry-only edge overlays, no image assets.
         # Old base commits legitimately contain no canvas. Network requests remain blocked.
         assert page.locator('img,svg,video').count() == 0
-        canvases = page.locator('canvas')
+        canvases = page.locator('canvas.glass-profile')
         assert canvases.count() == (7 if 'function mountOpticalProfile(' in html else 0)
         for canvas in canvases.all():
             assert canvas.evaluate("""c => {
@@ -29,6 +29,20 @@ def render(html):
                 return c.className==='glass-profile' && e.classList.contains('panel') &&
                     c.getAttribute('aria-hidden')==='true' && s.pointerEvents==='none' &&
                     c.width===e.offsetWidth+16 && c.height===e.offsetHeight+16 &&
+                    ctx.getImageData(c.width>>1,c.height>>1,1,1).data[3]===0;
+            }""")
+        controls = page.locator('canvas.glass-control-profile')
+        expected_controls = 9 if 'function mountControlOptics(' in html else 0
+        assert controls.count() == expected_controls
+        assert page.locator('canvas').count() == canvases.count() + expected_controls
+        for canvas in controls.all():
+            assert canvas.evaluate("""c => {
+                const e=c.parentElement,s=getComputedStyle(c),p=getComputedStyle(e);
+                const ctx=c.getContext('2d');
+                return e.matches('.control,.selected,.knob,.track') &&
+                    c.getAttribute('aria-hidden')==='true' && s.pointerEvents==='none' &&
+                    Math.abs(c.width-parseFloat(p.width)-16)<=2 &&
+                    Math.abs(c.height-parseFloat(p.height)-16)<=2 &&
                     ctx.getImageData(c.width>>1,c.height>>1,1,1).data[3]===0;
             }""")
         screenshot = page.screenshot(animations='disabled')
