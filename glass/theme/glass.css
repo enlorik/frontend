@@ -94,3 +94,11 @@
 .glass-control.glass-options::after{inset:3px;border-top-color:rgba(255,255,255,.45);border-left-color:rgba(255,255,255,.45);border-bottom-color:rgba(255,255,255,.15);border-right-color:rgba(255,255,255,.15)}
 .glass-control.glass-switch:not(.glass-rose)::after{inset:2px;border-top-color:rgba(255,255,255,.7);border-left-color:rgba(255,255,255,.7);border-bottom-color:rgba(255,255,255,.15);border-right-color:rgba(255,255,255,.15)}
 .glass-switch.glass-rose .glass-knob{box-shadow:inset 0 0 0 1px #fff8,6px 8px 7px rgba(141,100,85,.3),0 2px 3px #866a6055}
+
+/* Material-specific cast shadows; the mixed modifier is opt-in. */
+.glass-surface,.glass-surface.glass-rose{box-shadow:0 -1px 2px rgba(255,255,255,0),inset 0 0 0 1px rgba(255,255,255,.02),12px 20px 8px 0px rgba(var(--shade-rgb),0.06),23px 29px 22px 0px rgba(var(--shade-rgb),0.12)}
+.glass-surface{--shade-rgb:92,120,110}
+.glass-surface.glass-rose{--shade-rgb:134,75,65}
+.glass-surface.glass-rose-mint{--shade-rgb:115,55,38}
+/* Body copy remains native, wrapping normally without benchmark-specific positioning. */
+.glass-copy{font-family:FreeSans,Arial,sans-serif;font-size:15.5px;font-weight:300;line-height:1.4}
