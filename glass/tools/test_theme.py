@@ -37,6 +37,7 @@ def main():
             assert glint.evaluate("(e)=>getComputedStyle(e).pointerEvents") == 'none'
             assert glint.evaluate("(e)=>getComputedStyle(e).mixBlendMode") == 'screen'
             assert glint.evaluate("(e)=>getComputedStyle(e).padding") == '6px'
+            assert glint.evaluate("(e)=>getComputedStyle(e).filter") == 'blur(1.2px)'
             assert glint.evaluate("(e)=>getComputedStyle(e).top") == '0px'
             # Chromium serializes one composite operator per mask layer.
             assert glint.evaluate("(e)=>getComputedStyle(e).maskComposite.split(',').map(s=>s.trim())") == ['exclude', 'exclude']
@@ -49,7 +50,8 @@ def main():
             assert occlusion.evaluate("(e)=>getComputedStyle(e).mixBlendMode") == 'multiply'
             assert occlusion.evaluate("(e)=>getComputedStyle(e).maskComposite.split(',').map(s=>s.trim())") == ['exclude', 'exclude']
             assert occlusion.evaluate("(e)=>getComputedStyle(e).maskClip.split(',').map(s=>s.trim())") == ['content-box', 'border-box']
-            assert occlusion.evaluate("(e)=>getComputedStyle(e).padding") == '2px'
+            assert occlusion.evaluate("(e)=>getComputedStyle(e).padding") == '2px 3px 1px 2px'
+            assert occlusion.evaluate("(e)=>getComputedStyle(e).filter") == 'blur(0.3px)'
             assert occlusion.evaluate("(e)=>e.nextElementSibling.classList.contains('glass-rim-depth')")
         # Both new annuli are optional, purely decorative and keep native controls clickable.
         for klass, blend in [('glass-rim-depth','multiply'),('glass-rim-channel','screen')]:
@@ -61,7 +63,7 @@ def main():
                 assert layer.evaluate("(e)=>getComputedStyle(e).mixBlendMode") == blend
                 assert layer.evaluate("(e)=>getComputedStyle(e).maskComposite.split(',').map(s=>s.trim())") == ['exclude', 'exclude']
                 assert layer.evaluate("(e)=>getComputedStyle(e).maskClip.split(',').map(s=>s.trim())") == ['content-box', 'border-box']
-                assert layer.evaluate("(e)=>getComputedStyle(e).padding") == ('2px' if klass == 'glass-rim-channel' else '1px')
+                assert layer.evaluate("(e)=>getComputedStyle(e).padding") == ('2px 1px 1px 3px' if klass == 'glass-rim-channel' else '1px 1px 2px')
             assert layer.evaluate("(e)=>getComputedStyle(e).top") == ('1px' if klass == 'glass-rim-channel' else '3px')
         for channel in page.locator('.glass-rim-channel').all():
             assert channel.evaluate("(e)=>e.previousElementSibling.classList.contains('glass-rim-depth') && e.nextElementSibling.classList.contains('glass-glint')")
