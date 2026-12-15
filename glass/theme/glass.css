@@ -62,3 +62,8 @@
 .glass-selection{border-left-color:rgba(59,114,106,0.4);border-bottom-color:rgba(59,114,106,0.6);border-right-color:rgba(59,114,106,0.12);}
 .glass-knob{border-bottom-color:rgba(91,118,108,0.4);border-right-color:rgba(91,118,108,0.4);}
 .glass-rose .glass-knob{border-bottom-color:rgba(153,111,101,0.4);border-right-color:rgba(153,111,101,0.4);}
+
+:where(.glass-selection){position:relative}
+/* Directional inner reflection: preserve the darker raised rim underneath. */
+.glass-selection::after{content:"";position:absolute;pointer-events:none;inset:1px;border-radius:inherit;border:1px solid transparent;border-bottom-color:rgba(255,255,255,0.25)}
+.glass-control::after{border-bottom-color:rgba(255,255,255,0.15);border-right-color:rgba(255,255,255,0.15)}
