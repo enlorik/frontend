@@ -99,6 +99,23 @@ def main():
             return value;
         }""")
         assert lip == ['relative','absolute','none','1px','1px','rgba(255, 255, 255, 0.25)','rgba(0, 0, 0, 0)','1px']
+        # Layout-independent modifiers retain native label and control behavior.
+        details = page.evaluate("""() => {
+            const p = document.createElement('div');
+            p.innerHTML = '<div class="glass-control glass-segment-control"><button class="glass-segment-label-start">First</button><button class="glass-segment-label-end">Second</button></div><div class="glass-selection glass-segment-mint"></div><div class="glass-track"><div class="glass-knob glass-slider-thumb"></div></div><div class="glass-knob"></div>';
+            document.body.append(p);
+            const s = q => getComputedStyle(p.querySelector(q));
+            const rim = getComputedStyle(p.querySelector('.glass-segment-control'), '::after');
+            const out = {sizes: ['.glass-segment-label-start','.glass-segment-label-end'].map(q => [s(q).fontSize,s(q).fontWeight]), rim:[rim.borderTopColor,rim.borderLeftColor,rim.borderBottomColor,rim.pointerEvents], mint:s('.glass-segment-mint').boxShadow,track:s('.glass-track').boxShadow,thumb:s('.glass-slider-thumb').boxShadow,knob:s('.glass-knob:not(.glass-slider-thumb)').boxShadow};
+            p.remove();
+            return out;
+        }""")
+        assert details['sizes'] == [['17px','300'],['19px','300']]
+        assert details['rim'] == ['rgba(255, 255, 255, 0.45)','rgba(255, 255, 255, 0.45)','rgba(255, 255, 255, 0.15)','none']
+        assert '7px 12px 21px' in details['mint']
+        assert '0px 2px 5px' in details['track']
+        assert '6px 13px 12px' in details['thumb']
+        assert '6px 13px 12px' not in details['knob']
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');
