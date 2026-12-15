@@ -68,8 +68,10 @@
 .glass-selection::after{content:"";position:absolute;pointer-events:none;inset:1px;border-radius:inherit;border:1px solid transparent;border-bottom-color:rgba(255,255,255,0.25)}
 .glass-control::after{border-bottom-color:rgba(255,255,255,0.15);border-right-color:rgba(255,255,255,0.15)}
 
-/* Segmented controls: the lettering is crisp; the depth belongs to the glass. */
-.glass-segment-label{font-family:Inter,Arial,sans-serif;font-size:17px;font-weight:400;letter-spacing:0;text-shadow:none}
-.glass-segment-label[aria-pressed="true"]{font-weight:300;color:#fff}
-.glass-segment-mint{--glass-mint-fill:linear-gradient(180deg,#a4d5ce 0%,#9accC3 48%,#88bfb7 100%);background:var(--glass-mint-fill)}
-.glass-slider-optics{--glass-track-fill:linear-gradient(180deg,#a4b9afaa 0%,#cfdfd5ba 54%,#f8fcf6e8 100%);background:var(--glass-track-fill);border-bottom-color:#fff}
+/* Selected mint glass face and the darker seam beside it. */
+.glass-segment-mint {
+  --glass-mint-fill: linear-gradient(180deg,#a4d5ce 0%,#9accc3 48%,#88bfb7 100%);
+  --glass-mint-shadow: inset 0 2px 3px #d5f1ea9c,inset 0 -1px 2px #fff8,5px 10px 21px #588d8266,2px 0 4px #37665e44;
+  background: var(--glass-mint-fill);
+  box-shadow: var(--glass-mint-shadow);
+}
