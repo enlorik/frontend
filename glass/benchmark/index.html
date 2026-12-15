@@ -132,6 +132,8 @@
 .glass-occlusion{padding:2px 3px 1px 2px;filter:blur(.3px)}
 /* Directional reflected light: geometry-relative inner illumination and soft exterior halo. */
 .glass-caustic{position:absolute;inset:0;border-radius:max(0px,calc(var(--edge-radius) - 1px));pointer-events:none;box-shadow:inset 1px 0 4px rgba(238,252,255,0.1),inset 0 4px 4px rgba(255,255,255,0.1),inset -2px 0 4px rgba(223,252,250,0.2),0 -2px 7px rgba(255,255,255,0.15),-2px 0 7px rgba(255,255,255,0.15)}
+
+.glass-profile{position:absolute;left:-9px;top:-9px;width:calc(100% + 18px);height:calc(100% + 18px);pointer-events:none;z-index:1}
 </style></head><body><main id="frame"><div id="stage" data-mode="css" aria-label="Glass UI component study">
 <div class="panel p1"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p2"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p3"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p4"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p5"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p6"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p7"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="lower"></div><div class="division d1"></div><div class="division d2"></div>
 <div class="control seg"><div class="selected glass-segment-mint"></div></div><div class="track"><div class="thumb"></div></div><div class="control tabs"></div><div class="control options"></div><div class="control switch"><div class="knob"></div></div><div class="control switch rose"><div class="knob"></div></div>
@@ -141,4 +143,50 @@
 <script>
 const $=s=>document.querySelector(s),stage=$('#stage'),frame=$('#frame');const params=new URLSearchParams(location.search);function invalidate(){}function fit(){const scale=Math.min(1,innerWidth/768);frame.style.width=768*scale+'px';frame.style.height=1024*scale+'px';stage.style.transform=`scale(${scale})`}addEventListener('resize',fit);fit();function mode(m){if(!['calibrated','css','reference'].includes(m))m='calibrated';stage.dataset.mode=m;document.querySelectorAll('[data-mode]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(b.dataset.mode===m))});$('#description').textContent={calibrated:'Live HTML controls + image-derived material correction; changed controls revert locally to the procedural CSS skin.',css:'Independent, editable CSS reconstruction: gradients, rounded borders and directional shadows, no reference-derived pixels.',reference:'Original JPEG displayed directly, for exact pixel comparison only; not an editable reconstruction.'}[m]}document.querySelectorAll('#toolbar [data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));mode('css');if(params.has('capture'))document.body.classList.add('capture');if(params.has('notext'))document.body.classList.add('hide-text');
 for(const [i,s] of ['.seg1','.seg2'].entries())$(s).onclick=()=>{invalidate([67,132,279,91]);$('.seg').classList.toggle('alt',!!i);$('.labels').classList.toggle('seg-alt',!!i);$('.seg1').setAttribute('aria-pressed',String(!i));$('.seg2').setAttribute('aria-pressed',String(!!i))};$('.slider-input').oninput=e=>{invalidate([73,376,269,51]);$('.thumb').style.left=(3+Number(e.target.value)*2.12)+'px'};for(const s of ['.tab1','.tab2','.tab3'])$(s).onclick=()=>{for(const t of ['.tab1','.tab2','.tab3'])$(t).classList.toggle('tab-active',s===t)};for(const [i,s] of ['.opt1','.opt2'].entries())$(s).onclick=()=>{invalidate([414,494,288,92]);$('.options').classList.toggle('alt',!!i);$('.opt1').setAttribute('aria-pressed',String(!i));$('.opt2').setAttribute('aria-pressed',String(!!i))};for(const [s,t,r] of [['.sw1','.switch:not(.rose)',[51,713,169,96]],['.sw2','.switch.rose',[487,723,214,99]]])$(s).onclick=()=>{invalidate(r);const off=$(t).classList.toggle('off');$(s).classList.toggle('is-off',off);$(s).setAttribute('aria-checked',String(!off))};$('#reset').onclick=()=>location.reload();
+
+/** Procedural bevel profile. Inputs are rounded-rectangle geometry only. */
+function mountOpticalProfile(element) {
+  const coefficients = [
+    [1.02869,-.86778,-.83587,-6.2224,5.03537,.75335,2.13587,1.88668],
+    [-2.50047,.98533,-1.09528,1.66359,2.42605,3.08966,2.31163,1.17427],
+    [.7136,-.32592,-.71455,1.94117,-2.23556,3.14724,.4987,2.10527],
+    [-1.73022,.66186,-4.55278,1.19593,.21146,1.56299,.39799,-.32428]
+  ];
+  const centers = [-7,-5,-3,-1,1,3,5,7], sigma = 1.2, strength = .65, pad = 8;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'glass-profile';
+  canvas.setAttribute('aria-hidden','true');
+  element.append(canvas);
+  function draw() {
+    const w=element.offsetWidth,h=element.offsetHeight;
+    if (!w || !h) return;
+    const r=Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius)||0,w/2,h/2);
+    canvas.width=w+2*pad; canvas.height=h+2*pad;
+    const ctx=canvas.getContext('2d');
+    if (!ctx) return;
+    const im=ctx.createImageData(canvas.width,canvas.height);
+    for(let y=0;canvas.height > y;y++) for(let x=0;canvas.width > x;x++) {
+      const u=x+.5-pad-w/2,v=y+.5-pad-h/2;
+      const qx=Math.abs(u)-(w/2-r),qy=Math.abs(v)-(h/2-r);
+      const a=Math.max(qx,0),b=Math.max(qy,0),den=Math.hypot(a,b);
+      const d=den+Math.min(Math.max(qx,qy),0)-r;
+      if(Math.abs(d)>8) continue;
+      const nx=Math.sign(u)*(den?a/den:qx>=qy?1:0),ny=Math.sign(v)*(den?b/den:qy>qx?1:0);
+      const weights=[Math.max(-nx,0)**2,Math.max(nx,0)**2,Math.max(-ny,0)**2,Math.max(ny,0)**2];
+      let delta=0;
+      for(let j=0;j<4;j++) for(let k=0;k<centers.length;k++)
+        delta+=weights[j]*coefficients[j][k]*Math.exp(-.5*((d-centers[k])/sigma)**2);
+      delta*=strength;
+      const rgb=delta>0?[255,255,255]:[100,130,135];
+      const alpha=Math.min(.65,Math.abs(delta)/(delta>0?30:120)),p=(y*canvas.width+x)*4;
+      im.data[p]=rgb[0];im.data[p+1]=rgb[1];im.data[p+2]=rgb[2];im.data[p+3]=255*alpha;
+    }
+    ctx.putImageData(im,0,0);
+  }
+  draw();
+  const observer=new ResizeObserver(draw);
+  observer.observe(element);
+  return ()=>{observer.disconnect();canvas.remove()};
+}
+document.querySelectorAll('.panel').forEach(mountOpticalProfile);
 </script></body></html>

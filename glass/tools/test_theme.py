@@ -175,6 +175,34 @@ def main():
         assert all('12px 20px 8px' in s[1] for s in material['surfaces'])
         assert material['copy'] == ['15.5px','300','21.7px','static','none',True]
         assert material['focus']
+        # The edge renderer follows geometry, not a stored raster or fixed card dimensions.
+        assert page.locator('canvas.glass-profile').count() == 3
+        for canvas in page.locator('canvas.glass-profile').all():
+            assert canvas.evaluate("""c => {
+                const e=c.parentElement,ctx=c.getContext('2d');
+                return c.getAttribute('aria-hidden')==='true' &&
+                    getComputedStyle(c).pointerEvents==='none' &&
+                    c.width===e.offsetWidth+16 && c.height===e.offsetHeight+16 &&
+                    ctx.getImageData(c.width>>1,c.height>>1,1,1).data[3]===0 &&
+                    ctx.getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0);
+            }""")
+        profile = page.evaluate("""async () => {
+            const {mountOpticalProfile} = await import('/glass.js');
+            const a=document.createElement('article');
+            a.className='glass-surface';
+            Object.assign(a.style,{width:'137px',height:'251px',minHeight:'0',padding:'0',borderRadius:'23px'});
+            document.body.append(a);
+            const dispose=mountOpticalProfile(a);
+            const c=a.querySelector('canvas'),start=[c.width,c.height];
+            a.style.width='173px';
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            const resized=[c.width,c.height];
+            dispose();
+            const removed=!a.querySelector('canvas');
+            a.remove();
+            return {start,resized,removed};
+        }""")
+        assert profile == {'start':[153,267],'resized':[189,267],'removed':True}
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');
