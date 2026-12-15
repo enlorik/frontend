@@ -180,7 +180,8 @@ def main():
         for canvas in page.locator('canvas.glass-profile').all():
             assert canvas.evaluate("""c => {
                 const e=c.parentElement,ctx=c.getContext('2d');
-                return c.getAttribute('aria-hidden')==='true' &&
+                return e.querySelectorAll('canvas').length===1 &&
+                    c.getAttribute('aria-hidden')==='true' &&
                     getComputedStyle(c).pointerEvents==='none' &&
                     c.width===e.offsetWidth+16 && c.height===e.offsetHeight+16 &&
                     ctx.getImageData(c.width>>1,c.height>>1,1,1).data[3]===0 &&
