@@ -177,26 +177,45 @@ export function mountGlassSurface(element) {
  * 12 direction/position terms x 13 normal distances x 3 channels.
  * Material parameters are not a raster; caller supplies a measured profile.
  */
-export function mountRimReflection(element, {anchor,coefficients}, gain=1) {
+export function mountRimReflection(element, {anchor,coefficients}, gain=1, {depth=10,zIndex=1,exclude=null}={}) {
   if(anchor.length!==3||coefficients.length!==468||![...anchor,...coefficients,gain].every(Number.isFinite))throw new RangeError('Invalid rim material');
   const layer=document.createElement('canvas');
   layer.className='glass-rim-reflection';layer.setAttribute('aria-hidden','true');
-  Object.assign(layer.style,{position:'absolute',pointerEvents:'none',zIndex:'1'});
+  Object.assign(layer.style,{position:'absolute',pointerEvents:'none',zIndex:String(zIndex)});
   element.append(layer);
+  const distance = (u,v,w,h,r,ellipse) => {
+    if(ellipse){
+      const a=w/2,b=h/2,k0=Math.hypot(u/a,v/b),k1=Math.hypot(u/(a*a),v/(b*b));
+      return k1>1e-8?[k0*(k0-1)/k1,u/(a*a*k1),v/(b*b*k1)]:[-Math.min(a,b),0,0];
+    }
+    const qx=Math.abs(u)-(w/2-r),qy=Math.abs(v)-(h/2-r),a=Math.max(qx,0),b=Math.max(qy,0),den=Math.hypot(a,b);
+    return [den+Math.min(Math.max(qx,qy),0)-r,Math.sign(u)*(den?a/den:qx>=qy?1:0),Math.sign(v)*(den?b/den:qy>qx?1:0)];
+  };
   const pad=11, centers=Array.from({length:13},(_,i)=>-9+i*1.5);
   function draw(){
     const s=getComputedStyle(element),box=element.getBoundingClientRect(),w=parseFloat(s.width),h=parseFloat(s.height);
     if(!w||!h||!box.width)return;
     const scale=box.width/w,x=box.x/scale,y=box.y/scale,fx=x-Math.floor(x+1e-6),fy=y-Math.floor(y+1e-6);
     const r=Math.min(parseFloat(s.borderTopLeftRadius)||0,w/2,h/2),W=Math.ceil(w+fx)+2*pad,H=Math.ceil(h+fy)+2*pad;
+    const ellipse=s.borderTopLeftRadius.includes('%');
+    let child=null;
+    if(exclude){
+      const cs=getComputedStyle(exclude),cb=exclude.getBoundingClientRect(),cw=parseFloat(cs.width),ch=parseFloat(cs.height);
+      if(cw&&ch)child={x:(cb.x-box.x)/scale+cw/2,y:(cb.y-box.y)/scale+ch/2,w:cw,h:ch,r:Math.min(parseFloat(cs.borderTopLeftRadius)||0,cw/2,ch/2),ellipse:cs.borderTopLeftRadius.includes('%')};
+    }
     layer.width=W;layer.height=H;
     Object.assign(layer.style,{left:(-pad-fx-parseFloat(s.borderLeftWidth))+'px',top:(-pad-fy-parseFloat(s.borderTopWidth))+'px',width:W+'px',height:H+'px'});
     const ctx=layer.getContext('2d'),im=ctx.createImageData(W,H);
     for(let j=0;H>j;j++)for(let i=0;W>i;i++){
-      const u=i+.5-pad-fx-w/2,v=j+.5-pad-fy-h/2,qx=Math.abs(u)-(w/2-r),qy=Math.abs(v)-(h/2-r);
-      const a=Math.max(qx,0),b=Math.max(qy,0),den=Math.hypot(a,b),d=den+Math.min(Math.max(qx,qy),0)-r;
-      if(Math.abs(d)>=10)continue;
-      const nx=Math.sign(u)*(den?a/den:qx>=qy?1:0),ny=Math.sign(v)*(den?b/den:qy>qx?1:0);
+      const u=i+.5-pad-fx-w/2,v=j+.5-pad-fy-h/2;
+      const [d,nx,ny]=distance(u,v,w,h,r,ellipse);
+      if(Math.abs(d)>=depth)continue;
+      let visibility=1;
+      if(child){
+        const [cd]=distance(u+w/2-child.x,v+h/2-child.y,child.w,child.h,child.r,child.ellipse);
+        visibility=Math.max(0,Math.min(1,cd+1));
+        if(!visibility)continue;
+      }
       const L=Math.max(-nx,0),R=Math.max(nx,0),T=Math.max(-ny,0),B=Math.max(ny,0);
       const U=Math.max(-1,Math.min(1,2*u/w)),V=Math.max(-1,Math.min(1,2*v/h));
       const dirs=[L**3,R**3,T**3,B**3,2*L*T,2*R*T,2*L*B,2*R*B,L**3*V,R**3*V,T**3*U,B**3*U];
@@ -208,10 +227,28 @@ export function mountRimReflection(element, {anchor,coefficients}, gain=1) {
       const alpha=Math.min(.8,Math.max(...delta.map((z,c)=>z>=0?z/Math.max(1,255-anchor[c]):-z/Math.max(1,anchor[c]))));
       if(alpha<=0)continue;const p=(j*W+i)*4;
       for(let c=0;3>c;c++)im.data[p+c]=anchor[c]+delta[c]/alpha;
-      im.data[p+3]=255*alpha;
+      im.data[p+3]=255*alpha*visibility;
     }
     ctx.putImageData(im,0,0);
   }
-  draw();const observer=new ResizeObserver(draw);observer.observe(element);window.addEventListener('resize',draw);
-  return ()=>{observer.disconnect();window.removeEventListener('resize',draw);layer.remove()};
+  draw();const observer=new ResizeObserver(draw);observer.observe(element);if(exclude)observer.observe(exclude);
+  window.addEventListener('resize',draw);
+  const changes=new MutationObserver(draw);
+  if(zIndex!==1){
+    changes.observe(element,{attributes:true,attributeFilter:['class','style']});
+    if(exclude)changes.observe(exclude,{attributes:true,attributeFilter:['class','style']});
+    element.addEventListener('transitionend',draw);
+  }
+  return ()=>{observer.disconnect();changes.disconnect();element.removeEventListener('transitionend',draw);window.removeEventListener('resize',draw);layer.remove()};
+}
+
+
+/** A measured normal-direction light profile for a long horizontal glass joint. */
+export function mountJointReflection(element,{offset,stops}){
+  if(!Number.isFinite(offset)||!stops.length||stops.some(c=>c.length!==4||!c.every(Number.isFinite)))throw new RangeError('Invalid joint profile');
+  const layer=document.createElement('span');layer.className='glass-joint-reflection';layer.setAttribute('aria-hidden','true');
+  if(getComputedStyle(element).position==='static')element.style.position='relative';
+  const colors=stops.map((c,i)=>'rgba('+c.join(',')+') '+(i+.5)+'px');
+  Object.assign(layer.style,{position:'absolute',pointerEvents:'none',left:'0',right:'0',top:offset+'px',height:stops.length+'px',background:'linear-gradient(to bottom,'+colors.join(',')+')',maskImage:'linear-gradient(to right,transparent,black 12px,black calc(100% - 12px),transparent)'});
+  element.append(layer);return ()=>layer.remove();
 }

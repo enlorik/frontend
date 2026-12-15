@@ -35,12 +35,12 @@ def render(html):
         expected_controls = 9 if 'function mountControlOptics(' in html else 0
         assert controls.count() == expected_controls
         reflections = page.locator('canvas.glass-rim-reflection')
-        expected_reflections = 7 if 'const rimMaterials =' in html else 0
+        expected_reflections = (7 if 'const rimMaterials =' in html else 0) + (10 if 'const controlRimMaterials =' in html else 0)
         assert reflections.count() == expected_reflections
         for canvas in reflections.all():
             assert canvas.evaluate("""c => {
                 const e=c.parentElement,s=getComputedStyle(c),p=getComputedStyle(e);
-                return e.matches('.panel') && c.getAttribute('aria-hidden')==='true' &&
+                return e.matches('.panel,.control,.selected,.knob,.track,.thumb') && c.getAttribute('aria-hidden')==='true' &&
                     s.pointerEvents==='none' && Math.abs(c.width-parseFloat(p.width)-22)<=2 &&
                     Math.abs(c.height-parseFloat(p.height)-22)<=2 &&
                     c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data[3]===0;

@@ -1,0 +1,5 @@
+# Inverse control and joint optics
+
+The reference and verified #38 screenshot are offline training inputs only. Each control uses the existing 12 directional/corner/tangent terms and 13 normal Gaussian bands, with regularized RGB residual fitting and three robust reweighting iterations. Alternating five-pixel edge sections are held out; all ten controls improved their held-out MAE. Elliptical controls use a normalized ellipse distance and normals. Shells exclude the moving selected child or knob from their reflection layer. The slider track uses a narrower six-pixel band. Two horizontal joints use a separate regularized 1D normal-distance profile, with a 12-pixel taper at their ends. The renderer never reads a reference bitmap.
+
+Offline source-over prediction: SSIM 0.9502221 from 0.9445772; MAE 2.88552 from 3.07480. This is not a browser measurement: compositing, antialiasing and DOM stacking can change the result. The existing browser acceptance gate must confirm actual gains. Per-material profiles are calibrated for this benchmark and are not yet independently validated on new materials.
