@@ -171,3 +171,47 @@ export function mountGlassSurface(element) {
   surfaceMounts.set(element,dispose);
   return dispose;
 }
+
+
+/** Geometry-based directional reflection, calibrated with a signed Gaussian basis.
+ * 12 direction/position terms x 13 normal distances x 3 channels.
+ * Material parameters are not a raster; caller supplies a measured profile.
+ */
+export function mountRimReflection(element, {anchor,coefficients}, gain=1) {
+  if(anchor.length!==3||coefficients.length!==468||![...anchor,...coefficients,gain].every(Number.isFinite))throw new RangeError('Invalid rim material');
+  const layer=document.createElement('canvas');
+  layer.className='glass-rim-reflection';layer.setAttribute('aria-hidden','true');
+  Object.assign(layer.style,{position:'absolute',pointerEvents:'none',zIndex:'1'});
+  element.append(layer);
+  const pad=11, centers=Array.from({length:13},(_,i)=>-9+i*1.5);
+  function draw(){
+    const s=getComputedStyle(element),box=element.getBoundingClientRect(),w=parseFloat(s.width),h=parseFloat(s.height);
+    if(!w||!h||!box.width)return;
+    const scale=box.width/w,x=box.x/scale,y=box.y/scale,fx=x-Math.floor(x+1e-6),fy=y-Math.floor(y+1e-6);
+    const r=Math.min(parseFloat(s.borderTopLeftRadius)||0,w/2,h/2),W=Math.ceil(w+fx)+2*pad,H=Math.ceil(h+fy)+2*pad;
+    layer.width=W;layer.height=H;
+    Object.assign(layer.style,{left:(-pad-fx-parseFloat(s.borderLeftWidth))+'px',top:(-pad-fy-parseFloat(s.borderTopWidth))+'px',width:W+'px',height:H+'px'});
+    const ctx=layer.getContext('2d'),im=ctx.createImageData(W,H);
+    for(let j=0;H>j;j++)for(let i=0;W>i;i++){
+      const u=i+.5-pad-fx-w/2,v=j+.5-pad-fy-h/2,qx=Math.abs(u)-(w/2-r),qy=Math.abs(v)-(h/2-r);
+      const a=Math.max(qx,0),b=Math.max(qy,0),den=Math.hypot(a,b),d=den+Math.min(Math.max(qx,qy),0)-r;
+      if(Math.abs(d)>=10)continue;
+      const nx=Math.sign(u)*(den?a/den:qx>=qy?1:0),ny=Math.sign(v)*(den?b/den:qy>qx?1:0);
+      const L=Math.max(-nx,0),R=Math.max(nx,0),T=Math.max(-ny,0),B=Math.max(ny,0);
+      const U=Math.max(-1,Math.min(1,2*u/w)),V=Math.max(-1,Math.min(1,2*v/h));
+      const dirs=[L**3,R**3,T**3,B**3,2*L*T,2*R*T,2*L*B,2*R*B,L**3*V,R**3*V,T**3*U,B**3*U];
+      const bands=centers.map(c=>Math.exp(-.5*((d-c)/.85)**2)),delta=[0,0,0];
+      for(let k=0;12>k;k++){if(!dirs[k])continue;for(let l=0;13>l;l++){
+        const f=dirs[k]*bands[l]*gain,o=(k*13+l)*3;
+        for(let c=0;3>c;c++)delta[c]+=f*coefficients[o+c];
+      }}
+      const alpha=Math.min(.8,Math.max(...delta.map((z,c)=>z>=0?z/Math.max(1,255-anchor[c]):-z/Math.max(1,anchor[c]))));
+      if(alpha<=0)continue;const p=(j*W+i)*4;
+      for(let c=0;3>c;c++)im.data[p+c]=anchor[c]+delta[c]/alpha;
+      im.data[p+3]=255*alpha;
+    }
+    ctx.putImageData(im,0,0);
+  }
+  draw();const observer=new ResizeObserver(draw);observer.observe(element);window.addEventListener('resize',draw);
+  return ()=>{observer.disconnect();window.removeEventListener('resize',draw);layer.remove()};
+}
