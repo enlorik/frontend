@@ -172,7 +172,7 @@ def main():
             return {surfaces,copy,focus};
         }""")
         assert [s[0] for s in material['surfaces']] == ['88,124,106','130,75,69','111,59,42']
-        assert all('13px 20px 7px' in s[1] for s in material['surfaces'])
+        assert all('13px 20px 7.5px 0px' in s[1] and '26px 31px 23.5px 0px' in s[1] for s in material['surfaces'])
         assert material['copy'] == ['15.5px','300','21.7px','static','none',True]
         assert material['focus']
         # The edge renderer follows geometry, not a stored raster or fixed card dimensions.
