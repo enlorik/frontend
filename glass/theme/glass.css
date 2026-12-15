@@ -114,3 +114,6 @@
 .glass-rim-depth{padding:1px 1px 2px 1px}
 .glass-rim-channel{padding:2px 1px 1px 3px}
 .glass-occlusion{padding:2px 3px 1px 2px;filter:blur(.3px)}
+
+/* Directional reflected light: geometry-relative inner illumination and soft exterior halo. */
+.glass-caustic{position:absolute;inset:0;border-radius:max(0px,calc(var(--edge-radius) - 1px));pointer-events:none;box-shadow:inset 1px 0 4px rgba(238,252,255,0.1),inset 0 4px 4px rgba(255,255,255,0.1),inset -2px 0 4px rgba(223,252,250,0.2),0 -2px 7px rgba(255,255,255,0.15),-2px 0 7px rgba(255,255,255,0.15)}
