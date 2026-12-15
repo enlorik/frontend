@@ -11,6 +11,35 @@ on:
 permissions:
   contents: read
 jobs:
+  parallel-search:
+    if: github.event_name == 'pull_request' && github.head_ref == 'glass/parallel-inverse-search'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [42, 137, 271, 811]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-inter=4.0+ds-1 fonts-freefont-ttf=20211204+svn4273-2 fonts-liberation=1:2.1.5-3
+          pip install -r glass/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Joint inverse search
+        env:
+          SEED: ${{ matrix.seed }}
+        run: |
+          status=0
+          python glass/tools/optimize_frame.py --groups glass/tools/joint_groups.json --trials 250 --seed "$SEED" --out glass/results/joint || status=$?
+          if [ "$status" -ne 0 ] && [ "$status" -ne 2 ]; then exit "$status"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glass-joint-${{ matrix.seed }}
+          path: glass/results/joint/
   benchmark:
     runs-on: ubuntu-24.04
     steps:
