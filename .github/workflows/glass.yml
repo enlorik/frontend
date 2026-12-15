@@ -3,6 +3,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      optimize_trials:
+        description: 'Optional full-frame search trial budget (0 disables; max 1000)'
+        type: number
+        default: 0
 permissions:
   contents: read
 jobs:
@@ -36,6 +41,17 @@ jobs:
           fi
       - name: Test reusable theme on unseen layouts
         run: python glass/tools/test_theme.py
+      - name: Test full-frame optimizer
+        run: python glass/tools/test_optimize_frame.py
+      - name: Optional full-frame search
+        if: github.event_name == 'workflow_dispatch' && inputs.optimize_trials > 0
+        env:
+          TRIALS: ${{ inputs.optimize_trials }}
+        run: |
+          test "$TRIALS" -ge 1 && test "$TRIALS" -le 1000
+          status=0
+          python glass/tools/optimize_frame.py --trials "$TRIALS" --out glass/results/frame-fit || status=$?
+          if [ "$status" -ne 0 ] && [ "$status" -ne 2 ]; then exit "$status"; fi
       - name: Fit offline paper optics and report holdout error
         run: python glass/tools/fit_paper.py
       - uses: actions/upload-artifact@v4
