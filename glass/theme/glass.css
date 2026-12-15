@@ -102,3 +102,9 @@
 .glass-surface.glass-rose-mint{--shade-rgb:115,55,38}
 /* Body copy remains native, wrapping normally without benchmark-specific positioning. */
 .glass-copy{font-family:FreeSans,Arial,sans-serif;font-size:15.5px;font-weight:300;line-height:1.4}
+
+/* Fitted optical depth, cool transmission channel and lower-right specular reflection. */
+.glass-rim-depth{inset:3px;padding:1px;border-radius:max(0px,calc(var(--edge-radius) - 4px));background:radial-gradient(ellipse calc(var(--edge-radius)*.8) calc(var(--edge-radius)*.8) at calc(100% - var(--edge-radius)*.15) calc(var(--edge-radius)*.15),rgba(145,151,154,0.12),transparent),linear-gradient(180deg,rgba(145,151,154,0.05),transparent 9px),linear-gradient(90deg,rgba(145,151,154,0.15),transparent 9px)}
+.glass-rim-channel{inset:1px;padding:2px;border-radius:max(0px,calc(var(--edge-radius) - 2px));background:linear-gradient(180deg,rgba(229,247,252,0.05),transparent 8px),linear-gradient(90deg,rgba(229,247,252,0.05),transparent 8px)}
+.glass-glint{inset:0px;padding:6px;border-radius:max(0px,calc(var(--edge-radius) - 1px));background:radial-gradient(ellipse calc(var(--edge-radius)*1.2) calc(var(--edge-radius)*1.2) at calc(100% - var(--edge-radius)*.25) calc(100% - var(--edge-radius)*.25),rgba(255,255,255,0.8),transparent)}
+.glass-surface,.glass-surface.glass-rose{border-left-color:rgba(var(--edge-rgb),0.02);border-top-color:rgba(var(--edge-rgb),0.07);border-bottom-color:rgba(var(--edge-rgb),0.18)}

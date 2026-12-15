@@ -36,6 +36,8 @@ def main():
         for glint in glints.all():
             assert glint.evaluate("(e)=>getComputedStyle(e).pointerEvents") == 'none'
             assert glint.evaluate("(e)=>getComputedStyle(e).mixBlendMode") == 'screen'
+            assert glint.evaluate("(e)=>getComputedStyle(e).padding") == '6px'
+            assert glint.evaluate("(e)=>getComputedStyle(e).top") == '0px'
             # Chromium serializes one composite operator per mask layer.
             assert glint.evaluate("(e)=>getComputedStyle(e).maskComposite.split(',').map(s=>s.trim())") == ['exclude', 'exclude']
             assert glint.evaluate("(e)=>getComputedStyle(e).maskClip.split(',').map(s=>s.trim())") == ['content-box', 'border-box']
@@ -59,7 +61,8 @@ def main():
                 assert layer.evaluate("(e)=>getComputedStyle(e).mixBlendMode") == blend
                 assert layer.evaluate("(e)=>getComputedStyle(e).maskComposite.split(',').map(s=>s.trim())") == ['exclude', 'exclude']
                 assert layer.evaluate("(e)=>getComputedStyle(e).maskClip.split(',').map(s=>s.trim())") == ['content-box', 'border-box']
-                assert layer.evaluate("(e)=>getComputedStyle(e).padding") == '1px'
+                assert layer.evaluate("(e)=>getComputedStyle(e).padding") == ('2px' if klass == 'glass-rim-channel' else '1px')
+            assert layer.evaluate("(e)=>getComputedStyle(e).top") == ('1px' if klass == 'glass-rim-channel' else '3px')
         for channel in page.locator('.glass-rim-channel').all():
             assert channel.evaluate("(e)=>e.previousElementSibling.classList.contains('glass-rim-depth') && e.nextElementSibling.classList.contains('glass-glint')")
         # Reusable optical joints retain native layout and do not intercept interaction.
