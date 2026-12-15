@@ -139,6 +139,28 @@ def main():
         assert remaining['rims'] == [['2px','rgba(255, 255, 255, 0.2)','rgba(255, 255, 255, 0.45)','none'],['3px','rgba(255, 255, 255, 0.45)','rgba(255, 255, 255, 0.15)','none'],['2px','rgba(255, 255, 255, 0.7)','rgba(255, 255, 255, 0.15)','none'],['3px','rgba(255, 255, 255, 0.2)','rgba(255, 255, 255, 0.15)','none']]
         assert '6px 8px 7px' in remaining['warm']
         assert '6px 8px 7px' not in remaining['plain']
+        # Reusable material modifiers affect cast-shadow pigment, not native text layout.
+        material = page.evaluate("""() => {
+            const p = document.createElement('div');
+            p.style.width = '200px';
+            p.innerHTML = '<article class="glass-surface"><p class="glass-copy glass-text">A paragraph should wrap naturally without screenshot-specific transforms.</p><button>Native</button></article><article class="glass-surface glass-rose"></article><article class="glass-surface glass-rose-mint"></article>';
+            document.body.append(p);
+            const surfaces = [...p.querySelectorAll('article')].map(e => {
+                const s = getComputedStyle(e);
+                return [s.getPropertyValue('--shade-rgb').trim(), s.boxShadow];
+            });
+            const e = p.querySelector('p'), s = getComputedStyle(e);
+            const copy = [s.fontSize,s.fontWeight,s.lineHeight,s.position,s.transform,e.scrollWidth<=e.clientWidth];
+            const button = p.querySelector('button');
+            button.focus();
+            const focus = document.activeElement===button;
+            p.remove();
+            return {surfaces,copy,focus};
+        }""")
+        assert [s[0] for s in material['surfaces']] == ['92,120,110','134,75,65','115,55,38']
+        assert all('12px 20px 8px' in s[1] for s in material['surfaces'])
+        assert material['copy'] == ['15.5px','300','21.7px','static','none',True]
+        assert material['focus']
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');

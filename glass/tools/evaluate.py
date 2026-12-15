@@ -120,6 +120,13 @@ def regional_metrics(ref, actual):
         'option_shell_region_MAE': box(407,491,706,591),
         'mint_switch_region_MAE': box(51,710,222,822),
         'rose_switch_region_MAE': box(482,718,705,827),
+        'card_heading_region_MAE': box(426,148,580,190),
+        'card_copy_region_MAE': box(428,200,710,270),
+        'card_copy_first_line_MAE': box(428,200,710,226),
+        'mixed_shadow_right_MAE': box(720,498,755,590),
+        'mixed_shadow_bottom_MAE': box(410,611,700,635),
+        'rose_shadow_right_MAE': box(720,680,755,905),
+        'rose_shadow_bottom_MAE': box(500,922,699,966),
     }
     return {
         **{name: float(diff[mask].mean()) for name,mask in button_diagnostics.items()},
