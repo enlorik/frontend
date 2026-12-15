@@ -112,6 +112,14 @@ def regional_metrics(ref, actual):
         'selected_mint_fill_MAE': mint,
         'segment_join_MAE': join,
         'slider_interior_MAE': track_interior,
+        'tab_labels_MAE': box(98,534,320,568),
+        'option_labels_MAE': box(443,524,677,557),
+        'mint_switch_label_MAE': box(80,742,151,777),
+        'rose_switch_label_MAE': box(516,750,600,786),
+        'tab_shell_region_MAE': box(66,510,350,598),
+        'option_shell_region_MAE': box(407,491,706,591),
+        'mint_switch_region_MAE': box(51,710,222,822),
+        'rose_switch_region_MAE': box(482,718,705,827),
     }
     return {
         **{name: float(diff[mask].mean()) for name,mask in button_diagnostics.items()},

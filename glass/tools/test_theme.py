@@ -116,6 +116,29 @@ def main():
         assert '0px 2px 5px' in details['track']
         assert '6px 13px 12px' in details['thumb']
         assert '6px 13px 12px' not in details['knob']
+        # Control modifiers must retain directional rims, state colors and native focus.
+        remaining = page.evaluate("""() => {
+            const p = document.createElement('div');
+            p.innerHTML = '<div class="glass-control glass-tabs"><button class="glass-tab-label" aria-selected="true">A</button></div><div class="glass-control glass-options"><button class="glass-option-label">B</button></div><div class="glass-control glass-switch"><button class="glass-switch-label">C</button></div><div class="glass-control glass-switch glass-rose"><button class="glass-switch-label glass-rose-label">D</button><div class="glass-knob"></div></div><div class="glass-knob plain"></div>';
+            document.body.append(p);
+            const s = q => getComputedStyle(p.querySelector(q));
+            const rim = q => { const r = getComputedStyle(p.querySelector(q),'::after'); return [r.top,r.borderTopColor,r.borderBottomColor,r.pointerEvents]; };
+            const tab = p.querySelector('.glass-tab-label');
+            const active = s('.glass-tab-label').color;
+            tab.setAttribute('aria-selected','false');
+            const inactive = s('.glass-tab-label').color;
+            tab.focus();
+            const out = {fonts:['.glass-tab-label','.glass-option-label','.glass-switch-label','.glass-rose-label'].map(q => [s(q).fontSize,s(q).fontWeight]),active,inactive,focus:document.activeElement===tab,rims:['.glass-tabs','.glass-options','.glass-switch:not(.glass-rose)','.glass-switch.glass-rose'].map(rim),warm:s('.glass-rose .glass-knob').boxShadow,plain:s('.plain').boxShadow};
+            p.remove();
+            return out;
+        }""")
+        assert remaining['fonts'] == [['19px','300'],['20px','400'],['20px','400'],['20px','300']]
+        assert remaining['active'] == 'rgb(56, 125, 112)'
+        assert remaining['inactive'] == 'rgb(51, 51, 51)'
+        assert remaining['focus']
+        assert remaining['rims'] == [['2px','rgba(255, 255, 255, 0.2)','rgba(255, 255, 255, 0.45)','none'],['3px','rgba(255, 255, 255, 0.45)','rgba(255, 255, 255, 0.15)','none'],['2px','rgba(255, 255, 255, 0.7)','rgba(255, 255, 255, 0.15)','none'],['3px','rgba(255, 255, 255, 0.2)','rgba(255, 255, 255, 0.15)','none']]
+        assert '6px 8px 7px' in remaining['warm']
+        assert '6px 8px 7px' not in remaining['plain']
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');
