@@ -204,6 +204,24 @@ def main():
             return {start,resized,removed};
         }""")
         assert profile == {'start':[153,267],'resized':[189,267],'removed':True}
+        control_optics = page.evaluate("""async () => {
+            const {paintControlOptics} = await import('/glass.js');
+            const b=document.createElement('button');b.className='glass-control';
+            b.textContent='Reusable control';
+            Object.assign(b.style,{width:'137px',height:'55px'});
+            document.body.append(b);
+            const dispose=paintControlOptics(b,{warm:true});
+            const c=b.querySelector('canvas'),start=c.width;
+            const transparent=c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data[3]===0;
+            const pointer=getComputedStyle(c).pointerEvents==='none';
+            b.focus();const focus=document.activeElement===b;
+            b.style.width='173px';
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            const resized=c.width;
+            dispose();const removed=!b.querySelector('canvas');
+            b.remove();return {transparent,pointer,focus,removed,delta:resized-start};
+        }""")
+        assert control_optics == {'transparent':True,'pointer':True,'focus':True,'removed':True,'delta':36}
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');
