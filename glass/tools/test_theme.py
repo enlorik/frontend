@@ -86,6 +86,19 @@ def main():
         assert control_rims[1][2:] == ['rgba(91, 118, 108, 0.4)'] * 2
         assert control_rims[2][2:] == ['rgba(153, 111, 101, 0.4)'] * 2
         assert control_rims[1][:2] == control_rims[2][:2]
+        # An inner reflection is decorative, and positioned relative to its selected segment.
+        assert control.evaluate("(e)=>getComputedStyle(e,'::after').borderBottomColor") == 'rgba(255, 255, 255, 0.15)'
+        assert control.evaluate("(e)=>getComputedStyle(e,'::after').borderRightColor") == 'rgba(255, 255, 255, 0.15)'
+        lip = page.evaluate("""() => {
+            const e = document.createElement('div');
+            e.className = 'glass-selection';
+            document.body.append(e);
+            const s = getComputedStyle(e,'::after');
+            const value = [getComputedStyle(e).position,s.position,s.pointerEvents,s.top,s.bottom,s.borderBottomColor,s.borderTopColor,s.borderBottomWidth];
+            e.remove();
+            return value;
+        }""")
+        assert lip == ['relative','absolute','none','1px','1px','rgba(255, 255, 255, 0.25)','rgba(0, 0, 0, 0)','1px']
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');
