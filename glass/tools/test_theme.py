@@ -31,6 +31,15 @@ def main():
         assert control.evaluate("(e)=>getComputedStyle(e).borderTopColor") == 'rgba(255, 255, 255, 0.4)'
         assert control.evaluate("(e)=>getComputedStyle(e, '::after').pointerEvents") == 'none'
         assert control.evaluate("(e)=>getComputedStyle(e, '::after').borderTopLeftRadius") == '28px'
+        # Geometry-relative illumination must remain decorative and below the rim stack.
+        caustics = page.locator('.glass-caustic')
+        assert caustics.count() == 3
+        for caustic in caustics.all():
+            assert caustic.get_attribute('aria-hidden') == 'true'
+            assert caustic.evaluate("(e)=>getComputedStyle(e).pointerEvents") == 'none'
+            assert caustic.evaluate("(e)=>getComputedStyle(e).position") == 'absolute'
+            assert caustic.evaluate("(e)=>e.nextElementSibling.classList.contains('glass-occlusion')")
+            assert '0px -2px 7px' in caustic.evaluate("(e)=>getComputedStyle(e).boxShadow")
         glints = page.locator('.glass-glint')
         assert glints.count() == 3
         for glint in glints.all():
