@@ -140,7 +140,34 @@ export function mountControlOptics(element, coefficients, gain=1, warm=false) {
 
 /** Optional shared control material. Host must be positioned and use border-box sizing. */
 export function paintControlOptics(element,{kind='shell',warm=false}={}) {
-  const gain={shell:.8,raised:.5,track:.75}[kind];
+  const gain={shell:.8,raised:.5,track:1}[kind];
   if(gain===undefined)throw new RangeError('Unknown control material');
   return mountControlOptics(element,CONTROL_LIGHT_PROFILES[kind],gain,warm);
+}
+
+/** Mount a surface's decorative stack once, with caller-owned layout and content. */
+const surfaceMounts = new WeakMap();
+export function mountGlassSurface(element) {
+  const existing = surfaceMounts.get(element);
+  if (existing) return existing;
+  const names = ['glass-caustic','glass-occlusion','glass-rim-depth','glass-rim-channel','glass-glint'];
+  const found = names.map(name => element.querySelector(':scope > .' + name));
+  if (found.some(Boolean) && !found.every(Boolean)) throw new Error('Incomplete glass decoration stack');
+  const added = [];
+  if (!found.some(Boolean)) {
+    const fragment = document.createDocumentFragment();
+    for (const name of names) {
+      const node = document.createElement('span');
+      node.className = name; node.setAttribute('aria-hidden','true');
+      fragment.append(node); added.push(node);
+    }
+    element.prepend(fragment);
+  }
+  const disposeProfile = mountOpticalProfile(element);
+  const dispose = () => {
+    if (surfaceMounts.get(element) !== dispose) return;
+    disposeProfile(); added.forEach(node => node.remove()); surfaceMounts.delete(element);
+  };
+  surfaceMounts.set(element,dispose);
+  return dispose;
 }

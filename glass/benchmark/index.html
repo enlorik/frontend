@@ -185,14 +185,18 @@
 .p5{left:48.5px;top:660.5px;width:173.5px;height:183.5px;--r:19px}
 .p6{left:249.5px;top:644.25px;width:194.25px;height:276.75px;--r:36px}
 .p7{left:471.5px;top:638.5px;width:247.5px;height:282.5px;--r:42px}
+.d1{top:247.25px}
+/* BEGIN SHARED MATERIAL */
 .panel,.panel.p7{box-shadow:0 -1px 2px rgba(255,255,255,0),inset 0 0 0 1px rgba(255,255,255,.02),13px 20px 7px 0 rgba(var(--shade-rgb),0.0675),26px 32px 23.5px 0 rgba(var(--shade-rgb),0.1125)}
 .panel{--shade-rgb:88,124,106}.panel.p4{--shade-rgb:111,59,42}.panel.p7{--shade-rgb:130,75,69}
 .panel,.panel.p7{border-left-color:rgba(var(--edge-rgb),0.055);border-top-color:rgba(var(--edge-rgb),0.1225);border-right-color:rgba(var(--edge-rgb),0.255);border-bottom-color:rgba(var(--edge-rgb),0.215)}
 .glass-glint{filter:blur(0.9px)}.glass-occlusion{filter:blur(0.3px)}.glass-rim-depth{padding:0.5px 0px 2px 1px}.glass-rim-channel{padding:2px 0px 0.5px 2.5px}
 .seg .selected{--glass-mint-shadow:inset 0 2px 3px #d5f1ea9c,inset 0 -1px 2px #fff8,9.25px 19px 28.5px rgba(88,141,130,0.47),2px 0 4px #37665e44}.thumb{box-shadow:inset 0 0 0 1px #fff6,8.25px 17px 15px rgba(97,126,115,0.3825),0 2px 3px #5a766b35}
-.d1{top:247.25px;height:3px;background:linear-gradient(180deg,rgba(255,255,255,0.1) 0%,rgba(255,255,255,0.1) 50%,rgba(99,142,131,0.2) 100%);box-shadow:0 3px 5.5px 1px rgba(89,139,125,0.2),0 -1px 2px rgba(255,255,255,.18)}
+.d1{height:3px;background:linear-gradient(180deg,rgba(255,255,255,0.1) 0%,rgba(255,255,255,0.1) 50%,rgba(99,142,131,0.2) 100%);box-shadow:0 3px 5.5px 1px rgba(89,139,125,0.2),0 -1px 2px rgba(255,255,255,.18)}
+.track .thumb{z-index:3}
+/* END SHARED MATERIAL */
 </style></head><body><main id="frame"><div id="stage" data-mode="css" aria-label="Glass UI component study">
-<div class="panel p1"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p2"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p3"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p4"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p5"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p6"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="panel p7"><span class="glass-caustic" aria-hidden="true"></span><span class="glass-occlusion" aria-hidden="true"></span><span class="glass-rim-depth" aria-hidden="true"></span><span class="glass-rim-channel" aria-hidden="true"></span><span class="glass-glint" aria-hidden="true"></span></div><div class="lower"></div><div class="division d1"></div><div class="division d2"></div>
+<div class="panel p1"></div><div class="panel p2"></div><div class="panel p3"></div><div class="panel p4"></div><div class="panel p5"></div><div class="panel p6"></div><div class="panel p7"></div><div class="lower"></div><div class="division d1"></div><div class="division d2"></div>
 <div class="control seg"><div class="selected glass-segment-mint"></div></div><div class="track"><div class="thumb"></div></div><div class="control tabs"></div><div class="control options"></div><div class="control switch"><div class="knob"></div></div><div class="control switch rose"><div class="knob"></div></div>
 
 <div class="labels"><button class="label seg1" aria-pressed="true">Segmented</button><button class="label seg2" aria-pressed="false">Control</button><h1 class="title">Card Title</h1><p class="copy"><span>Lorem ipsum dolor sit amet, consectetur</span><span>adipiscing elit, sed do eiusmod tempor</span><span>incididunt ut labore et dolore magna aliqua.</span></p><input class="slider-input" type="range" min="0" max="100" value="75" aria-label="Slider"><button class="label tab1">Tab 1</button><button class="label tab2">Tab 2</button><button class="label tab3">Tab 3</button><button class="label opt1" aria-pressed="false">Option A</button><button class="label opt2" aria-pressed="false">Option B</button><button class="label sw1" role="switch" aria-checked="true">Switch</button><button class="label sw2" role="switch" aria-checked="true">Switch</button></div>
@@ -201,6 +205,7 @@
 const $=s=>document.querySelector(s),stage=$('#stage'),frame=$('#frame');const params=new URLSearchParams(location.search);function invalidate(){}function fit(){const scale=Math.min(1,innerWidth/768);frame.style.width=768*scale+'px';frame.style.height=1024*scale+'px';stage.style.transform=`scale(${scale})`}addEventListener('resize',fit);fit();function mode(m){if(!['calibrated','css','reference'].includes(m))m='calibrated';stage.dataset.mode=m;document.querySelectorAll('[data-mode]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(b.dataset.mode===m))});$('#description').textContent={calibrated:'Live HTML controls + image-derived material correction; changed controls revert locally to the procedural CSS skin.',css:'Independent, editable CSS reconstruction: gradients, rounded borders and directional shadows, no reference-derived pixels.',reference:'Original JPEG displayed directly, for exact pixel comparison only; not an editable reconstruction.'}[m]}document.querySelectorAll('#toolbar [data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));mode('css');if(params.has('capture'))document.body.classList.add('capture');if(params.has('notext'))document.body.classList.add('hide-text');
 for(const [i,s] of ['.seg1','.seg2'].entries())$(s).onclick=()=>{invalidate([67,132,279,91]);$('.seg').classList.toggle('alt',!!i);$('.labels').classList.toggle('seg-alt',!!i);$('.seg1').setAttribute('aria-pressed',String(!i));$('.seg2').setAttribute('aria-pressed',String(!!i))};$('.slider-input').oninput=e=>{invalidate([73,376,269,51]);$('.thumb').style.left=(3+Number(e.target.value)*2.12)+'px'};for(const s of ['.tab1','.tab2','.tab3'])$(s).onclick=()=>{for(const t of ['.tab1','.tab2','.tab3'])$(t).classList.toggle('tab-active',s===t)};for(const [i,s] of ['.opt1','.opt2'].entries())$(s).onclick=()=>{invalidate([414,494,288,92]);$('.options').classList.toggle('alt',!!i);$('.opt1').setAttribute('aria-pressed',String(!i));$('.opt2').setAttribute('aria-pressed',String(!!i))};for(const [s,t,r] of [['.sw1','.switch:not(.rose)',[51,713,169,96]],['.sw2','.switch.rose',[487,723,214,99]]])$(s).onclick=()=>{invalidate(r);const off=$(t).classList.toggle('off');$(s).classList.toggle('is-off',off);$(s).setAttribute('aria-checked',String(!off))};$('#reset').onclick=()=>location.reload();
 
+// BEGIN SHARED OPTICS
 /** Procedural bevel profile. Inputs are rounded-rectangle geometry only. */
 function mountOpticalProfile(element) {
   const coefficients = [
@@ -297,7 +302,7 @@ function mountOpticalProfile(element) {
   observer.observe(element);
   return ()=>{observer.disconnect();canvas.remove()};
 }
-document.querySelectorAll('.panel').forEach(mountOpticalProfile);
+
 /** Geometry-only nonnegative light mixture; coefficients fitted offline, no image input. */
 const CONTROL_LIGHT_PROFILES = {"shell":[[0,0.001818,0],[0.109735,0,0],[0,0.079673,0],[0.04284,0.034373,0],[0.52779,0,0],[0.363106,0,0],[0.307737,0,0],[0.053928,0,0],[0.732446,0.200219,0],[0.884755,0.117864,0],[0.544469,0.204582,0],[0.148807,0.062162,0.040637],[0.161251,0.041388,0.060784],[0.019335,0.046521,0.107313],[0.005168,0,0],[0,0.002939,0],[0,0.047329,0],[0.30855,0,0],[0.240229,0,0],[0.124145,0,0],[0.128762,0.011314,0],[0.132246,0,0],[0,0.058618,0],[0.104347,0.038762,0.060354],[0.053352,0.002096,0.024954],[0.101592,0,0],[0.017732,0,0.003426],[0.045895,0,0.009392]],"raised":[[0.060752,0.076044,0],[0.063057,0.073507,0],[0.08076,0.038135,0],[0.112187,0,0],[0.411835,0.069826,0],[0.489949,0.072241,0],[0.442613,0.020731,0],[0.1963,0.048981,0],[0.137968,0.030447,0],[0.014821,0,0],[0.476327,0.21835,0.009241],[0.079843,0,0],[0.121752,0,0],[0.769714,0.22908,0.042941],[0.078096,0.074544,0],[0,0.06435,0],[0,0.067041,0],[0,0.022733,0.022898],[0,0.047079,0.19873],[0.316151,0.025612,0.000174],[0.532366,0,0],[0,0.004265,0],[0.005078,0,0],[0.131905,0,0],[0,0.389354,0.29878],[0.169726,0,0.301024],[0,0.060278,0],[0,0,0]],"track":[[0.097296,0.063024,0],[0.12186,0.17404,0],[0,0.086414,0],[0.557484,0.051923,0],[0.444564,0,0],[0.051723,0,0],[0.115893,0,0],[0.268944,0.100509,0],[0,0.048655,0],[0.163075,0,0],[0.915661,0.19435,0],[0,0.038499,0.010193],[0,0.023097,0.029994],[0,0.034658,0.031613],[0,0.018326,0],[0.0015,0.013396,0],[0.074956,0,0],[0.039836,0.003147,0],[0.187297,0.028598,0],[0.032199,0.000027,0],[0,0.005034,0],[0,0.020866,0],[0.472604,0.015645,0],[0,0,0],[0.181994,0.087499,0],[0.018994,0.013775,0],[0,0.001925,0],[0.071928,0.021922,0]]};
 function mountControlOptics(element, coefficients, gain=1, warm=false) {
@@ -330,8 +335,43 @@ function mountControlOptics(element, coefficients, gain=1, warm=false) {
   }
   draw();const observer=new ResizeObserver(draw);observer.observe(element);return ()=>{observer.disconnect();canvas.remove()};
 }
-document.querySelectorAll('.control').forEach(e=>mountControlOptics(e,CONTROL_LIGHT_PROFILES.shell,.8,e.matches('.rose,.options')));
-document.querySelectorAll('.selected,.knob').forEach(e=>mountControlOptics(e,CONTROL_LIGHT_PROFILES.raised,.5,!!e.closest('.rose')));
-mountControlOptics(document.querySelector('.track'),CONTROL_LIGHT_PROFILES.track,.75);
 
+/** Optional shared control material. Host must be positioned and use border-box sizing. */
+function paintControlOptics(element,{kind='shell',warm=false}={}) {
+  const gain={shell:.8,raised:.5,track:1}[kind];
+  if(gain===undefined)throw new RangeError('Unknown control material');
+  return mountControlOptics(element,CONTROL_LIGHT_PROFILES[kind],gain,warm);
+}
+
+/** Mount a surface's decorative stack once, with caller-owned layout and content. */
+const surfaceMounts = new WeakMap();
+function mountGlassSurface(element) {
+  const existing = surfaceMounts.get(element);
+  if (existing) return existing;
+  const names = ['glass-caustic','glass-occlusion','glass-rim-depth','glass-rim-channel','glass-glint'];
+  const found = names.map(name => element.querySelector(':scope > .' + name));
+  if (found.some(Boolean) && !found.every(Boolean)) throw new Error('Incomplete glass decoration stack');
+  const added = [];
+  if (!found.some(Boolean)) {
+    const fragment = document.createDocumentFragment();
+    for (const name of names) {
+      const node = document.createElement('span');
+      node.className = name; node.setAttribute('aria-hidden','true');
+      fragment.append(node); added.push(node);
+    }
+    element.prepend(fragment);
+  }
+  const disposeProfile = mountOpticalProfile(element);
+  const dispose = () => {
+    if (surfaceMounts.get(element) !== dispose) return;
+    disposeProfile(); added.forEach(node => node.remove()); surfaceMounts.delete(element);
+  };
+  surfaceMounts.set(element,dispose);
+  return dispose;
+}
+// END SHARED OPTICS
+document.querySelectorAll('.panel').forEach(mountGlassSurface);
+document.querySelectorAll('.control').forEach(e=>paintControlOptics(e,{warm:e.matches('.rose,.options')}));
+document.querySelectorAll('.selected,.knob').forEach(e=>paintControlOptics(e,{kind:'raised',warm:!!e.closest('.rose')}));
+paintControlOptics(document.querySelector('.track'),{kind:'track'});
 </script></body></html>

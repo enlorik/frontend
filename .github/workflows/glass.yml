@@ -32,6 +32,8 @@ jobs:
         run: |
           git show "$BASE_SHA:glass/benchmark/index.html" > /tmp/base.html
           python glass/tools/evaluate.py --html /tmp/base.html --out /tmp/glass-base
+      - name: Check shared theme synchronization
+        run: python glass/tools/sync_theme.py --check
       - name: Score independent renderer
         run: |
           if [ -f /tmp/glass-base/metrics.json ]; then

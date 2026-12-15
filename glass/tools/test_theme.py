@@ -46,7 +46,7 @@ def main():
             assert glint.evaluate("(e)=>getComputedStyle(e).pointerEvents") == 'none'
             assert glint.evaluate("(e)=>getComputedStyle(e).mixBlendMode") == 'screen'
             assert glint.evaluate("(e)=>getComputedStyle(e).padding") == '6px'
-            assert glint.evaluate("(e)=>getComputedStyle(e).filter") == 'blur(1.2px)'
+            assert glint.evaluate("(e)=>getComputedStyle(e).filter") == 'blur(0.9px)'
             assert glint.evaluate("(e)=>getComputedStyle(e).top") == '0px'
             # Chromium serializes one composite operator per mask layer.
             assert glint.evaluate("(e)=>getComputedStyle(e).maskComposite.split(',').map(s=>s.trim())") == ['exclude', 'exclude']
@@ -72,7 +72,7 @@ def main():
                 assert layer.evaluate("(e)=>getComputedStyle(e).mixBlendMode") == blend
                 assert layer.evaluate("(e)=>getComputedStyle(e).maskComposite.split(',').map(s=>s.trim())") == ['exclude', 'exclude']
                 assert layer.evaluate("(e)=>getComputedStyle(e).maskClip.split(',').map(s=>s.trim())") == ['content-box', 'border-box']
-                assert layer.evaluate("(e)=>getComputedStyle(e).padding") == ('2px 1px 1px 3px' if klass == 'glass-rim-channel' else '1px 1px 2px')
+                assert layer.evaluate("(e)=>getComputedStyle(e).padding") == ('2px 0px 0.5px 2.5px' if klass == 'glass-rim-channel' else '0.5px 0px 2px 1px')
             assert layer.evaluate("(e)=>getComputedStyle(e).top") == ('1px' if klass == 'glass-rim-channel' else '3px')
         for channel in page.locator('.glass-rim-channel').all():
             assert channel.evaluate("(e)=>e.previousElementSibling.classList.contains('glass-rim-depth') && e.nextElementSibling.classList.contains('glass-glint')")
@@ -126,10 +126,10 @@ def main():
         }""")
         assert details['sizes'] == [['17px','300'],['19px','300']]
         assert details['rim'] == ['rgba(255, 255, 255, 0.45)','rgba(255, 255, 255, 0.45)','rgba(255, 255, 255, 0.15)','none']
-        assert '7px 12px 21px' in details['mint']
+        assert '9.25px 19px 28.5px' in details['mint']
         assert '0px 2px 5px' in details['track']
-        assert '6px 13px 12px' in details['thumb']
-        assert '6px 13px 12px' not in details['knob']
+        assert '8.25px 17px 15px' in details['thumb']
+        assert '8.25px 17px 15px' not in details['knob']
         # Control modifiers must retain directional rims, state colors and native focus.
         remaining = page.evaluate("""() => {
             const p = document.createElement('div');
@@ -171,8 +171,8 @@ def main():
             p.remove();
             return {surfaces,copy,focus};
         }""")
-        assert [s[0] for s in material['surfaces']] == ['92,120,110','134,75,65','115,55,38']
-        assert all('12px 20px 8px' in s[1] for s in material['surfaces'])
+        assert [s[0] for s in material['surfaces']] == ['88,124,106','130,75,69','111,59,42']
+        assert all('13px 20px 7px' in s[1] for s in material['surfaces'])
         assert material['copy'] == ['15.5px','300','21.7px','static','none',True]
         assert material['focus']
         # The edge renderer follows geometry, not a stored raster or fixed card dimensions.
@@ -222,6 +222,33 @@ def main():
             b.remove();return {transparent,pointer,focus,removed,delta:resized-start};
         }""")
         assert control_optics == {'transparent':True,'pointer':True,'focus':True,'removed':True,'delta':36}
+        assert control.locator('canvas.glass-control-profile').count() == 1
+        surface = page.evaluate("""async () => {
+            const {mountGlassSurface} = await import('/glass.js');
+            const a=document.createElement('article');
+            a.className='glass-surface';
+            Object.assign(a.style,{width:'137px',height:'251px',minHeight:'0',padding:'0'});
+            const child=document.createElement('button');child.textContent='Kept content';a.append(child);
+            document.body.append(a);
+            const first=mountGlassSurface(a),second=mountGlassSurface(a);
+            const one=first===second && a.querySelectorAll('canvas').length===1 &&
+                a.querySelectorAll(':scope > span[aria-hidden="true"]').length===5 &&
+                a.children[5]===child;
+            child.focus();const focus=document.activeElement===child;
+            first();const removed=a.children.length===1 && a.firstChild===child;
+            const third=mountGlassSurface(a);first();
+            const remount=third!==first && a.querySelectorAll('canvas').length===1;
+            third();a.remove();
+            return {one,focus,removed,remount};
+        }""")
+        assert surface == {'one':True,'focus':True,'removed':True,'remount':True}
+        stacking = page.evaluate("""() => {
+            const track=document.createElement('div');track.className='glass-track';
+            const thumb=document.createElement('span');thumb.className='glass-knob glass-slider-thumb';
+            track.append(thumb);document.body.append(track);
+            const z=getComputedStyle(thumb).zIndex;track.remove();return z;
+        }""")
+        assert stacking == '3'
         result = page.evaluate("""async () => {
             const {paint,pigment} = await import('/glass.js');
             const a = document.createElement('article');
