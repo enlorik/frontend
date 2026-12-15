@@ -180,7 +180,8 @@ def main():
         for canvas in page.locator('canvas.glass-profile').all():
             assert canvas.evaluate("""c => {
                 const e=c.parentElement,ctx=c.getContext('2d');
-                return e.querySelectorAll('canvas').length===1 &&
+                // Count only the surface's own overlay, not nested control optics.
+                return e.querySelectorAll(':scope > canvas').length===1 &&
                     c.getAttribute('aria-hidden')==='true' &&
                     getComputedStyle(c).pointerEvents==='none' &&
                     c.width===e.offsetWidth+16 && c.height===e.offsetHeight+16 &&
