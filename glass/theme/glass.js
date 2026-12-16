@@ -230,7 +230,7 @@ export function mountRimReflection(element, {anchor,coefficients}, gain=1, {dept
       const alpha=Math.min(.8,Math.max(...delta.map((z,c)=>z>=0?z/Math.max(1,255-anchor[c]):-z/Math.max(1,anchor[c]))));
       if(alpha<=0)continue;const p=(j*W+i)*4;
       for(let c=0;3>c;c++)im.data[p+c]=anchor[c]+delta[c]/alpha;
-      im.data[p+3]=255*alpha*visibility*falloff;
+      im.data[p+3]=255*alpha*visibility*(.5+.5*falloff);
     }
     ctx.putImageData(im,0,0);
   }
