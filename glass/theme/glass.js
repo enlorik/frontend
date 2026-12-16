@@ -219,6 +219,9 @@ export function mountRimReflection(element, {anchor,coefficients}, gain=1, {dept
       const L=Math.max(-nx,0),R=Math.max(nx,0),T=Math.max(-ny,0),B=Math.max(ny,0);
       const U=Math.max(-1,Math.min(1,2*u/w)),V=Math.max(-1,Math.min(1,2*v/h));
       const dirs=[L**3,R**3,T**3,B**3,2*L*T,2*R*T,2*L*B,2*R*B,L**3*V,R**3*V,T**3*U,B**3*U];
+      // Smooth compact support: avoid a visible second silhouette at the cutoff.
+      const t=Math.max(0,Math.min(1,(depth-Math.abs(d))/3));
+      const falloff=t*t*(3-2*t);
       const bands=centers.map(c=>Math.exp(-.5*((d-c)/.85)**2)),delta=[0,0,0];
       for(let k=0;12>k;k++){if(!dirs[k])continue;for(let l=0;13>l;l++){
         const f=dirs[k]*bands[l]*gain,o=(k*13+l)*3;
@@ -227,7 +230,7 @@ export function mountRimReflection(element, {anchor,coefficients}, gain=1, {dept
       const alpha=Math.min(.8,Math.max(...delta.map((z,c)=>z>=0?z/Math.max(1,255-anchor[c]):-z/Math.max(1,anchor[c]))));
       if(alpha<=0)continue;const p=(j*W+i)*4;
       for(let c=0;3>c;c++)im.data[p+c]=anchor[c]+delta[c]/alpha;
-      im.data[p+3]=255*alpha*visibility;
+      im.data[p+3]=255*alpha*visibility*(.5+.5*falloff);
     }
     ctx.putImageData(im,0,0);
   }
