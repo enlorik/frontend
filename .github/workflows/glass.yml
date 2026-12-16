@@ -40,6 +40,29 @@ jobs:
         with:
           name: glass-joint-${{ matrix.seed }}
           path: glass/results/joint/
+  dielectric-experiment:
+    if: github.event_name == 'pull_request' && github.head_ref == 'glass/dielectric-corner-reconstruction'
+    runs-on: ubuntu-24.04
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-inter=4.0+ds-1 fonts-freefont-ttf=20211204+svn4273-2 fonts-liberation=1:2.1.5-3
+          pip install -r glass/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Fit and render single dielectric edge
+        run: python glass/tools/fit_dielectric_edge.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glass-dielectric-experiment
+          path: glass/results/dielectric/
   benchmark:
     runs-on: ubuntu-24.04
     steps:
