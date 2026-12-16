@@ -21,9 +21,17 @@ bare=bare.replace('</style>', '.panel{border-color:transparent!important}.panel:
 def capture(page):
     return np.asarray(Image.open(io.BytesIO(page.screenshot(animations='disabled'))).convert('RGB'))
 def set_html(page,source):
+    # set_content rewrites the document but can retain global lexical bindings.
+    # Navigate to a fresh realm before running the standalone benchmark script.
+    page.goto('about:blank')
+    errors=[]
+    listener=lambda error: errors.append(str(error))
+    page.on('pageerror',listener)
     page.set_content(source.replace('new URLSearchParams(location.search)',"new URLSearchParams('capture=1&mode=css')"))
     page.evaluate('document.fonts.ready')
     page.evaluate('document.body.classList.add("capture")')
+    page.remove_listener('pageerror',listener)
+    if errors: raise RuntimeError('Browser script failed: '+ '; '.join(errors))
 def basis(u,v,w,h,r,shape):
     p,width,offset,ior,rough=shape
     qx=np.abs(u)-(w/2-r);qy=np.abs(v)-(h/2-r)
