@@ -1,0 +1,11 @@
+.stage [data-lens]::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--touch-x,50%) var(--touch-y,50%),#fff9,transparent 68%);opacity:0;transition:opacity 280ms ease;z-index:0}
+.stage [data-energized]::after{opacity:var(--touch-energy,.55);transition-duration:70ms}
+.stage [data-lens]>:not(canvas){position:relative;z-index:1}
+.stage button[data-lens]{touch-action:manipulation}
+.morph-plane{width:240px;max-width:100%;padding:0;min-height:52px;transition:width 340ms cubic-bezier(.2,.8,.2,1),min-height 340ms cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.morph-plane[data-open=true]{width:320px;min-height:210px}
+.morph-trigger{width:100%;min-height:52px;border:0;border-radius:inherit;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:12px 22px}
+.morph-trigger:focus-visible,.menu-action:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
+.morph-content{padding:0 20px 20px}.menu-action{display:block;width:100%;text-align:left;background:transparent;color:inherit;border:0;border-radius:12px;padding:12px;font:inherit;cursor:pointer}.menu-action:hover{background:#ffffff30}
+@media(prefers-reduced-motion:reduce){.morph-plane,.stage [data-lens]::after{transition:none}}
+@media(prefers-reduced-transparency:reduce){.stage [data-lens]::after{display:none}}

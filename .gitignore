@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .venv/
 glass/results/
+glass/apple/results/
+node_modules/
