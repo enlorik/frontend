@@ -87,6 +87,17 @@ jobs:
         run: python glass/apple/test_optics.py
       - name: Test full-frame optimizer
         run: python glass/tools/test_optimize_frame.py
+      - name: Verify Apple material interaction
+        run: |
+          npm install --prefix glass/apple --package-lock=false
+          npx --prefix glass/apple playwright install --with-deps chromium
+          node glass/apple/test_material.cjs
+      - name: Material preview artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apple-material
+          path: glass/apple/results/
       - name: Optional full-frame search
         if: github.event_name == 'workflow_dispatch' && inputs.optimize_trials > 0
         env:
