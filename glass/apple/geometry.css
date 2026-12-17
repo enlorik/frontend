@@ -1,0 +1,7 @@
+/* Phase 1: a single shell, no pseudo-element rims, inset shadows or optical halos. */
+[data-glass]{box-sizing:border-box;position:relative;min-width:0;border:var(--ag-rim,1px) solid rgba(255,255,255,.82);border-radius:var(--ag-radius,24px);background:var(--ag-fill,rgba(255,255,255,.44));background-clip:padding-box;box-shadow:0 10px 24px rgba(27,54,64,.10);color:inherit;}
+[data-glass][data-shell]{padding:var(--ag-gap,12px);}
+[data-glass][data-radius="nested"]{display:block;width:100%;margin:0;box-shadow:none;}
+button[data-glass]{font:inherit;cursor:pointer;min-height:44px;padding:10px 22px;}
+button[data-glass]:focus-visible{outline:2px solid #185e79;outline-offset:3px;}
+button[data-glass]:active{background-color:rgba(255,255,255,.78);}
