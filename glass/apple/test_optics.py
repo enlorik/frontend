@@ -11,8 +11,19 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':860,'height':750},device_scale_factor=1)
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.route('**/*',lambda route:route.abort())
     page.set_content(html);page.wait_for_function('window.optics')
-    for width in (860,390):
+    for width in (860,620,390):
         page.set_viewport_size({'width':width,'height':900 if width==390 else 750});page.evaluate('optics.render()')
+        if width == 620:
+            assert page.evaluate('''() => {
+  const canvas=document.querySelector('.scene'), box=canvas.getBoundingClientRect();
+  const [light,dark]=[...document.querySelectorAll('.sample')].map(e=>{
+    const r=e.getBoundingClientRect();
+    const x=Math.floor((r.left+r.width/2-box.left)*canvas.width/box.width);
+    const y=Math.floor((r.top+r.height/2-box.top)*canvas.height/box.height);
+    return canvas.getContext('2d').getImageData(x,y,1,1).data.slice(0,3).reduce((a,b)=>a+b)/3;
+  });
+  return light-dark>50;
+}'''), 'Side-by-side samples must sit over different backdrops'
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
         assert page.locator('[data-lens][data-appearance="light"]').count()==2
         assert page.locator('[data-lens][data-appearance="dark"]').count()==2

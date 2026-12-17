@@ -4,8 +4,18 @@ const root=__dirname,out=path.join(root,'results');fs.mkdirSync(out,{recursive:t
 const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return}res.setHeader('Content-Type',file.endsWith('.mjs')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(data)});});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});try{
  const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
- for(const width of [860,390]){
+ for(const width of [860,620,390]){
   await page.setViewportSize({width,height:1000});await page.goto(`http://127.0.0.1:${server.address().port}/material.html`);await page.waitForFunction(()=>window.optics);
+  if(width===620) assert(await page.evaluate(() => {
+  const canvas=document.querySelector('.scene'), box=canvas.getBoundingClientRect();
+  const [light,dark]=[...document.querySelectorAll('.sample')].map(e=>{
+    const r=e.getBoundingClientRect();
+    const x=Math.floor((r.left+r.width/2-box.left)*canvas.width/box.width);
+    const y=Math.floor((r.top+r.height/2-box.top)*canvas.height/box.height);
+    return canvas.getContext('2d').getImageData(x,y,1,1).data.slice(0,3).reduce((a,b)=>a+b)/3;
+  });
+  return light-dark>50;
+}),'Side-by-side samples must sit over different backdrops');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
   assert.equal(await page.locator('[data-appearance=light]').count(),2);assert.equal(await page.locator('[data-appearance=dark]').count(),2);
   assert(await page.evaluate(()=>[...document.querySelectorAll('[data-lens]')].every(e=>+e.dataset.contrast>=4.5)));
@@ -26,5 +36,5 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+deco
  await page.waitForFunction(()=>document.querySelector('#stage').dataset.reducedTransparency==='true');
  assert.equal(await page.locator('[data-lens]').first().evaluate(e=>getComputedStyle(e,'::after').display),'none');
  await page.evaluate(()=>{interaction.dispose();optics.dispose()});assert.equal(await page.locator('.ag-optical-layer').count(),0);assert.deepEqual(errors,[]);
- console.log('Material passed at 860 and 390: displacement, appearance, contrast, keyboard lighting, morph, selection, Escape, reduced motion, cleanup.');
+ console.log('Material passed at 860, 620 and 390: displacement, appearance, contrast, keyboard lighting, morph, selection, Escape, reduced motion, cleanup.');
  }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});

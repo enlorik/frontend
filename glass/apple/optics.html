@@ -4,7 +4,7 @@
 import {mountGlassGeometry} from './geometry.mjs';
 import {mountGlassOptics} from './optics.mjs';
 const stage=document.querySelector('#stage'),scene=stage.querySelector('.scene');
-function paintScene(ctx,w,h){const vertical=w<=600;const g=ctx.createLinearGradient(0,0,vertical?0:w,vertical?h:0);g.addColorStop(0,'#e6f4f1');g.addColorStop(.38,'#bccedc');g.addColorStop(.51,'#293c65');g.addColorStop(1,'#111f3d');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+function paintScene(ctx,w,h){const vertical=getComputedStyle(stage).gridTemplateColumns.trim().split(/\s+/).length===1;const g=ctx.createLinearGradient(0,0,vertical?0:w,vertical?h:0);g.addColorStop(0,'#e6f4f1');g.addColorStop(.38,'#bccedc');g.addColorStop(.51,'#293c65');g.addColorStop(1,'#111f3d');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
  for(let k=0;k<8;k++){const y=h*(.12+k*.11);ctx.beginPath();ctx.moveTo(-20,y);ctx.bezierCurveTo(w*.28,y-65,w*.65,y+100,w+20,y-12);ctx.strokeStyle=k%2?'rgba(181,215,230,.38)':'rgba(255,255,255,.32)';ctx.lineWidth=k%3===0?13:3;ctx.stroke();}
  const circle=(x,y,r,a,b)=>{const gr=ctx.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r);gr.addColorStop(0,a);gr.addColorStop(1,b);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()};
  circle(w*.22,h*.3,Math.min(w*.22,130),'#eaf9f4','#7eafbc');circle(w*.78,h*.74,Math.min(w*.20,130),'#b6b8eb','#34477a');
