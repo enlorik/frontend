@@ -36,7 +36,19 @@ def render(html):
         assert controls.count() == expected_controls
         reflections = page.locator('canvas.glass-rim-reflection')
         expected_reflections = (7 if 'const rimMaterials =' in html else 0) + (10 if 'const controlRimMaterials =' in html else 0)
+        dielectric = page.locator('canvas.glass-dielectric-edge')
+        expected_dielectric = 3 if 'const selectedDielectricMaterials =' in html else 0
+        assert dielectric.count() == expected_dielectric
+        expected_reflections -= expected_dielectric
         assert reflections.count() == expected_reflections
+        for canvas in dielectric.all():
+            assert canvas.evaluate("""c => {
+                const e=c.parentElement,s=getComputedStyle(c),p=getComputedStyle(e);
+                return e.matches('.panel.dielectric-v2') && c.getAttribute('aria-hidden')==='true' &&
+                    s.pointerEvents==='none' && Math.abs(c.width-parseFloat(p.width)-30)<=2 &&
+                    Math.abs(c.height-parseFloat(p.height)-30)<=2 &&
+                    c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data[3]===0;
+            }""")
         for canvas in reflections.all():
             assert canvas.evaluate("""c => {
                 const e=c.parentElement,s=getComputedStyle(c),p=getComputedStyle(e);
@@ -45,7 +57,7 @@ def render(html):
                     Math.abs(c.height-parseFloat(p.height)-22)<=2 &&
                     c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data[3]===0;
             }""")
-        assert page.locator('canvas').count() == canvases.count() + expected_controls + expected_reflections
+        assert page.locator('canvas').count() == canvases.count() + expected_controls + expected_reflections + expected_dielectric
         for canvas in controls.all():
             assert canvas.evaluate("""c => {
                 const e=c.parentElement,s=getComputedStyle(c),p=getComputedStyle(e);
