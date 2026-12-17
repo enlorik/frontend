@@ -72,6 +72,15 @@ jobs:
           fi
       - name: Test reusable theme on unseen layouts
         run: python glass/tools/test_theme.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Apple-inspired concentric geometry
+        env:
+          GLASS_GEOMETRY_OUT: glass/results/apple-geometry
+        run: |
+          node glass/apple/test_geometry.mjs
+          python glass/apple/test_browser.py
       - name: Test full-frame optimizer
         run: python glass/tools/test_optimize_frame.py
       - name: Optional full-frame search
