@@ -1,0 +1,183 @@
+# Optical glass: a practical web material tutorial
+
+This guide is the working engineering reference for [#47](https://github.com/enlorik/frontend/issues/47). Build a distinctive material with convincing light, geometry and interaction; do not reconstruct an Apple screen or treat Apple's design description as source code. The porcelain photographic benchmark and its SSIM/exact-RGB measurements belong to a separate material. No reference raster enters this renderer.
+
+## 1. Start with a surface, not a gradient
+
+**Observation:** a clear object is visible because it changes the light around its perimeter. If a rounded rectangle has the wrong corner geometry, adding more white outlines won't fix it.
+
+**Question:** how do we give the optics and CSS the same shape?
+
+**Answer:** use the canonical signed distance function in `geometry.mjs`. For half-size `b`, radius `r`, centered point `p`, set `q = abs(p) - (b - r)`. Then:
+
+```text
+d(p) = length(max(q, 0)) + min(max(q.x, q.y), 0) - r
+n(p) = gradient(d)          // outward unit normal where defined
+r_inner = max(0, r - inset)
+```
+
+Inside has negative distance; zero is the outline. The existing rounded rectangle is tangent-continuous at line/arc joins (G1), but curvature jumps there. A smoother superellipse or curvature-transition profile is an experiment, not a default substitution; compare geometry, inset constancy and actual visual corners before adopting it.
+
+```js
+import { glassGeometry, boundary } from './geometry.mjs';
+
+const { outer, inner } = glassGeometry(240, 56, {
+  radius: 28, thickness: 1.5
+});
+const sample = boundary(outer, 120, 0);
+// sample.distance ≈ 0, sample.normal ≈ [1, 0]
+```
+
+A radius larger than half the shorter side is clamped. A true inset must also reduce box dimensions, not merely radius. Keep CSS and sampled optical geometry aligned under resize, zoom, fractional positions and DPR changes. Native content must not be distorted.
+
+## 2. Derive a lens from the edge normal
+
+**Observation:** plain blur looks like frosted plastic because it scatters light, but doesn't move recognizable background features around a curved edge.
+
+**Question:** how can we actually bend those features?
+
+**Answer:** consider an optical height profile across the inward edge distance. A sloping surface gives a changing surface normal and incidence angle. For an ideal air-to-glass interface, Snell's law is `sin(theta_t) = sin(theta_i) / eta`, where eta is relative refractive index. Our screen-space approximation samples the scene offset in the normal direction:
+
+```text
+t      = clamp(1 + d / bevel, 0, 1)
+theta_i = asin(0.94 * t)                  // current empirical mapping
+theta_t = asin(sin(theta_i) / eta)
+offset  = -normal * bevel * tan(theta_i - theta_t) * gain
+color   = sample_bilinear(scene, position + offset)
+```
+
+Current `lensSample` uses gain 1.6 times strength and eta 1.45. They are artistic calibration inputs, not measured Apple material constants; the model omits the second refractive interface and real 3-D path length. A smooth profile derivative in place of linear `t` should be evaluated on test grids for zero center displacement, smooth onset, bounded edge offsets, symmetry and continuity. Clamp optical parameters and avoid degenerate shape/zero-width division. The direction is a destination-to-source sampling convention, not a physical ray vector.
+
+Use Fresnel-inspired reflection to reinforce the grazing edge. At normal incidence the reflectance of an ideal lossless dielectric is approximately `((eta - 1) / (eta + 1))^2`; the current code estimates unpolarized reflectance from both polarizations. Multiply a narrow distance envelope by directional lighting; a highlight and opposite darker edge should derive from the same boundary. Do not outline every edge uniformly in white or paint multiple unrelated bevels. Test corners separately from straight edges.
+
+```js
+import { lensSample } from './optics.mjs';
+const lens = lensSample(outer, 119, 0, { bevel: 10, ior: 1.45, strength: 1 });
+// lens.dx, lens.dy: scene sampling offset in CSS pixels
+// lens.fresnel: idealized reflectance term
+```
+
+### Parameters to understand independently
+
+| Parameter | Controls | Failure when excessive |
+| --- | --- | --- |
+| Radius and inset | silhouette and concentric inner geometry | uneven borders, invalid tiny shapes |
+| Bevel width | area where optical displacement develops | center distortion, thick plastic edge |
+| Relative index / strength | magnitude of scene displacement | duplicated or torn-looking features |
+| Scatter | softens transmitted detail | flat frosted panel |
+| Tint | legibility plus material hue | opaque fill loses the scene |
+| Rim lighting | directional silhouette cue | glowing neon outline |
+| Shadow depth, spread, opacity | visual elevation and separation | muddy halos and apparent double border |
+
+Start with neutral transmission, then add one layer at a time: refraction, scattering, tint, directional reflection, and shadow. Render foreground labels and focus indications after optical layers. For each stage keep a screenshot and a diagnostic on identical inputs.
+
+## 3. Treat the environment as an input
+
+The current `renderLens` samples the app-owned scene at sparse interior points and estimates mean luminance, variance and ambient RGB. WCAG relative luminance uses linearized sRGB (not arithmetic mean of RGB); contrast is `(L_high + .05)/(L_low + .05)`.
+
+Compact control appearance should respond to changing local content with a dead band/hysteresis; an independently tinted large panel should not abruptly switch theme while moving over a noisy image. More textured content can justify stronger scattering/tint/shadow. Keep the underlying content visible where possible. Measure actual post-composition foreground contrast rather than assume the renderer's interior metric proves accessibility.
+
+Use regular optics for ordinary controls. For a clear media overlay, deliberate local dimming and high-contrast icons are needed; if the media loses meaning or foreground states cannot stay readable, use regular or opaque. Use a single material family within a control group; choose accent tint for a primary action rather than tinting every control.
+
+## 4. Mount the existing implementation
+
+The present supported backend is an application-owned scene canvas, not automatic capture of arbitrary DOM. This example uses actual exports from main; see `material.html` for the styled interactive version.
+
+```html
+<link rel="stylesheet" href="./geometry.css">
+<div id="glass-stage" style="position:relative;isolation:isolate;padding:40px;">
+  <canvas id="scene" aria-hidden="true"
+    style="position:absolute;inset:0;width:100%;height:100%;z-index:-1"></canvas>
+  <button data-glass data-lens="regular" data-radius="capsule" type="button"
+    style="isolation:isolate;background:transparent;border-color:transparent">
+    Browse
+  </button>
+</div>
+<style>
+.ag-optical-layer { position:absolute; z-index:-1; pointer-events:none; }
+</style>
+<script type="module">
+import { mountGlassGeometry } from './geometry.mjs';
+import { mountGlassOptics } from './optics.mjs';
+import { mountGlassInteraction } from './interaction.mjs';
+const stage = document.querySelector('#glass-stage');
+const geometry = mountGlassGeometry(stage);
+const optics = mountGlassOptics(stage, stage.querySelector('#scene'), geometry, {
+  paintScene(ctx, width, height) {
+    const g = ctx.createLinearGradient(0, 0, width, height);
+    g.addColorStop(0, '#bededf');
+    g.addColorStop(1, '#425b82');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = '#fff';
+    for (let x = 0; x < width; x += 16) ctx.fillRect(x, 0, 2, height);
+  }
+});
+const feedback = mountGlassInteraction(stage, optics);
+// Add material.css for the laboratory's contact-light styling, scoped to .stage.
+// When removing the owning view:
+function unmount() {
+  feedback.dispose();
+  optics.dispose();
+  geometry.dispose();
+}
+</script>
+```
+
+The example shows the existing mounting contract, not the roadmap's future backend abstraction. Always dispose all three mounts; the current geometry and optics mounts snapshot the initial elements, so remount after insertion/removal until dynamic lifecycle support lands. Scene painting should define the actual source coordinates; do not use pixels from a screenshot of a proprietary product.
+
+## 5. Choose the renderer by what pixels you own
+
+| Backend | Genuine displacement? | Appropriate scene | Tradeoff |
+| --- | --- | --- | --- |
+| Current CPU Canvas | Yes | our own painted canvas | deterministic reference, readback and pixel-loop cost, CSS-pixel today |
+| CSS backdrop-filter blur/saturate | No, not by blur alone | ordinary live DOM behind a surface | useful portable fallback, backdrop-root restrictions |
+| SVG displacement on owned painted content | Yes | controlled DOM/image source layer | map-driven and potentially portable; cannot magically sample arbitrary other DOM |
+| SVG displacement in backdrop-filter | Potentially | browser-supported live backdrop | implementation-dependent; require actual pixel tests |
+| WebGL texture sampler | Yes | app-owned image/canvas/video textures | GPU parallelism, texture/CORS/context-loss and device constraints |
+| Opaque CSS fill | No | all | essential fallback and accessibility option |
+
+For SVG maps, red and green can encode x/y offsets around a neutral midpoint; set color interpolation deliberately, generate from the shared geometry, and validate actual displacement in each engine. For arbitrary DOM, prefer correct ordinary content plus accessible CSS glass over a broken refraction hack. Never put an interactive duplicate in an accessibility tree. For video, evaluate an owned texture route, not screen capture; do not bypass media CORS restrictions.
+
+## 6. Design the control layer
+
+A good visual hierarchy has an ordinary readable content layer and a distinct floating functional layer. Navigation, search, toolbars and transient controls are good candidates. Nested controls within one glass group should have thin fills or indicators, not independent optical planes. Leave clear space at rest; use scroll-edge shading only when moving content threatens readability. Test busy text and photo-like backgrounds, not just gradients.
+
+Interaction should make the material feel responsive without reducing usability: illuminate from the actual contact point, allow keyboard activation, preserve native inputs and focus, and keep an expanding control tied to its source. Use bounded spring-like shape and optical-strength interpolation only if frame timing holds. Respect reduced motion, reduced transparency (including a manual fallback on unsupported engines), and high contrast/forced colors.
+
+## 7. Make quality measurable
+
+Use a repeatable scene and compare both the full screenshot and edge crops at the same browser build, DPR, scene and viewport. Keep the original fixed baselines; an improvement on one scene is not evidence that corners or another background improved.
+
+- Grid/ramp: compare sampled displacement against analytical prediction and refraction-off render; center should stay neutral.
+- Flat color: separate lighting/tint from displacement; changing strength alone must not invent scene structure.
+- Corners: compare mirrored normal directions, edge band thickness and join continuity; zoom only for diagnostics, check at normal size too.
+- Busy text/stripes: inspect actual composition, including interaction highlights and focus; require >=4.5:1 for normal text and >=3:1 for necessary control/state cues (WCAG exceptions apply).
+- Photos/media: compare transmission and legibility; compare clear versus regular without importing reference assets.
+- Performance: measure cold/steady/scroll/resize for several lens counts, frame timing and cleanup; cache shape maps and scene snapshots independently. Move repeatedly without regenerating unchanged geometry.
+- Browser checks: Chromium, WebKit and Firefox; verify rendered pixels rather than relying on `CSS.supports`. WebKit automation is not proof of physical iOS Safari.
+
+Current tests and reproduction (root of repo):
+
+```sh
+node glass/apple/test_geometry.mjs
+python -m pip install -r glass/requirements.txt
+python -m playwright install chromium
+python glass/apple/test_browser.py
+python glass/apple/test_optics.py
+npm install --prefix glass/apple --package-lock=false
+npx --prefix glass/apple playwright install chromium
+node glass/apple/test_material.cjs
+python -m http.server 8000
+# Open http://localhost:8000/glass/apple/material.html
+```
+
+Set `CHROMIUM_PATH` when appropriate for a locally installed executable. CI exports geometry/optics/material screenshots separately from the benchmark. See [the acceptance checklist](MATERIAL-CHECKLIST.md) for what main has actually implemented. Keep experiments isolated until checked and update issue #47 after merge; do not claim native Liquid Glass parity or complete accessibility based on a single contrast number.
+
+## Further reading
+
+- [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/), [Materials HIG](https://developer.apple.com/design/human-interface-guidelines/materials), [SwiftUI design session](https://developer.apple.com/videos/play/wwdc2025/323/) — primary descriptions of intended behaviors; not the source of the renderer formulas.
+- [Building Glass for the Web](https://aave.com/design/building-glass-for-the-web) — independent implementation tradeoffs for SVG displacement, media textures and Safari.
+- [MDN displacement primitive](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap), [backdrop roots](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter), [canvas optimization](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas).
+- [Rendering performance](https://web.dev/articles/rendering-performance), [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots).
+- [WCAG contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum), [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast), [reduced transparency](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-transparency).
