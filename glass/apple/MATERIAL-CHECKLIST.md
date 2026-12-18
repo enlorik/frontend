@@ -13,10 +13,11 @@ Sources: [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/21
 - Accessible expanded state, hidden collapsed content, Escape dismissal, selection and focus restoration.
 - Reduced motion removes transitions; reduced transparency disables illumination and selects an opaque optical fill.
 - Separate desktop and mobile checks of geometry, actual lensing, appearance, interior contrast and interaction. No SSIM improvement claim.
+- Device-resolution scene and lens sampling, exact CSS-box registration and sticky-scroll fixtures at DPR 1/2/3. See `registration.html` and `test_registration.cjs`; this does not implement scroll-edge dissolution.
 
 ## Nice to have — not yet accepted
 
-- Full device-pixel-resolution sampling and GPU acceleration. Current CPU sampling is at CSS-pixel resolution.
+- GPU acceleration and cached scene/shape maps. Device-resolution CPU rendering has higher pixel/memory cost; real-device performance remains unmeasured.
 - Optical materialization controlled by a physical spring, deformable contact geometry and explicit scroll-edge dissolution. Current morph interpolates layout geometry; it does not simulate gel physics.
 - Arbitrary DOM/video backdrops. Current renderer can only sample its explicit scene canvas. Captured scroll invalidates that scene, but this is not a general DOM scroll-edge material.
 - Perceptual comparison on busy text/photo scenes, performance measurements on real phones and Safari, and general accessibility audit. Interior contrast testing excludes the bevel and illumination overlay.
@@ -31,4 +32,4 @@ Sources: [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/21
 
 Serve the repository and open `glass/apple/material.html`. Install browser checks with `npm install --prefix glass/apple`, then `npx --prefix glass/apple playwright install chromium` and run `node glass/apple/test_material.cjs`. Set `CHROMIUM_PATH` to an installed Chromium/Edge executable when needed. Screenshots are written to `glass/apple/results/`; CI uploads them separately from the photographic benchmark.
 
-Local validation: Edge/Chromium at 860 and 390 CSS pixels; canonical geometry invariants; refraction on/off, independent appearance, interior contrast, expanded geometry, keyboard feedback, selection, Escape, reduced motion/transparency and disposal. CI and real-device Safari remain unverified.
+Local validation includes Edge/Chromium registration at DPR 1/2/3 with borders, padding, fractional lens/source dimensions and sticky scrolling. Fixed before/after screenshots and independent pixel assertions are recorded in `registration.json`; original CPU compatibility hashes are preserved with explicit legacy registration. CI status is recorded per PR; real-device Safari remains unverified.

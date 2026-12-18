@@ -27,8 +27,8 @@ const fixtures=[
 for(const [rect,radius,hashes] of fixtures){
  const shape=glassGeometry(rect.width,rect.height,{radius}).outer;
  for(const [i,opt] of [{},{material:'clear'},{material:'opaque'},{strength:0}].entries()){
-  // Keep the frozen pre-A07 hashes on the explicit original model.
-  const out=renderLens(frame,rect,shape,{...opt,material:createMaterial(opt.material??'regular',{profile:'legacy',rimProfile:'legacy'})});
+  // Keep all frozen pre-A07 hashes on the original optics and raster mapping.
+  const out=renderLens(frame,rect,shape,{...opt,registration:'legacy',material:createMaterial(opt.material??'regular',{profile:'legacy',rimProfile:'legacy'})});
   assert.equal(createHash('sha256').update(out.pixels).digest('hex'),hashes[i]);
  }
  assert.deepEqual(renderLens(frame,rect,shape,{clear:true}).pixels,renderLens(frame,rect,shape,{material:'clear'}).pixels);
@@ -52,4 +52,12 @@ assert.throws(()=>getMaterial('nonexistent'));
 assert.throws(()=>getMaterial({variant:'regular'}));
 assert.throws(()=>renderLens(frame,rect,shape,{strength:NaN}));
 assert.throws(()=>lensSample(shape,0,0,{bevel:0}));
+// Explicitly reject invalid coordinate/density contracts instead of silently
+// allocating an invalid raster or mixing legacy arithmetic with high DPR.
+for(const options of [{pixelRatio:0},{pixelRatio:NaN},{sceneScaleX:Infinity},{sceneScaleY:-1},{registration:'unknown'},{registration:'legacy',pixelRatio:2},{registration:'legacy',sceneScaleX:2}]){
+ assert.throws(()=>renderLens(frame,rect,shape,options),RangeError);
+}
+assert.throws(()=>renderLens(frame,{...rect,x:NaN},shape),RangeError);
+const scaled=renderLens(frame,{...rect,width:63.6,height:25.4},glassGeometry(63.6,25.4,{radius:12.7}).outer,{pixelRatio:3,sceneScaleX:1,sceneScaleY:1});
+assert.deepEqual([scaled.width,scaled.height],[191,77]);
 console.log('Material presets: 12 exact pre-refactor CPU hashes, explicit opaque, independent custom tokens, invalid-value constraints passed');

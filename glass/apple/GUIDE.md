@@ -132,7 +132,7 @@ The example shows the existing mounting contract, not the roadmap's future backe
 
 | Backend | Genuine displacement? | Appropriate scene | Tradeoff |
 | --- | --- | --- | --- |
-| Current CPU Canvas | Yes | our own painted canvas | deterministic reference, readback and pixel-loop cost, CSS-pixel today |
+| Current CPU Canvas | Yes | our own painted canvas | deterministic reference, device-resolution sampling, readback and pixel-loop cost |
 | CSS backdrop-filter blur/saturate | No, not by blur alone | ordinary live DOM behind a surface | useful portable fallback, backdrop-root restrictions |
 | SVG displacement on owned painted content | Yes | controlled DOM/image source layer | map-driven and potentially portable; cannot magically sample arbitrary other DOM |
 | SVG displacement in backdrop-filter | Potentially | browser-supported live backdrop | implementation-dependent; require actual pixel tests |
