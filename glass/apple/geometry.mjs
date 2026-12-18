@@ -28,12 +28,26 @@ export function insetRadius(radius,inset) {return Math.max(0,radius-inset);}
 // All CSS geometry is written by the same model. Nested shapes must be direct
 // children of a padded shell with data-radius="nested" and equal edge insets.
 export function mountGlassGeometry(root,{materialFor=element=>element.dataset.lens||'regular'}={}) {
-  const elements=Array.from(root.querySelectorAll('[data-glass]'));
-  const values=new Map();
+  const values=new Map(),owned=new Map();
+  const keys=['--ag-rim','--ag-radius','--ag-inner-radius','--ag-gap'];
+  let disposed=false;
+  function release(element){
+    for(const [key,value,priority] of owned.get(element)||[]){
+      if(value)element.style.setProperty(key,value,priority);else element.style.removeProperty(key);
+    }
+    observer.unobserve(element);owned.delete(element);values.delete(element);
+  }
   function update(){
+    if(disposed)return;
+    const elements=Array.from(root.querySelectorAll('[data-glass]')),current=new Set(elements);
+    for(const element of owned.keys())if(!current.has(element))release(element);
     for(const element of elements){
+      if(!owned.has(element)){
+        owned.set(element,keys.map(key=>[key,element.style.getPropertyValue(key),element.style.getPropertyPriority(key)]));
+        observer.observe(element);
+      }
       const box=element.getBoundingClientRect();
-      if(!box.width||!box.height)continue;
+      if(!box.width||!box.height){values.delete(element);continue;}
       const material=getMaterial(materialFor(element));
       const mode=element.dataset.radius??String(material.radius),parent=values.get(element.parentElement);
       if(mode==='nested'&&!parent)throw new Error('Nested glass requires a direct glass parent');
@@ -52,6 +66,14 @@ export function mountGlassGeometry(root,{materialFor=element=>element.dataset.le
       values.set(element,{geometry,gap,material});
     }
   }
-  update();const observer=new ResizeObserver(update);elements.forEach(e=>observer.observe(e));
-  return {update,geometryOf:element=>values.get(element)?.geometry,materialOf:element=>values.get(element)?.material,dispose:()=>observer.disconnect()};
+  const observer=new ResizeObserver(update);
+  const mutations=new MutationObserver(records=>{
+    if(records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches('[data-glass]')||n.querySelector('[data-glass]')))))update();
+  });
+  mutations.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-glass','data-lens','data-radius','data-rim','data-gap']});
+  update();
+  return {update,geometryOf:element=>values.get(element)?.geometry,materialOf:element=>values.get(element)?.material,dispose(){
+    if(disposed)return;disposed=true;mutations.disconnect();observer.disconnect();
+    for(const el of owned.keys())release(el);
+  }};
 }

@@ -61,15 +61,30 @@ export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=fals
 }
 // Explicit application-owned scene canvas; does not capture arbitrary DOM.
 export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
- const elements=[...stage.querySelectorAll('[data-lens]')],layers=new Map();
+ const layers=new Map();
  const preference=matchMedia('(prefers-reduced-transparency: reduce)');let strength=1,scheduled=0,disposed=false;
- for(const el of elements){const canvas=document.createElement('canvas');canvas.className='ag-optical-layer';canvas.setAttribute('aria-hidden','true');el.prepend(canvas);layers.set(el,canvas);}
+ function release(el){
+  const entry=layers.get(el);if(!entry)return;
+  observer.unobserve(el);entry.canvas.remove();
+  for(const [key,value,priority] of entry.styles){if(value)el.style.setProperty(key,value,priority);else el.style.removeProperty(key);}
+  for(const [key,value] of entry.attrs){if(value===null)el.removeAttribute(key);else el.setAttribute(key,value);}
+  layers.delete(el);
+ }
+ function syncLayers(){
+  const current=new Set(stage.querySelectorAll('[data-lens][data-glass]'));
+  for(const el of layers.keys())if(!current.has(el))release(el);
+  for(const el of current)if(!layers.has(el)){
+   const canvas=document.createElement('canvas');canvas.className='ag-optical-layer';canvas.setAttribute('aria-hidden','true');el.prepend(canvas);
+   layers.set(el,{canvas,styles:['color','box-shadow'].map(key=>[key,el.style.getPropertyValue(key),el.style.getPropertyPriority(key)]),attrs:['data-appearance','data-contrast'].map(key=>[key,el.getAttribute(key)])});
+   observer.observe(el);
+  }
+ }
  function render(){
-  scheduled=0;if(disposed)return;geometry.update();
+  scheduled=0;if(disposed)return;geometry.update();syncLayers();
   const b=stage.getBoundingClientRect(),w=Math.ceil(b.width),h=Math.ceil(b.height);if(!w||!h)return;
   scene.width=w;scene.height=h;const ctx=scene.getContext('2d',{willReadFrequently:true});paintScene(ctx,w,h);
   const frame=ctx.getImageData(0,0,w,h);
-  for(const [el,canvas] of layers){const g=geometry.geometryOf(el),r=el.getBoundingClientRect();if(!g)continue;
+  for(const [el,{canvas}] of layers){const g=geometry.geometryOf(el),r=el.getBoundingClientRect();if(!g||!r.width||!r.height){canvas.hidden=true;continue;}canvas.hidden=false;
    const result=renderLens(frame,{x:r.x-b.x,y:r.y-b.y,width:r.width,height:r.height},g.outer,{strength,reduced:preference.matches,material:geometry.materialOf?.(el)??(el.dataset.lens||'regular')});
    canvas.width=result.width;canvas.height=result.height;canvas.style.inset=-g.thickness+'px';canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';
    canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
@@ -78,7 +93,11 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
   }
  }
  function invalidate(){if(!scheduled&&!disposed)scheduled=requestAnimationFrame(render)}
- const observer=new ResizeObserver(invalidate);observer.observe(stage);elements.forEach(e=>observer.observe(e));preference.addEventListener('change',invalidate);
+ const observer=new ResizeObserver(invalidate);observer.observe(stage);preference.addEventListener('change',invalidate);
+ const mutations=new MutationObserver(records=>{
+  if(records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches('[data-glass],[data-lens]')||n.querySelector('[data-glass],[data-lens]')))))invalidate();
+ });
+ mutations.observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['data-glass','data-lens','data-radius','data-rim','data-gap']});
  stage.addEventListener('scroll',invalidate,true);
- render();return {render,invalidate,setStrength:v=>{if(!Number.isFinite(v))throw new RangeError('Invalid strength');strength=clamp(v,0,2);render()},dispose(){disposed=true;cancelAnimationFrame(scheduled);observer.disconnect();stage.removeEventListener('scroll',invalidate,true);preference.removeEventListener('change',invalidate);for(const [el,c] of layers){c.remove();el.style.removeProperty('color');el.style.removeProperty('box-shadow');delete el.dataset.appearance;delete el.dataset.contrast;}}};
+ render();return {render,invalidate,setStrength:v=>{if(!Number.isFinite(v))throw new RangeError('Invalid strength');strength=clamp(v,0,2);render()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(scheduled);mutations.disconnect();observer.disconnect();stage.removeEventListener('scroll',invalidate,true);preference.removeEventListener('change',invalidate);for(const el of layers.keys())release(el);}};
 }

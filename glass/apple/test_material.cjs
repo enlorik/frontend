@@ -53,12 +53,36 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+deco
   const result=g.geometryOf(el).outer.radius===8&&g.geometryOf(el).thickness===2&&g.materialOf(el)===preset;
   g.dispose();root.remove();return result;
  }),'A custom prescription must supply both shared geometry and material');
+ // Add and remove a lens after mounting: no caller remount or manual invalidation.
+ await page.evaluate(()=>{
+  const el=document.createElement('button');el.id='late-lens';el.dataset.glass='';el.dataset.lens='regular';el.dataset.radius='9';el.style.width='110px';el.style.height='44px';el.style.color='red';el.style.setProperty('--ag-radius','5px');el.textContent='Late lens';document.querySelector('.sample').append(el);
+ });
+ await page.waitForFunction(()=>document.querySelector('#late-lens .ag-optical-layer')?.width>1);
+ assert(await page.evaluate(()=>geometry.geometryOf(document.querySelector('#late-lens')).outer.radius===9));
+ const late=page.locator('#late-lens');await late.focus();await page.keyboard.down('Enter');assert.equal(await late.getAttribute('data-energized'),'true');await page.keyboard.up('Enter');
+ await late.evaluate(e=>{e.dataset.radius='13'});
+ await page.waitForFunction(()=>geometry.geometryOf(document.querySelector('#late-lens')).outer.radius===13);
+ await late.evaluate(e=>{e.hidden=true});
+ await page.waitForFunction(()=>document.querySelector('#late-lens .ag-optical-layer').hidden);
+ await late.evaluate(e=>{e.hidden=false});
+ await page.waitForFunction(()=>!document.querySelector('#late-lens .ag-optical-layer').hidden);
+ await late.evaluate(e=>{window.detachedLens=e;e.remove()});
+ await page.waitForFunction(()=>!detachedLens.querySelector('.ag-optical-layer')&&!geometry.geometryOf(detachedLens));
+ assert(await page.evaluate(()=>detachedLens.style.color==='red'&&detachedLens.style.getPropertyValue('--ag-radius')==='5px'&&!detachedLens.hasAttribute('data-appearance')));
+ await page.evaluate(()=>document.querySelector('.sample').append(detachedLens));
+ await page.waitForFunction(()=>detachedLens.querySelector('.ag-optical-layer')?.width>1);
+ await late.evaluate(e=>{e.removeAttribute('data-lens')});
+ await page.waitForFunction(()=>!detachedLens.querySelector('.ag-optical-layer'));
+ await late.evaluate(e=>{e.dataset.lens='regular'});
+ await page.waitForFunction(()=>detachedLens.querySelector('.ag-optical-layer')?.width>1);
+ await late.evaluate(e=>e.remove());
+ await page.waitForFunction(()=>!detachedLens.querySelector('.ag-optical-layer'));
  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('#stage').dataset.reducedMotion==='true');
  assert.equal(await page.locator('.morph-plane').evaluate(e=>getComputedStyle(e).transitionDuration),'0s');
  const session=await page.context().newCDPSession(page);await session.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'}]});
  await page.waitForFunction(()=>document.querySelector('#stage').dataset.reducedTransparency==='true');
  assert.equal(await page.locator('[data-lens]').first().evaluate(e=>getComputedStyle(e,'::after').display),'none');
- await page.evaluate(()=>{interaction.dispose();optics.dispose()});assert.equal(await page.locator('.ag-optical-layer').count(),0);assert.deepEqual(errors,[]);
+ await page.evaluate(()=>{interaction.dispose();optics.dispose();geometry.dispose();interaction.dispose();optics.dispose();geometry.dispose();document.querySelector('.sample').append(detachedLens)});await page.waitForTimeout(100);assert.equal(await page.locator('.ag-optical-layer').count(),0);assert(await page.evaluate(()=>!geometry.geometryOf(detachedLens)));assert.deepEqual(errors,[]);
  fs.writeFileSync(path.join(out,'material-manifest.json'),JSON.stringify({browser:'chromium',version:browser.version(),platform:process.platform,commit:process.env.GITHUB_SHA??null,captures},null,2)+'\n');
  console.log('Material passed at 860, 620 and 390: displacement, appearance, contrast, keyboard lighting, morph, selection, Escape, reduced motion, cleanup.');
  }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
