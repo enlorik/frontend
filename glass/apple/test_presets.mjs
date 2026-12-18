@@ -52,4 +52,12 @@ assert.throws(()=>getMaterial('nonexistent'));
 assert.throws(()=>getMaterial({variant:'regular'}));
 assert.throws(()=>renderLens(frame,rect,shape,{strength:NaN}));
 assert.throws(()=>lensSample(shape,0,0,{bevel:0}));
+// Explicitly reject invalid coordinate/density contracts instead of silently
+// allocating an invalid raster or mixing legacy arithmetic with high DPR.
+for(const options of [{pixelRatio:0},{pixelRatio:NaN},{sceneScaleX:Infinity},{sceneScaleY:-1},{registration:'unknown'},{registration:'legacy',pixelRatio:2},{registration:'legacy',sceneScaleX:2}]){
+ assert.throws(()=>renderLens(frame,rect,shape,options),RangeError);
+}
+assert.throws(()=>renderLens(frame,{...rect,x:NaN},shape),RangeError);
+const scaled=renderLens(frame,{...rect,width:63.6,height:25.4},glassGeometry(63.6,25.4,{radius:12.7}).outer,{pixelRatio:3,sceneScaleX:1,sceneScaleY:1});
+assert.deepEqual([scaled.width,scaled.height],[191,77]);
 console.log('Material presets: 12 exact pre-refactor CPU hashes, explicit opaque, independent custom tokens, invalid-value constraints passed');
