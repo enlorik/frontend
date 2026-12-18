@@ -25,6 +25,35 @@ const light=renderLens(scene(()=>190),rect,shape);
 const dark=renderLens(scene(()=>35),rect,shape,{appearanceState:light.appearanceState,now:500});
 assert.equal(light.mode,'light');assert.equal(dark.mode,'light');assert(dark.minimumContrast>=4.5,'stability must not sacrifice interior contrast');
 const flip=renderLens(scene(()=>35),rect,shape);assert.equal(flip.mode,'dark');
+// A stable light surface over a dark scene (and the reverse) must not create
+// a second interior contour at the bevel cutoff. A uniform backdrop should
+// remain uniform between the analytic rim and the neutral center.
+const reverse=renderLens(scene(()=>230),rect,shape,{appearanceState:flip.appearanceState,now:500});
+assert.equal(reverse.mode,'dark');assert(reverse.minimumContrast>=4.5);
+const pixel=(result,x,y)=>[...result.pixels.slice((y*result.width+x)*4,(y*result.width+x)*4+3)];
+const gap=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i])));
+report.held=[];
+for(const [name,q,prior] of [['light-on-dark',dark,light],['dark-on-light',reverse,flip]]){
+ assert(q.heldAppearance);assert(q.surfaceTint>q.baseTint);
+ const center=pixel(q,90,60),edge=pixel(q,90,4);
+ const span=Math.max(...Array.from({length:20},(_,i)=>gap(pixel(q,90,i+4),center)));
+ assert(span<=1,name+' must have no inset contour: '+span);
+ // Retain intensity ordering and measurable transmission rather than
+ // flattening every dark/light pixel independently to the contrast floor.
+ const textured=renderLens(scene((x)=>name==='light-on-dark'?30+(x%40<20?0:30):190+(x%40<20?0:45)),rect,shape,{appearanceState:prior.appearanceState,now:1000});
+ const lo=pixel(textured,70,60),hi=pixel(textured,90,60);
+ assert(hi[0]-lo[0]>=6,name+' must preserve backdrop texture');
+ assert(textured.minimumContrast>=4.5);
+ report.held.push({name,center,edge,maxInteriorRimJump:span,tint:q.surfaceTint,contrast:q.minimumContrast,textureDelta:hi[0]-lo[0],textureContrast:textured.minimumContrast});
+}
+// A textured near-threshold backdrop must not jump in tint when the
+// instantaneous decision crosses 0.28 while the held ink is unchanged.
+const nearA=renderLens(scene(x=>x%40<20?50:192),rect,shape,{appearanceState:light.appearanceState,now:1000});
+const nearB=renderLens(scene(x=>x%40<20?50:194),rect,shape,{appearanceState:nearA.appearanceState,now:1020});
+assert(nearA.meanLuminance<APPEARANCE_POLICY.initial&&nearB.meanLuminance>APPEARANCE_POLICY.initial);
+assert.equal(nearA.mode,nearB.mode);assert(Math.abs(nearA.surfaceTint-nearB.surfaceTint)<.005);
+assert(gap(pixel(nearA,70,60),pixel(nearB,70,60))<=2);
+report.threshold={mean:[nearA.meanLuminance,nearB.meanLuminance],tint:[nearA.surfaceTint,nearB.surfaceTint]};
 const flat=renderLens(scene(()=>160),rect,shape),busy=renderLens(scene((x,y)=>(Math.floor(x/10)+Math.floor(y/10))%2?70:210),rect,shape);
 assert(busy.variance>flat.variance+.01);assert(busy.baseTint>flat.baseTint);assert(busy.shadowAlpha>flat.shadowAlpha);
 for(const [name,q] of Object.entries({light,dark,flip,flat,busy})){assert(q.minimumContrast>=4.5);report.variance.push({name,mode:q.mode,mean:q.meanLuminance,variance:q.variance,tint:q.baseTint,shadow:q.shadowAlpha,contrast:q.minimumContrast});}
