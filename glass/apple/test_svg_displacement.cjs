@@ -8,6 +8,14 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+deco
   try{for(const width of [860,390]){
    const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
    await page.goto(`http://127.0.0.1:${server.address().port}/svg.html`);await page.waitForFunction(()=>window.svgGlass);
+   // Register this synthetic pixel probe to whole device pixels before
+   // either capture: locator screenshots otherwise include an extra CSS
+   // card-background row/column for fractional box origins (even before
+   // displacement), which is not an optical source coordinate.
+   await page.evaluate(()=>document.querySelectorAll('.mount').forEach(el=>{
+    const box=el.getBoundingClientRect();
+    el.style.transform=`translate(${Math.round(box.left)-box.left}px,${Math.round(box.top)-box.top}px)`;
+   }));
    assert.equal(await page.locator('#enabled').getAttribute('aria-pressed'),'false');await page.waitForTimeout(150);
    const prefix=`svg-${name}-${width}`,before=await page.locator('#ramp').screenshot({path:path.join(out,prefix+'-before-ramp.png')});
    const labelBox=await page.locator('.caption').boundingBox();await page.screenshot({path:path.join(out,prefix+'-before.png')});const lineBefore=await page.locator('#line').screenshot({path:path.join(out,prefix+'-before-edge.png')});
@@ -17,6 +25,7 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+deco
    const metrics=await page.evaluate(async({pngs,label})=>{
     const decode=async s=>{const im=new Image();im.src='data:image/png;base64,'+s;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return {w:c.width,h:c.height,data:ctx.getImageData(0,0,c.width,c.height).data};};
     const [a,b,lineA,lineB]=await Promise.all(pngs.map(decode)),pixel=(im,x,y)=>Array.from(im.data.slice((y*im.w+x)*4,(y*im.w+x)*4+3)),map=svgGlass.mounts[1].getMap();
+    if(a.w!==240||a.h!==112||b.w!==240||b.h!==112)throw new Error("Unregistered ramp crop");
     let centerMax=0,edgeSignal=0,baselineError=0,reverseSteps=0,minStep=Infinity;const points=[];
     for(const [x,y] of [[1,56],[238,56],[120,1],[120,110],[9,9],[230,9],[9,102],[230,102]]){
      const idx=(y*map.width+x)*4,expected=[(map.data[idx]-128)*map.scale/255,(map.data[idx+1]-128)*map.scale/255];

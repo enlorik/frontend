@@ -15,7 +15,7 @@ export function buildDisplacementMap(shape,{material='regular',strength=1,pixelR
  const size=Math.max(.45,Math.min(1.8,Math.sqrt(w*h)/240));
  // Do not drive a curved corner past its own centre; the square case
  // keeps the shared straight-edge field, with a nondifferentiable corner.
- const bevel=Math.min((8+size*5)*recipe.depth,Math.min(w,h)*.18,Math.min(w,h)/2,radius||Infinity);
+ const bevel=Math.min((8+size*5)*recipe.depth*1.5,Math.min(w,h)*.18,Math.min(w,h)/2,radius||Infinity);
  const unit={bevel,ior:recipe.ior,strength:1,profile:recipe.profile};
  // A strong inward shift can reverse the source coordinate at the bevel.
  // Bound the *sampled* normal Jacobian, with headroom for raster error.
@@ -26,7 +26,7 @@ export function buildDisplacementMap(shape,{material='regular',strength=1,pixelR
   const next=lensSample(shape,w/2-bevel+i*step,0,unit).dx;
   maxSlope=Math.max(maxSlope,(previous-next)/step);previous=next;
  }
- const safeStrength=maxSlope>0?.75/maxSlope:strength;
+ const safeStrength=maxSlope>0?.45/maxSlope:strength;
  const ray={bevel,ior:recipe.ior,strength:recipe.variant==='opaque'?0:Math.min(strength,safeStrength),profile:recipe.profile};
  const edge=lensSample(shape,w/2,0,ray);
  // Headroom keeps the signed offset away from channel clipping. PNG uses

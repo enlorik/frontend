@@ -11,7 +11,7 @@ for(const shape of [{width:160,height:64,radius:20},{width:64,height:64,radius:3
    
    error=Math.max(error,Math.abs(dx-q.dx),Math.abs(dy-q.dy));edge=Math.max(edge,Math.hypot(dx,dy));
   }
-  assert(error<=m.scale/510+1e-8);assert(edge>0);assert(m.normalSlope<=.75+1e-9);
+  assert(error<=m.scale/510+1e-8);assert(edge>0);assert(m.normalSlope<=.45+1e-9);
   // Decoded coordinate must progress rather than fold at the straight rim.
   // Quantization allowance is less than one hundredth of a CSS pixel here.
   const row=Math.floor(m.height/2),col=Math.floor(m.width/2);
