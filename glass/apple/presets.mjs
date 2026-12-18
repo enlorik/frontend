@@ -1,7 +1,7 @@
 // One immutable material recipe shared by geometry and the optical renderer.
 // All lengths are CSS pixels; depth/scatter/reflection/elevation are dimensionless gains.
 const materialDefaults = {
- radius:24,rimThickness:1.5,depth:1,ior:1.45,scatter:1,tintOpacity:.23,
+ radius:24,rimThickness:1.5,depth:1,ior:1.45,scatter:1,tintOpacity:.23,profile:'smooth',
  tintLight:[248,250,253],tintDark:[18,27,42],inkLight:[19,34,48],inkDark:[255,255,255],
  light:[-.55,-.83],reflection:1,elevation:1
 };
@@ -19,6 +19,7 @@ function rangeValue(name,value,[min,max]){
  return value;
 }
 export function validateOpticalStrength(value){return rangeValue('strength',value,MATERIAL_LIMITS.strength)}
+export function validateProfile(value){if(value!=='legacy'&&value!=='smooth')throw new RangeError('Unknown edge profile: '+value);return value;}
 function vectorValue(name,value,count,min,max,integer=false){
  if(!Array.isArray(value)||value.length!==count||Array.from(value).some(v=>!Number.isFinite(v)||v<min||v>max||(integer&&!Number.isInteger(v))))throw new RangeError('Invalid '+name);
  return Object.freeze([...value]);
@@ -31,6 +32,7 @@ export function createMaterial(variant='regular',overrides={}){
  for(const [name,limits] of Object.entries(MATERIAL_LIMITS))if(name!=='strength')rangeValue(name,recipe[name],limits);
  for(const name of ['tintLight','tintDark','inkLight','inkDark'])recipe[name]=vectorValue(name,recipe[name],3,0,255,true);
  recipe.light=vectorValue('light',recipe.light,2,-1,1);
+ validateProfile(recipe.profile);
  // The opaque endpoint must be capable of reaching the existing interior
  // contrast target; otherwise the renderer's tint adjustment cannot succeed.
  for(const mode of ['Light','Dark'])if(ratio(recipe['tint'+mode],recipe['ink'+mode])<4.6)throw new RangeError('Tint/ink contrast below 4.6:1 in '+mode+' palette');
