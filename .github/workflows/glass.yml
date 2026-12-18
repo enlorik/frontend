@@ -119,6 +119,10 @@ jobs:
             git show 94c63656d580860b1fd6660345c1d9f3f11aaeee:glass/apple/$file > "$GLASS_BEFORE_ACCESSIBILITY/$file"
           done
           node glass/apple/test_accessibility.cjs
+      - name: Verify native DOM backdrop fallback
+        run: |
+          node glass/apple/test_backdrop.mjs
+          node glass/apple/test_backdrop.cjs
       - name: Material preview artifacts
         if: always()
         uses: actions/upload-artifact@v4
