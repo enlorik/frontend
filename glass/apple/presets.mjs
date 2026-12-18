@@ -1,7 +1,7 @@
 // One immutable material recipe shared by geometry and the optical renderer.
 // All lengths are CSS pixels; depth/scatter/reflection/elevation are dimensionless gains.
 const materialDefaults = {
- radius:24,rimThickness:1.5,depth:1,ior:1.45,scatter:1,tintOpacity:.23,profile:'smooth',rimProfile:'single',
+ radius:24,rimThickness:1.5,depth:1,ior:1.45,scatter:1,tintOpacity:.23,profile:'smooth',rimProfile:'single',appearancePolicy:'adaptive',
  tintLight:[248,250,253],tintDark:[18,27,42],inkLight:[19,34,48],inkDark:[255,255,255],
  light:[-.55,-.83],reflection:1,elevation:1
 };
@@ -34,6 +34,7 @@ export function createMaterial(variant='regular',overrides={}){
  for(const name of ['tintLight','tintDark','inkLight','inkDark'])recipe[name]=vectorValue(name,recipe[name],3,0,255,true);
  recipe.light=vectorValue('light',recipe.light,2,-1,1);
  validateProfile(recipe.profile);validateRimProfile(recipe.rimProfile);
+ if(!['adaptive','media'].includes(recipe.appearancePolicy)||recipe.appearancePolicy==='media'&&variant!=='clear')throw new RangeError('Media appearance is reserved for clear material');
  // The opaque endpoint must be capable of reaching the existing interior
  // contrast target; otherwise the renderer's tint adjustment cannot succeed.
  for(const mode of ['Light','Dark'])if(ratio(recipe['tint'+mode],recipe['ink'+mode])<4.6)throw new RangeError('Tint/ink contrast below 4.6:1 in '+mode+' palette');

@@ -14,7 +14,8 @@ Sources: [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/21
 - Reduced motion removes transitions; reduced transparency disables illumination and selects an opaque optical fill.
 - Separate desktop and mobile checks of geometry, actual lensing, appearance, interior contrast and interaction. No SSIM improvement claim.
 - Device-resolution scene and lens sampling, exact CSS-box registration and sticky-scroll fixtures at DPR 1/2/3. See `registration.html` and `test_registration.cjs`; this does not implement scroll-edge dissolution.
-- Independent regular-material compact hysteresis and dwell, stable large-surface palette with explicit reset, and local variance/tint/shadow adjustments; see the appearance lab and tests. Clear media and full composited contrast audits remain separate.
+- Independent regular-material compact hysteresis and dwell, stable large-surface palette with explicit reset, and local variance/tint/shadow adjustments; see the appearance lab and tests. Full composited contrast audits remain separate.
+- Explicit single-family clear-media group, fixed white foreground, local coherent dimmer, and one selected primary accent; see the media lab and same-scene transmission tests.
 
 ## Nice to have — not yet accepted
 

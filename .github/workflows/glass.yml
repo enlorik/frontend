@@ -104,6 +104,12 @@ jobs:
         run: |
           git show 94da8ca1ade2f38c23a87226ac0efc4102f04339:glass/apple/optics.mjs > /tmp/appearance-before.mjs
           node glass/apple/test_appearance.cjs
+      - name: Verify clear media group policy
+        env:
+          GLASS_BEFORE_MEDIA: /tmp/media-before.mjs
+        run: |
+          git show bf2c8c7cf1ac5b903d6845f18f664a99820f465a:glass/apple/optics.mjs > /tmp/media-before.mjs
+          node glass/apple/test_media_policy.cjs
       - name: Material preview artifacts
         if: always()
         uses: actions/upload-artifact@v4

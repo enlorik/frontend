@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {createControlGroup} from './control-group.mjs';
+import {createMaterial} from './presets.mjs';
+import {renderLens} from './optics.mjs';
+import {glassGeometry} from './geometry.mjs';
+const a={dataset:{lens:'clear'}},b={dataset:{lens:'clear'}},regularEl={dataset:{lens:'regular'}},root={contains:el=>[a,b,regularEl].includes(el)};
+assert.throws(()=>createControlGroup(root,{variant:'clear'}));
+const clear=createControlGroup(root,{variant:'clear',mediaBackdrop:true,primary:b}),regular=createControlGroup(root,{variant:'regular'});
+assert.equal(clear.materialFor(a),clear.base);assert.equal(clear.materialFor(b),clear.primary);
+assert.equal(clear.primary.variant,'clear');assert.equal(clear.base.variant,'clear');
+assert.equal(regular.materialFor(regularEl),regular.base);
+assert.throws(()=>clear.materialFor(regularEl));assert.throws(()=>createControlGroup(root,{variant:'clear',mediaBackdrop:true,primary:regularEl}));
+assert.throws(()=>createMaterial('regular',{appearancePolicy:'media'}));
+const rect={x:20,y:20,width:160,height:64},shape=glassGeometry(160,64,{radius:26}).outer;
+function scene(paint){const width=200,height=100,data=new Uint8ClampedArray(width*height*4);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const v=paint(x,y);data.set([v,v,v,255],(y*width+x)*4);}return {width,height,data};}
+const checker=scene((x,y)=>(x+y)%2?100:30);
+const normal=renderLens(checker,rect,shape,{material:regular.base}),transparent=renderLens(checker,rect,shape,{material:clear.base}),primary=renderLens(checker,rect,shape,{material:clear.primary});
+const pixel=(out,x,y)=>Array.from(out.pixels.slice((y*out.width+x)*4,(y*out.width+x)*4+3));
+const spread=out=>Math.abs(pixel(out,80,32)[0]-pixel(out,81,32)[0]);
+assert(spread(transparent)>spread(normal)+10,'Clear should transmit more fine media detail on a suitable dark scene');
+assert.notDeepEqual(pixel(primary,80,32),pixel(transparent,80,32),'Only primary receives accent');
+const bright=renderLens(scene(()=>240),rect,shape,{material:clear.base});
+assert.equal(bright.mode,'dark');assert.deepEqual(bright.ink,[255,255,255]);assert(bright.minimumContrast>=4.5);
+assert(bright.surfaceTint>clear.base.tintOpacity,'Bright media requires local dimming');
+assert.deepEqual(pixel(bright,80,4),pixel(bright,80,32),'No inset damper step');
+for(const q of [normal,transparent,primary])assert(q.minimumContrast>=4.5);
+const report={regular:{spread:spread(normal),contrast:normal.minimumContrast},clear:{spread:spread(transparent),contrast:transparent.minimumContrast},primary:{spread:spread(primary),contrast:primary.minimumContrast},bright:{contrast:bright.minimumContrast,tint:bright.surfaceTint,center:pixel(bright,80,32)}};
+console.log('Media policy:',JSON.stringify(report));
+if(process.env.GLASS_GEOMETRY_OUT){const out=process.env.GLASS_GEOMETRY_OUT;mkdirSync(out,{recursive:true});writeFileSync(join(out,'media-policy.json'),JSON.stringify({commit:process.env.GITHUB_SHA??null,node:process.version,report},null,2)+'\n');}
