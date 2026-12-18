@@ -27,7 +27,8 @@ const fixtures=[
 for(const [rect,radius,hashes] of fixtures){
  const shape=glassGeometry(rect.width,rect.height,{radius}).outer;
  for(const [i,opt] of [{},{material:'clear'},{material:'opaque'},{strength:0}].entries()){
-  const out=renderLens(frame,rect,shape,opt);
+  // Keep the frozen pre-A07 hashes on the explicit original model.
+  const out=renderLens(frame,rect,shape,{...opt,material:createMaterial(opt.material??'regular',{profile:'legacy'})});
   assert.equal(createHash('sha256').update(out.pixels).digest('hex'),hashes[i]);
  }
  assert.deepEqual(renderLens(frame,rect,shape,{clear:true}).pixels,renderLens(frame,rect,shape,{material:'clear'}).pixels);
@@ -44,7 +45,7 @@ const changed=renderLens(frame,rect,shape,{material:custom});
 assert.notDeepEqual(changed.pixels,renderLens(frame,rect,shape).pixels);
 assert.equal(changed.shadowAlpha,0);assert.equal(changed.shadowDepth,0);assert.equal(changed.shadowSpread,0);
 assert(changed.minimumContrast>=4.5);
-for(const invalid of [{depth:0},{ior:0},{radius:NaN},{scatter:Infinity},{light:[1]},{light:Array(2)},{tintLight:[16,16,16]},{tintDark:[255,255,255]},{tintOpacity:2},{unknown:1},{elevation:-1}]){
+for(const invalid of [{depth:0},{ior:0},{radius:NaN},{scatter:Infinity},{light:[1]},{light:Array(2)},{tintLight:[16,16,16]},{tintDark:[255,255,255]},{tintOpacity:2},{unknown:1},{elevation:-1},{profile:'unknown'}]){
  assert.throws(()=>createMaterial('regular',invalid));
 }
 assert.throws(()=>getMaterial('nonexistent'));

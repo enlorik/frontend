@@ -40,13 +40,15 @@ A radius larger than half the shorter side is clamped. A true inset must also re
 
 ```text
 t      = clamp(1 + d / bevel, 0, 1)
-theta_i = asin(0.94 * t)                  // current empirical mapping
+m      = 0.94 / sqrt(1 - 0.94^2)
+slope  = m * (3*t^2 - 2*t^3)^3           // derivative of the height field
+theta_i = atan(slope)                    // legacy: asin(0.94 * t)
 theta_t = asin(sin(theta_i) / eta)
 offset  = -normal * bevel * tan(theta_i - theta_t) * gain
 color   = sample_bilinear(scene, position + offset)
 ```
 
-Current `lensSample` uses gain 1.6 times strength and eta 1.45. They are artistic calibration inputs, not measured Apple material constants; the model omits the second refractive interface and real 3-D path length. A smooth profile derivative in place of linear `t` should be evaluated on test grids for zero center displacement, smooth onset, bounded edge offsets, symmetry and continuity. Clamp optical parameters and avoid degenerate shape/zero-width division. The direction is a destination-to-source sampling convention, not a physical ray vector.
+Current `lensSample` uses gain 1.6 times strength and eta 1.45. They are artistic calibration inputs, not measured Apple material constants; the model omits the second refractive interface and real 3-D path length. The default smooth height derivative comes from integrating slope over distance: `h = bevel*m*(27*t^7/7 - 54*t^8/8 + 4*t^9 - 4*t^10/5)`. Its derivative vanishes in the center and the rate of change of slope vanishes at both ends; the legacy empirical incidence is retained as `profile: "legacy"` for repeatable comparison. Both profiles have the same maximum normal incidence at the rim. `test_profiles.mjs` measures peak/mean ray displacement, endpoint slopes, symmetry, seam continuity and multi-frequency/phase grid displacements; grid MAE is the magnitude of change, not visual error. Clamp optical parameters and avoid degenerate shape/zero-width division. The direction is a destination-to-source sampling convention, not a physical ray vector.
 
 Use Fresnel-inspired reflection to reinforce the grazing edge. At normal incidence the reflectance of an ideal lossless dielectric is approximately `((eta - 1) / (eta + 1))^2`; the current code estimates unpolarized reflectance from both polarizations. Multiply a narrow distance envelope by directional lighting; a highlight and opposite darker edge should derive from the same boundary. Do not outline every edge uniformly in white or paint multiple unrelated bevels. Test corners separately from straight edges.
 

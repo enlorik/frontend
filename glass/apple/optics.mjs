@@ -1,17 +1,31 @@
 import {boundary} from './geometry.mjs';
-import {getMaterial,relativeLuminance,validateOpticalStrength,MATERIAL_LIMITS} from './presets.mjs';
+import {getMaterial,relativeLuminance,validateOpticalStrength,validateProfile,MATERIAL_LIMITS} from './presets.mjs';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 export const luminance=relativeLuminance;
-export function lensSample(shape,x,y,{bevel=10,ior=1.45,strength=1}={}){
- if(!Number.isFinite(bevel)||bevel<=0||!Number.isFinite(ior)||ior<MATERIAL_LIMITS.ior[0]||ior>MATERIAL_LIMITS.ior[1])throw new RangeError('Invalid lens geometry/IOR');
- validateOpticalStrength(strength);
- return sampleOpticalRay(shape,x,y,{bevel,ior,strength});
+const RIM_SINE=.94,RIM_SLOPE=RIM_SINE/Math.sqrt(1-RIM_SINE*RIM_SINE);
+// The candidate is a bounded height field in the signed-distance direction.
+// Let t=clamp(1+d/bevel,0,1). Its slope is m*(3t²-2t³)^3, hence
+// h(t)=bevel*m*(27t⁷/7 - 54t⁸/8 + 4t⁹ - 4t¹⁰/5).
+// Both slope derivatives vanish at t=0 and t=1. The surface normal's
+// incidence sine is slope/sqrt(1+slope²), with the legacy peak at the rim.
+function incidenceSine(t,profile){
+ if(profile==='legacy')return t*RIM_SINE;
+ const v=t*t*(3-2*t),slope=RIM_SLOPE*v*v*v;
+ return slope/Math.sqrt(1+slope*slope);
 }
-function sampleOpticalRay(shape,x,y,{bevel,ior,strength}){
+export function lensSample(shape,x,y,{bevel=10,ior=1.45,strength=1,profile='smooth'}={}){
+ if(!Number.isFinite(bevel)||bevel<=0||!Number.isFinite(ior)||ior<MATERIAL_LIMITS.ior[0]||ior>MATERIAL_LIMITS.ior[1])throw new RangeError('Invalid lens geometry/IOR');
+ validateOpticalStrength(strength);validateProfile(profile);
+ if(!shape||!Number.isFinite(shape.width)||!Number.isFinite(shape.height)||!Number.isFinite(shape.radius)||shape.width<=0||shape.height<=0||shape.radius<0||shape.radius>Math.min(shape.width,shape.height)/2||!Number.isFinite(x)||!Number.isFinite(y))throw new RangeError('Invalid lens shape/sample');
+ bevel=Math.min(bevel,Math.min(shape.width,shape.height)/2,Number.MAX_VALUE/16);
+ if(!(bevel>0))throw new RangeError('Degenerate bevel');
+ return sampleOpticalRay(shape,x,y,{bevel,ior,strength,profile});
+}
+function sampleOpticalRay(shape,x,y,{bevel,ior,strength,profile}){
  const {distance:d,normal:[nx,ny]}=boundary(shape,x,y);
- const t=clamp(1+d/bevel),sinI=t*.94,cosI=Math.sqrt(1-sinI*sinI),sinT=sinI/ior,cosT=Math.sqrt(1-sinT*sinT);
+ const t=clamp(1+d/bevel),sinI=incidenceSine(t,profile),cosI=Math.sqrt(1-sinI*sinI),sinT=sinI/ior,cosT=Math.sqrt(1-sinT*sinT);
  const shift=bevel*Math.tan(Math.asin(sinI)-Math.asin(sinT))*strength*1.6;
  const rs=(cosI-ior*cosT)/(cosI+ior*cosT),rp=(ior*cosI-cosT)/(ior*cosI+cosT);
  return {d,nx,ny,dx:-nx*shift,dy:-ny*shift,fresnel:(rs*rs+rp*rp)/2};
@@ -27,8 +41,8 @@ export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=fals
  if(!Number.isFinite(rect.width)||!Number.isFinite(rect.height)||rect.width<=0||rect.height<=0)throw new RangeError('Invalid lens dimensions');
  const w=Math.ceil(rect.width),h=Math.ceil(rect.height),pixels=new Uint8ClampedArray(w*h*4);
  const size=clamp(Math.sqrt(w*h)/240,.45,1.8);
- const bevel=Math.min((8+size*5)*recipe.depth,Math.min(w,h)*.18),blur=(1+size*.7)*recipe.scatter;
- const ray={bevel,ior:recipe.ior,strength:opaque?0:strength};
+ const bevel=Math.min((8+size*5)*recipe.depth,Math.min(w,h)*.18,recipe.profile==='smooth'?Math.min(shape.width,shape.height)/2:Infinity),blur=(1+size*.7)*recipe.scatter;
+ const ray={bevel,ior:recipe.ior,strength:opaque?0:strength,profile:recipe.profile};
  let sum=[0,0,0],lum=0,lum2=0,n=0;
  for(let y=1;y<h;y+=5)for(let x=1;x<w;x+=5){
   if(boundary(shape,x+.5-w/2,y+.5-h/2).distance>-bevel)continue;
