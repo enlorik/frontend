@@ -92,6 +92,12 @@ jobs:
           npm install --prefix glass/apple --package-lock=false
           npx --prefix glass/apple playwright install --with-deps chromium
           node glass/apple/test_material.cjs
+      - name: Verify fractional scene registration at DPR 1 2 3
+        env:
+          GLASS_BEFORE_OPTICS: /tmp/registration-before.mjs
+        run: |
+          git show a11baf541d5028b1e879b2a6b72e5a453e9b9f04:glass/apple/optics.mjs > /tmp/registration-before.mjs
+          node glass/apple/test_registration.cjs
       - name: Material preview artifacts
         if: always()
         uses: actions/upload-artifact@v4

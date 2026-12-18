@@ -47,22 +47,31 @@ export function rimLighting(d,nx,ny,thickness,lightX,lightY,fresnel,reflection){
  const shade=clamp(envelope*.13*smooth(Math.max(0,-dot))*reflection,0,.20);
  return {spec,shade,envelope};
 }
-export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=false,material=clear?'clear':'regular',rimThickness}={}){
+export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=false,material=clear?'clear':'regular',rimThickness,pixelRatio=1,sceneScaleX=pixelRatio,sceneScaleY=pixelRatio,registration='pixel-centers'}={}){
  const recipe=getMaterial(material),opaque=reduced||recipe.variant==='opaque';
  const requestedThickness=rimThickness??recipe.rimThickness;
  if(!Number.isFinite(requestedThickness)||requestedThickness<=0)throw new RangeError('Invalid rim thickness');
  validateOpticalStrength(strength);
  if(!Number.isFinite(rect.width)||!Number.isFinite(rect.height)||rect.width<=0||rect.height<=0)throw new RangeError('Invalid lens dimensions');
- const w=Math.ceil(rect.width),h=Math.ceil(rect.height),pixels=new Uint8ClampedArray(w*h*4);
- const size=clamp(Math.sqrt(w*h)/240,.45,1.8);
- const bevel=Math.min((8+size*5)*recipe.depth,Math.min(w,h)*.18,recipe.profile==='smooth'?Math.min(shape.width,shape.height)/2:Infinity),blur=(1+size*.7)*recipe.scatter;
+ if(![rect.x,rect.y,pixelRatio,sceneScaleX,sceneScaleY].every(Number.isFinite)||Math.min(pixelRatio,sceneScaleX,sceneScaleY)<=0)throw new RangeError('Invalid scene registration');
+ if(!['pixel-centers','legacy'].includes(registration)||registration==='legacy'&&(pixelRatio!==1||sceneScaleX!==1||sceneScaleY!==1))throw new RangeError('Invalid registration mode');
+ const w=Math.ceil(rect.width*pixelRatio),h=Math.ceil(rect.height*pixelRatio),pixels=new Uint8ClampedArray(w*h*4);
+ const legacyRaster=registration==='legacy',cssWidth=legacyRaster?w:rect.width,cssHeight=legacyRaster?h:rect.height;
+ // Geometry and optical lengths remain CSS pixels; only the raster gets denser.
+ // Ceil-rounded bitmap dimensions must map back onto the exact CSS box.
+ const outputScaleX=w/cssWidth,outputScaleY=h/cssHeight,coverageScale=Math.min(outputScaleX,outputScaleY);
+ // Preserve arithmetic as well as coordinates for frozen integer DPR-1 cases.
+ const integerRaster=legacyRaster||pixelRatio===1&&sceneScaleX===1&&sceneScaleY===1&&Number.isInteger(rect.width)&&Number.isInteger(rect.height);
+ const sample=integerRaster?(x,y)=>read(frame,x,y):(x,y)=>read(frame,x*sceneScaleX-.5,y*sceneScaleY-.5);
+ const size=clamp(Math.sqrt(cssWidth*cssHeight)/240,.45,1.8);
+ const bevel=Math.min((8+size*5)*recipe.depth,Math.min(cssWidth,cssHeight)*.18,recipe.profile==='smooth'?Math.min(shape.width,shape.height)/2:Infinity),blur=(1+size*.7)*recipe.scatter;
  // Keep the entire single rim inside the optical bevel (and leave a neutral core).
  const thickness=Math.min(requestedThickness,bevel/1.5);
  const ray={bevel,ior:recipe.ior,strength:opaque?0:strength,profile:recipe.profile};
  let sum=[0,0,0],lum=0,lum2=0,n=0;
- for(let y=1;y<h;y+=5)for(let x=1;x<w;x+=5){
-  if(boundary(shape,x+.5-w/2,y+.5-h/2).distance>-bevel)continue;
-  const rgb=read(frame,rect.x+x,rect.y+y),L=luminance(rgb);n++;lum+=L;lum2+=L*L;sum=sum.map((v,i)=>v+rgb[i]);
+ for(let y=1;y<cssHeight;y+=5)for(let x=1;x<cssWidth;x+=5){
+  if(boundary(shape,x+.5-cssWidth/2,y+.5-cssHeight/2).distance>-bevel)continue;
+  const rgb=sample(rect.x+x+(integerRaster?0:.5),rect.y+y+(integerRaster?0:.5)),L=luminance(rgb);n++;lum+=L;lum2+=L*L;sum=sum.map((v,i)=>v+rgb[i]);
  }
  n=Math.max(n,1);const ambient=sum.map(v=>v/n),mean=lum/n,variance=Math.max(0,lum2/n-mean*mean),dark=mean<.28;
  // Copy frozen palette arrays once so the pixel hot loop uses ordinary packed arrays.
@@ -72,11 +81,12 @@ export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=fals
  const contrast=rgb=>{const a=luminance(rgb),b=luminance(ink);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
  let minimum=21;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const q=sampleOpticalRay(shape,x+.5-w/2,y+.5-h/2,ray);
-  if(q.d>=.5)continue;
-  const sx=rect.x+x+q.dx,sy=rect.y+y+q.dy;
-  let rgb=read(frame,sx,sy);
-  if(blur&&!opaque){const taps=[[blur,0],[-blur,0],[0,blur],[0,-blur]];for(const [a,b] of taps){const s=read(frame,sx+a,sy+b);rgb=rgb.map((v,i)=>v+s[i]);}rgb=rgb.map(v=>v/5);}
+  const localX=(x+.5)/outputScaleX,localY=(y+.5)/outputScaleY;
+  const q=sampleOpticalRay(shape,localX-cssWidth/2,localY-cssHeight/2,ray);
+  if(q.d*coverageScale>=.5)continue;
+  const sx=rect.x+(integerRaster?x:localX)+q.dx,sy=rect.y+(integerRaster?y:localY)+q.dy;
+  let rgb=sample(sx,sy);
+  if(blur&&!opaque){const taps=[[blur,0],[-blur,0],[0,blur],[0,-blur]];for(const [a,b] of taps){const s=sample(sx+a,sy+b);rgb=rgb.map((v,i)=>v+s[i]);}rgb=rgb.map(v=>v/5);}
   rgb=rgb.map((v,i)=>mix(v,tint[i],baseTint));
   if(!opaque&&recipe.rimProfile==='legacy'){
    const lit=clamp(lightX*q.nx+lightY*q.ny+.15),opposite=clamp(-lightX*q.nx-lightY*q.ny);
@@ -88,7 +98,7 @@ export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=fals
    if(spec||shade)rgb=rgb.map(v=>mix(v*(1-shade),255,spec));
   }
   if(q.d < -bevel){let lo=0,hi=1;if(contrast(rgb)<4.6){for(let i=0;i<9;i++){const m=(lo+hi)/2;if(contrast(rgb.map((v,j)=>mix(v,tint[j],m)))>=4.6)hi=m;else lo=m;}rgb=rgb.map((v,j)=>mix(v,tint[j],hi));}minimum=Math.min(minimum,contrast(rgb.map(Math.round)));}
-  const k=(y*w+x)*4;pixels.set([...rgb,255*smooth(.5-q.d)],k);
+  const k=(y*w+x)*4;pixels.set([...rgb,255*smooth(.5-q.d*coverageScale)],k);
  }
  return {pixels,width:w,height:h,mode:dark?'dark':'light',ink,ambient,shadowAlpha:clamp(clamp(.08+size*.04+variance*2,.10,.34)*recipe.elevation),shadowDepth:(5+size*5)*recipe.elevation,shadowSpread:(14+size*10)*recipe.elevation,minimumContrast:minimum};
 }
@@ -114,11 +124,16 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
  }
  function render(){
   scheduled=0;if(disposed)return;geometry.update();syncLayers();
-  const b=stage.getBoundingClientRect(),w=Math.ceil(b.width),h=Math.ceil(b.height);if(!w||!h)return;
-  scene.width=w;scene.height=h;const ctx=scene.getContext('2d',{willReadFrequently:true});paintScene(ctx,w,h);
-  const frame=ctx.getImageData(0,0,w,h);
+  // The actual painted canvas box defines the source origin, not the stage's
+  // border box. This includes fractional offsets, padding and scroll position.
+  const b=scene.getBoundingClientRect(),ratio=window.devicePixelRatio||1;
+  if(!b.width||!b.height)return;
+  scene.width=Math.ceil(b.width*ratio);scene.height=Math.ceil(b.height*ratio);
+  const scaleX=scene.width/b.width,scaleY=scene.height/b.height;
+  const ctx=scene.getContext('2d',{willReadFrequently:true});ctx.setTransform(scaleX,0,0,scaleY,0,0);paintScene(ctx,b.width,b.height);
+  const frame=ctx.getImageData(0,0,scene.width,scene.height);
   for(const [el,{canvas}] of layers){const g=geometry.geometryOf(el),r=el.getBoundingClientRect();if(!g||!r.width||!r.height){canvas.hidden=true;continue;}canvas.hidden=false;
-   const result=renderLens(frame,{x:r.x-b.x,y:r.y-b.y,width:r.width,height:r.height},g.outer,{strength,reduced:preference.matches,material:geometry.materialOf?.(el)??(el.dataset.lens||'regular'),rimThickness:g.thickness});
+   const result=renderLens(frame,{x:r.x-b.x,y:r.y-b.y,width:r.width,height:r.height},g.outer,{strength,reduced:preference.matches,material:geometry.materialOf?.(el)??(el.dataset.lens||'regular'),rimThickness:g.thickness,pixelRatio:ratio,sceneScaleX:scaleX,sceneScaleY:scaleY});
    canvas.width=result.width;canvas.height=result.height;canvas.style.inset=-g.thickness+'px';canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';
    canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
    el.style.color='rgb('+result.ink.join(',')+')';el.style.boxShadow='0 '+result.shadowDepth+'px '+result.shadowSpread+'px rgba('+result.ambient.map(v=>Math.round(v*.35)).join(',')+','+result.shadowAlpha+')';
@@ -126,11 +141,16 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
   }
  }
  function invalidate(){if(!scheduled&&!disposed)scheduled=requestAnimationFrame(render)}
- const observer=new ResizeObserver(invalidate);observer.observe(stage);preference.addEventListener('change',invalidate);
+ const observer=new ResizeObserver(invalidate);observer.observe(stage);observer.observe(scene);preference.addEventListener('change',invalidate);
+ let resolution;
+ function watchResolution(){resolution?.removeEventListener('change',onResolution);resolution=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');resolution.addEventListener('change',onResolution);}
+ function onResolution(){watchResolution();invalidate();}
+ watchResolution();window.addEventListener('resize',invalidate);
  const mutations=new MutationObserver(records=>{
   if(records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches('[data-glass],[data-lens]')||n.querySelector('[data-glass],[data-lens]')))))invalidate();
  });
  mutations.observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['data-glass','data-lens','data-radius','data-rim','data-gap']});
- stage.addEventListener('scroll',invalidate,true);
- render();return {render,invalidate,setStrength:v=>{if(!Number.isFinite(v))throw new RangeError('Invalid strength');strength=clamp(v,0,2);render()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(scheduled);mutations.disconnect();observer.disconnect();stage.removeEventListener('scroll',invalidate,true);preference.removeEventListener('change',invalidate);for(const el of layers.keys())release(el);}};
+ // Ancestor scrolling changes sticky/fixed lens positions without resizing.
+ document.addEventListener('scroll',invalidate,true);
+ render();return {render,invalidate,setStrength:v=>{if(!Number.isFinite(v))throw new RangeError('Invalid strength');strength=clamp(v,0,2);render()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(scheduled);mutations.disconnect();observer.disconnect();document.removeEventListener('scroll',invalidate,true);window.removeEventListener('resize',invalidate);resolution?.removeEventListener('change',onResolution);preference.removeEventListener('change',invalidate);for(const el of layers.keys())release(el);}};
 }
