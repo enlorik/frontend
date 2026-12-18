@@ -98,6 +98,12 @@ jobs:
         run: |
           git show a11baf541d5028b1e879b2a6b72e5a453e9b9f04:glass/apple/optics.mjs > /tmp/registration-before.mjs
           node glass/apple/test_registration.cjs
+      - name: Verify local adaptive appearance
+        env:
+          GLASS_BEFORE_APPEARANCE: /tmp/appearance-before.mjs
+        run: |
+          git show 94da8ca1ade2f38c23a87226ac0efc4102f04339:glass/apple/optics.mjs > /tmp/appearance-before.mjs
+          node glass/apple/test_appearance.cjs
       - name: Material preview artifacts
         if: always()
         uses: actions/upload-artifact@v4
