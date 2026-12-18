@@ -1,4 +1,6 @@
-# Apple-inspired material laboratory — phase 1
+# Apple-inspired material laboratory
+
+For the engineering tutorial, optics equations, implementation examples, renderer tradeoffs and verification guidelines, see [GUIDE.md](GUIDE.md). The single autonomous development roadmap is [issue #47](https://github.com/enlorik/frontend/issues/47).
 
 This is a parallel material, not a change to the original photographic benchmark. The existing renderer remains intact. See [Apple's design session](https://developer.apple.com/videos/play/wwdc2025/219/) for the principles, not an implementation specification.
 
