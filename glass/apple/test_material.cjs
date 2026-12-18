@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const root=__dirname,out=path.join(root,'results');fs.mkdirSync(out,{recursive:true});
 const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return}res.setHeader('Content-Type',file.endsWith('.mjs')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(data)});});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});try{
- const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ const page=await browser.newPage({deviceScaleFactor:1});const errors=[],captures=[];page.on('pageerror',e=>errors.push(String(e)));
  for(const width of [860,620,390]){
   await page.setViewportSize({width,height:1000});await page.goto(`http://127.0.0.1:${server.address().port}/material.html`);await page.waitForFunction(()=>window.optics);
   if(width===620) assert(await page.evaluate(() => {
@@ -26,9 +26,11 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+deco
   const trigger=page.locator('.morph-trigger');await trigger.focus();await page.keyboard.down('Enter');assert.equal(await page.locator('[data-energized=true]').count(),1);await page.keyboard.up('Enter');
   await page.waitForFunction(()=>document.querySelector('.morph-plane').dataset.open==='true');await page.waitForTimeout(500);assert(await page.locator('#glass-menu').isVisible());
   const box=await page.locator('.morph-plane').boundingBox();assert(box.height>=200);await page.screenshot({path:path.join(out,`material-open-${width}.png`),fullPage:true});
+  captures.push({file:`material-open-${width}.png`,viewport:page.viewportSize(),dpr:await page.evaluate(()=>devicePixelRatio),state:'expanded'});
   await page.keyboard.press('Escape');assert.equal(await trigger.getAttribute('aria-expanded'),'false');assert(await page.locator('#glass-menu').isHidden());
   await trigger.click();await page.locator('.menu-action').first().click();assert.equal(await trigger.getAttribute('aria-expanded'),'false');assert.match(await trigger.innerText(),/Focus/);
   await page.screenshot({path:path.join(out,`material-${width}.png`),fullPage:true});
+  captures.push({file:`material-${width}.png`,viewport:page.viewportSize(),dpr:await page.evaluate(()=>devicePixelRatio),state:'collapsed'});
  }
  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('#stage').dataset.reducedMotion==='true');
  assert.equal(await page.locator('.morph-plane').evaluate(e=>getComputedStyle(e).transitionDuration),'0s');
@@ -36,5 +38,6 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+deco
  await page.waitForFunction(()=>document.querySelector('#stage').dataset.reducedTransparency==='true');
  assert.equal(await page.locator('[data-lens]').first().evaluate(e=>getComputedStyle(e,'::after').display),'none');
  await page.evaluate(()=>{interaction.dispose();optics.dispose()});assert.equal(await page.locator('.ag-optical-layer').count(),0);assert.deepEqual(errors,[]);
+ fs.writeFileSync(path.join(out,'material-manifest.json'),JSON.stringify({browser:'chromium',version:browser.version(),platform:process.platform,commit:process.env.GITHUB_SHA??null,captures},null,2)+'\n');
  console.log('Material passed at 860, 620 and 390: displacement, appearance, contrast, keyboard lighting, morph, selection, Escape, reduced motion, cleanup.');
  }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
