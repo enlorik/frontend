@@ -1,3 +1,4 @@
+import {getMaterial} from './presets.mjs';
 // Canonical concentric rounded-rectangle geometry, in CSS pixels.
 export function glassGeometry(width,height,{radius=24,thickness=1.5}={}) {
   if (![width,height,radius,thickness].every(Number.isFinite)||width<=0||height<=0||radius<0||thickness<=0) throw new RangeError('Invalid glass geometry');
@@ -26,19 +27,20 @@ export function sampleRim(geometry,x,y) {
 export function insetRadius(radius,inset) {return Math.max(0,radius-inset);}
 // All CSS geometry is written by the same model. Nested shapes must be direct
 // children of a padded shell with data-radius="nested" and equal edge insets.
-export function mountGlassGeometry(root) {
+export function mountGlassGeometry(root,{materialFor=element=>element.dataset.lens||'regular'}={}) {
   const elements=Array.from(root.querySelectorAll('[data-glass]'));
   const values=new Map();
   function update(){
     for(const element of elements){
       const box=element.getBoundingClientRect();
       if(!box.width||!box.height)continue;
-      const mode=element.dataset.radius||'24',parent=values.get(element.parentElement);
+      const material=getMaterial(materialFor(element));
+      const mode=element.dataset.radius??String(material.radius),parent=values.get(element.parentElement);
       if(mode==='nested'&&!parent)throw new Error('Nested glass requires a direct glass parent');
       const radius=mode==='capsule'?Math.min(box.width,box.height)/2:mode==='nested'?insetRadius(parent.geometry.outer.radius,parent.geometry.thickness+parent.gap):Number(mode);
       const gap=Number(element.dataset.gap??12);
       if(!Number.isFinite(gap)||gap<0)throw new RangeError('Invalid glass gap');
-      const requested=glassGeometry(box.width,box.height,{radius,thickness:Number(element.dataset.rim??1.5)});
+      const requested=glassGeometry(box.width,box.height,{radius,thickness:Number(element.dataset.rim??material.rimThickness)});
       const rim=requested.thickness+'px';
       if(element.style.getPropertyValue('--ag-rim')!==rim)element.style.setProperty('--ag-rim',rim);
       const actual=Number.parseFloat(getComputedStyle(element).borderTopWidth);
@@ -47,9 +49,9 @@ export function mountGlassGeometry(root) {
       for(const [key,value] of Object.entries({'--ag-radius':geometry.outer.radius,'--ag-inner-radius':geometry.inner.radius,'--ag-gap':gap})){
         const px=value+'px';if(style.getPropertyValue(key)!==px)style.setProperty(key,px);
       }
-      values.set(element,{geometry,gap});
+      values.set(element,{geometry,gap,material});
     }
   }
   update();const observer=new ResizeObserver(update);elements.forEach(e=>observer.observe(e));
-  return {update,geometryOf:element=>values.get(element)?.geometry,dispose:()=>observer.disconnect()};
+  return {update,geometryOf:element=>values.get(element)?.geometry,materialOf:element=>values.get(element)?.material,dispose:()=>observer.disconnect()};
 }

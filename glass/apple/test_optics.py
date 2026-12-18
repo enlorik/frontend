@@ -5,8 +5,8 @@ import platform
 from playwright.sync_api import sync_playwright
 root=Path(__file__).parent
 html=(root/'optics.html').read_text().replace('<link rel="stylesheet" href="geometry.css">','<style>'+(root/'geometry.css').read_text()+'</style>')
-html=html.replace("import {mountGlassGeometry} from './geometry.mjs';",(root/'geometry.mjs').read_text().replace('export ',''))
-html=html.replace("import {mountGlassOptics} from './optics.mjs';",(root/'optics.mjs').read_text().replace("import {boundary} from './geometry.mjs';",'').replace('export ',''))
+html=html.replace("import {mountGlassGeometry} from './geometry.mjs';",(root/'presets.mjs').read_text().replace('export ','')+(root/'geometry.mjs').read_text().replace("import {getMaterial} from './presets.mjs';",'').replace('export ',''))
+html=html.replace("import {mountGlassOptics} from './optics.mjs';",(root/'optics.mjs').read_text().replace("import {boundary} from './geometry.mjs';",'').replace("import {getMaterial,relativeLuminance,validateOpticalStrength,MATERIAL_LIMITS} from './presets.mjs';",'').replace('export ',''))
 out=Path(os.environ.get('GLASS_OPTICS_OUT',str(root/'results')));out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--no-sandbox'],**({'executable_path':os.environ['CHROMIUM_PATH']} if 'CHROMIUM_PATH' in os.environ else {}))

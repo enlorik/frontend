@@ -29,9 +29,30 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+deco
   captures.push({file:`material-open-${width}.png`,viewport:page.viewportSize(),dpr:await page.evaluate(()=>devicePixelRatio),state:'expanded'});
   await page.keyboard.press('Escape');assert.equal(await trigger.getAttribute('aria-expanded'),'false');assert(await page.locator('#glass-menu').isHidden());
   await trigger.click();await page.locator('.menu-action').first().click();assert.equal(await trigger.getAttribute('aria-expanded'),'false');assert.match(await trigger.innerText(),/Focus/);
+  // A collapsed accessibility state can precede the end of the CSS morph.
+  // Wait for stable actual geometry and the matching optical canvas, not just aria-expanded.
+  await page.waitForFunction(()=>{
+   const plane=document.querySelector('.morph-plane'),r=plane.getBoundingClientRect(),canvas=plane.querySelector('.ag-optical-layer');
+   return plane.dataset.open==='false'&&r.height<=60&&r.width<=240.5&&canvas.width===Math.ceil(r.width)&&canvas.height===Math.ceil(r.height)&&plane.getAnimations({subtree:true}).every(a=>a.playState!=='running');
+  });
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await page.screenshot({path:path.join(out,`material-${width}.png`),fullPage:true});
   captures.push({file:`material-${width}.png`,viewport:page.viewportSize(),dpr:await page.evaluate(()=>devicePixelRatio),state:'collapsed'});
  }
+ // Test explicit opaque even when OS transparency preference is not engaged.
+ await page.evaluate(()=>{const lens=document.querySelector('[data-lens]');lens.dataset.lens='opaque';optics.setStrength(1)});
+ const opaqueLayer=page.locator('.ag-optical-layer').first(),opaqueBefore=await opaqueLayer.evaluate(c=>c.toDataURL());
+ await page.evaluate(()=>optics.setStrength(0));
+ assert.equal(await opaqueLayer.evaluate(c=>c.toDataURL()),opaqueBefore,'Opaque lens must not displace scene');
+ await page.evaluate(()=>{document.querySelector('[data-lens]').dataset.lens='regular';optics.setStrength(1)});
+ // Ensure a single custom recipe reaches both geometry and optics at mount.
+ assert(await page.evaluate(async()=>{
+  const {createMaterial}=await import('./presets.mjs'),{mountGlassGeometry}=await import('./geometry.mjs');
+  const root=document.createElement('div'),el=document.createElement('button');el.dataset.glass='';el.dataset.lens='clear';el.style.width='100px';el.style.height='48px';root.append(el);document.body.append(root);
+  const preset=createMaterial('clear',{radius:8,rimThickness:2}),g=mountGlassGeometry(root,{materialFor:()=>preset});
+  const result=g.geometryOf(el).outer.radius===8&&g.geometryOf(el).thickness===2&&g.materialOf(el)===preset;
+  g.dispose();root.remove();return result;
+ }),'A custom prescription must supply both shared geometry and material');
  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('#stage').dataset.reducedMotion==='true');
  assert.equal(await page.locator('.morph-plane').evaluate(e=>getComputedStyle(e).transitionDuration),'0s');
  const session=await page.context().newCDPSession(page);await session.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'}]});

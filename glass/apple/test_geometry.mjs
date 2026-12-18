@@ -18,3 +18,4 @@ console.log('Concentric geometry: all invariants passed');
 
 // Run independent optical checks in the existing geometry CI step.
 await import('./test_optical_fixtures.mjs');
+await import('./test_presets.mjs');

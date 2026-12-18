@@ -1,0 +1,240 @@
+{
+  "workflowRun": 50327603313,
+  "sourcePR": 49,
+  "sourceHead": "909d072e61a58a42e050839db0e7a5718a3bf28c",
+  "mergedMain": "c1aa88cdb04ec3e77533ddc6f75b27d406d7ad7f",
+  "artifactExpiry": "2027-03-18",
+  "captureGroups": {
+    "geometry": {
+      "browser": "chromium",
+      "version": "143.0.7499.4",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "commit": "0fcbe781a1b692d2f8529fb5af801d1764da7350",
+      "captures": [
+        {
+          "file": "geometry-860.png",
+          "viewport": {
+            "width": 860,
+            "height": 750
+          },
+          "dpr": 1,
+          "sha256": "0a8a4600fe826d2fdabc74caddfbfabb143c8f19a0388e95b27ecd0d1aa5ad03",
+          "imagePixels": [
+            860,
+            750
+          ]
+        },
+        {
+          "file": "geometry-390.png",
+          "viewport": {
+            "width": 390,
+            "height": 900
+          },
+          "dpr": 1,
+          "sha256": "d85388bec839c11930bdc4cca5c1ac0763e8f9ab59cd283e546190bd25b422a8",
+          "imagePixels": [
+            390,
+            1073
+          ]
+        },
+        {
+          "file": "geometry-600.png",
+          "viewport": {
+            "width": 600,
+            "height": 750
+          },
+          "dpr": 1,
+          "sha256": "e31def4c22874834414463594084f24e89763815c90bbf9a264a2e01c941f799",
+          "imagePixels": [
+            600,
+            750
+          ]
+        }
+      ],
+      "artifact": 17241015755
+    },
+    "optics": {
+      "browser": "chromium",
+      "version": "143.0.7499.4",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "commit": "0fcbe781a1b692d2f8529fb5af801d1764da7350",
+      "captures": [
+        {
+          "file": "optics-860.png",
+          "viewport": {
+            "width": 860,
+            "height": 750
+          },
+          "dpr": 1,
+          "sha256": "c684fef19e3753cc69ef4bfb14541fc3a5b6e4f53a8fd183c55368413289003d",
+          "imagePixels": [
+            860,
+            788
+          ]
+        },
+        {
+          "file": "optics-620.png",
+          "viewport": {
+            "width": 620,
+            "height": 750
+          },
+          "dpr": 1,
+          "sha256": "e27fa2e03091e2b914118f13cda093866b375011b6c8f9af3cdb32c8a698eb4c",
+          "imagePixels": [
+            620,
+            788
+          ]
+        },
+        {
+          "file": "optics-390.png",
+          "viewport": {
+            "width": 390,
+            "height": 900
+          },
+          "dpr": 1,
+          "sha256": "b988d9a823b7ea0d8c6f38137e4c14e187026d1840d985a67d8fcaef5b05aa5c",
+          "imagePixels": [
+            390,
+            1048
+          ]
+        }
+      ],
+      "artifact": 17241015755
+    },
+    "material": {
+      "browser": "chromium",
+      "version": "160.0.8195.19",
+      "platform": "linux",
+      "commit": "0fcbe781a1b692d2f8529fb5af801d1764da7350",
+      "captures": [
+        {
+          "file": "material-open-860.png",
+          "viewport": {
+            "width": 860,
+            "height": 1000
+          },
+          "dpr": 1,
+          "state": "expanded",
+          "sha256": "ac8439e926141845eee3db08f22583f7edb5fcc0f3438f7e9e4a24fc9d57d972",
+          "imagePixels": [
+            860,
+            1000
+          ]
+        },
+        {
+          "file": "material-860.png",
+          "viewport": {
+            "width": 860,
+            "height": 1000
+          },
+          "dpr": 1,
+          "state": "collapsed",
+          "sha256": "6e140e7415e4eb7e1cdc12f382737ac56442f23413a608ab800efdb5707d842f",
+          "imagePixels": [
+            860,
+            1000
+          ]
+        },
+        {
+          "file": "material-open-620.png",
+          "viewport": {
+            "width": 620,
+            "height": 1000
+          },
+          "dpr": 1,
+          "state": "expanded",
+          "sha256": "ec48302d80839c292a841848151234ed3f869fb19777b88b3fe946092ae38b51",
+          "imagePixels": [
+            620,
+            1000
+          ]
+        },
+        {
+          "file": "material-620.png",
+          "viewport": {
+            "width": 620,
+            "height": 1000
+          },
+          "dpr": 1,
+          "state": "collapsed",
+          "sha256": "0adf2d180c923cac5faed4f735e4035e477f89b85322f1f884cce9847039eac6",
+          "imagePixels": [
+            620,
+            1000
+          ]
+        },
+        {
+          "file": "material-open-390.png",
+          "viewport": {
+            "width": 390,
+            "height": 1000
+          },
+          "dpr": 1,
+          "state": "expanded",
+          "sha256": "4ccf2f28dc19be75f646cf48372b9e8500f403d9a32484abeedeeed5bd7ae6f0",
+          "imagePixels": [
+            390,
+            1092
+          ]
+        },
+        {
+          "file": "material-390.png",
+          "viewport": {
+            "width": 390,
+            "height": 1000
+          },
+          "dpr": 1,
+          "state": "collapsed",
+          "sha256": "2a993bd30876927133e18e8a1c513c416347449525fce3ef0a591da031e65ae9",
+          "imagePixels": [
+            390,
+            1092
+          ]
+        }
+      ],
+      "artifact": 17240317098
+    }
+  },
+  "opticalFixtures": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "commit": "0fcbe781a1b692d2f8529fb5af801d1764da7350",
+    "scene": {
+      "width": 144,
+      "height": 96,
+      "rect": {
+        "x": 24,
+        "y": 16,
+        "width": 96,
+        "height": 64
+      },
+      "radius": 20
+    },
+    "metrics": {
+      "flat": {
+        "edgeMAE": 0,
+        "interiorMAE": 0,
+        "appearance": "light",
+        "minimumInteriorContrast": 9.594797150931516
+      },
+      "ramp": {
+        "edgeMAE": 1.3651368760064413,
+        "interiorMAE": 0,
+        "appearance": "dark",
+        "minimumInteriorContrast": 4.573496760222087
+      },
+      "grid": {
+        "edgeMAE": 22.981582125603865,
+        "interiorMAE": 0,
+        "appearance": "light",
+        "minimumInteriorContrast": 4.612221287164477
+      },
+      "mixed": {
+        "edgeMAE": 3.075684380032206,
+        "interiorMAE": 0,
+        "appearance": "light",
+        "minimumInteriorContrast": 4.5910787640624715
+      }
+    }
+  }
+}
