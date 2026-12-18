@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass · Media material</title><link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="material.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4f1;color:#263a45;font:15px/1.5 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:28px 20px}h1{font-size:30px;font-weight:550;letter-spacing:-.7px;margin:6px 0 8px}p{margin:0 0 18px}.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.case h2{font-size:15px;margin:0 0 8px;font-weight:600}.stage{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;height:340px;padding:20px;display:flex;align-items:flex-end;justify-content:center}.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.controls{display:flex;gap:10px;width:100%;justify-content:center}.stage [data-lens]{isolation:isolate;border-color:transparent;background:transparent;min-width:0;width:49%;height:52px;font:inherit;font-weight:600;padding:0 12px}.stage [data-lens]:focus-visible{outline:2px solid #fff;outline-offset:3px}.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}.tools{display:flex;gap:10px;align-items:center;margin:20px 0}.tools button{font:inherit;border:1px solid #b6c8c8;border-radius:24px;padding:8px 14px;background:#fff;color:inherit;cursor:pointer}.tools button[aria-pressed=true]{background:#dae9e6}.status{font-size:13px;color:#51666e}
+@media(max-width:620px){main{padding:18px 12px}.grid{grid-template-columns:1fr}.stage{height:290px;padding:18px}}
+</style></head><body><main><div class="eyebrow">Material laboratory</div><h1>Light over a painted scene.</h1><p>Clear controls are reserved for media; regular controls are the everyday default.</p>
+<div class="grid">
+<section class="case"><h2>Regular</h2><div class="stage" data-variant="regular"><canvas class="scene" aria-hidden="true"></canvas><div class="controls"><button type="button" data-glass data-lens="regular" data-radius="capsule">Details</button><button type="button" data-glass data-lens="regular" data-radius="capsule" data-primary>Save</button></div></div></section>
+<section class="case"><h2>Clear media</h2><div class="stage" data-variant="clear"><canvas class="scene" aria-hidden="true"></canvas><div class="controls"><button type="button" data-glass data-lens="clear" data-radius="capsule">Details</button><button type="button" data-glass data-lens="clear" data-radius="capsule" data-primary>Save</button></div></div></section>
+</div><div class="tools"><button id="night" aria-pressed="true">Dusk</button><button id="day" aria-pressed="false">Daylight</button><span class="status" role="status">No action selected</span></div><p><a href="material.html">Return to the material study</a></p></main>
+<script type="module">
+import {mountGlassGeometry} from './geometry.mjs';import {mountGlassOptics} from './optics.mjs';import {mountGlassInteraction} from './interaction.mjs';import {createControlGroup} from './control-group.mjs';
+let bright=false;
+function paintScene(ctx,w,h){
+ const gradient=ctx.createLinearGradient(0,0,w,h);gradient.addColorStop(0,bright?'#bce3de':'#182c49');gradient.addColorStop(.52,bright?'#dce9ef':'#3e6e81');gradient.addColorStop(1,bright?'#f0d7b8':'#36525f');ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle=bright?'#fff5cd':'#edc3a0';ctx.beginPath();ctx.arc(w*.68,h*.25,Math.min(w,h)*.15,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(0,h*(.42+i*.12));ctx.bezierCurveTo(w*.25,h*(.28+i*.1),w*.63,h*(.72+i*.06),w,h*(.36+i*.13));ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fillStyle=(bright?['#c4dad7','#b2d8d8','#a6c8cc','#7fadae','#8fc1bf']:['#416d7b','#36636e','#437987','#275261','#3b6d79'])[i];ctx.fill();}
+ ctx.strokeStyle=bright?'#e7f7e9':'#7ba3ae';ctx.lineWidth=1.5;
+ for(let i=0;i<24;i++){let y=h*.7+i*4;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.28,y-16,w*.64,y+20,w,y-8);ctx.stroke();}
+}
+const mounts=[...document.querySelectorAll('.stage')].map(stage=>{
+ const variant=stage.dataset.variant,group=createControlGroup(stage.querySelector('.controls'),{variant,mediaBackdrop:variant==='clear',primary:stage.querySelector('[data-primary]')});
+ const geometry=mountGlassGeometry(stage,{materialFor:group.materialFor}),optics=mountGlassOptics(stage,stage.querySelector('.scene'),geometry,{paintScene}),interaction=mountGlassInteraction(stage,optics);
+ stage.querySelectorAll('button').forEach(button=>button.onclick=()=>document.querySelector('[role=status]').textContent=variant==='clear'?'Clear: '+button.textContent:'Regular: '+button.textContent);
+ return {stage,geometry,optics,interaction};
+});
+window.mounts=mounts;window.setDaylight=value=>{bright=value;document.querySelector('#night').setAttribute('aria-pressed',String(!value));document.querySelector('#day').setAttribute('aria-pressed',String(value));mounts.forEach(m=>m.optics.render());};
+document.querySelector('#night').onclick=()=>setDaylight(false);document.querySelector('#day').onclick=()=>setDaylight(true);
+</script></body></html>

@@ -55,6 +55,7 @@ export const APPEARANCE_POLICY=Object.freeze({initial:.28,darkBelow:.22,lightAbo
 export function resolveAppearance(mean,width,height,variant,previous,now=0){
  if(![mean,width,height,now].every(Number.isFinite)||mean<0||mean>1||width<=0||height<=0)throw new RangeError('Invalid appearance sample');
  const p=APPEARANCE_POLICY,initial=mean<p.initial?'dark':'light';
+ if(variant==='media')return {mode:'dark',policy:'media',pending:null,since:null,nextCheckAt:null};
  const policy=variant!=='regular'?'stateless':Math.min(width,height)<=p.compactSide&&width*height<=p.compactArea?'compact':'stable';
  if(policy==='stateless'||!previous||!['dark','light'].includes(previous.mode))return {mode:initial,policy,pending:null,since:null,nextCheckAt:null};
  const mode=previous.mode;
@@ -96,7 +97,7 @@ export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=fals
  // center instead of silently treating the scene as black (legacy unchanged).
  if(n===0&&!legacyRaster){const rgb=sample(rect.x+cssWidth/2-(integerRaster ? .5 : 0),rect.y+cssHeight/2-(integerRaster ? .5 : 0)),L=luminance(rgb);sum=rgb;lum=L;lum2=L*L;n=1;minRGB=rgb;maxRGB=rgb;}
  n=Math.max(n,1);const ambient=sum.map(v=>v/n),mean=lum/n,variance=Math.max(0,lum2/n-mean*mean);
- const appearance=resolveAppearance(clamp(mean),cssWidth,cssHeight,legacyRaster?'legacy':recipe.variant,appearanceState,now),dark=appearance.mode==='dark';
+ const appearance=resolveAppearance(clamp(mean),cssWidth,cssHeight,legacyRaster?'legacy':recipe.appearancePolicy==='media'?'media':recipe.variant,appearanceState,now),dark=appearance.mode==='dark';
  // Copy frozen palette arrays once so the pixel hot loop uses ordinary packed arrays.
  const tint=[...(dark?recipe.tintDark:recipe.tintLight)],ink=[...(dark?recipe.inkDark:recipe.inkLight)];
  const [lightX,lightY]=recipe.light,reflection=recipe.reflection;
