@@ -46,3 +46,5 @@ await import('./test_optical_fixtures.mjs');
 await import('./test_presets.mjs');
 
 await import('./test_profiles.mjs');
+
+await import('./test_rim.mjs');
