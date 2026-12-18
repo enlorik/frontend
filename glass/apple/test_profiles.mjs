@@ -61,7 +61,7 @@ assert.throws(()=>lensSample(shape,0,0,{profile:'other'}));
 const rect={x:24,y:16,width:96,height:64},fixtureShape=glassGeometry(96,64,{radius:20}).outer;
 for(const profile of profiles){
  const metrics=[];
- const material=createMaterial('regular',{profile});
+ const material=createMaterial('regular',{profile,rimProfile:'legacy'});
  for(const step of [3,4,7])for(const phase of [0,1,2]){
   const width=144,height=96,data=new Uint8ClampedArray(width*height*4);
   for(let y=0;y<height;y++)for(let x=0;x<width;x++){

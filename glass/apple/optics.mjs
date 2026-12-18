@@ -35,13 +35,29 @@ function read(frame,x,y){
  const X=Math.floor(x),Y=Math.floor(y),X1=Math.min(X+1,w-1),Y1=Math.min(Y+1,h-1),fx=x-X,fy=y-Y;
  return [0,1,2].map(c=>mix(mix(data[(Y*w+X)*4+c],data[(Y*w+X1)*4+c],fx),mix(data[(Y1*w+X)*4+c],data[(Y1*w+X1)*4+c],fx),fy));
 }
-export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=false,material=clear?'clear':'regular'}={}){
+// Single signed-distance envelope: share one band for positive and negative
+// directional light; tint/shadow/refraction remain independent of rim width.
+export function rimLighting(d,nx,ny,thickness,lightX,lightY,fresnel,reflection){
+ const t=(-d+.5*thickness)/(2*thickness);
+ if(!(t>0&&t<1)||!reflection)return {spec:0,shade:0,envelope:0};
+ // Compact C1 quartic, peak at d=-0.5*thickness. No separate inner outline.
+ const envelope=16*t*t*(1-t)*(1-t);
+ const dot=clamp(lightX*nx+lightY*ny,-1,1);
+ const spec=clamp(envelope*(.14+.61*smooth(Math.max(0,dot)))*(.70+fresnel)*reflection,0,.78);
+ const shade=clamp(envelope*.13*smooth(Math.max(0,-dot))*reflection,0,.20);
+ return {spec,shade,envelope};
+}
+export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=false,material=clear?'clear':'regular',rimThickness}={}){
  const recipe=getMaterial(material),opaque=reduced||recipe.variant==='opaque';
+ const requestedThickness=rimThickness??recipe.rimThickness;
+ if(!Number.isFinite(requestedThickness)||requestedThickness<=0)throw new RangeError('Invalid rim thickness');
  validateOpticalStrength(strength);
  if(!Number.isFinite(rect.width)||!Number.isFinite(rect.height)||rect.width<=0||rect.height<=0)throw new RangeError('Invalid lens dimensions');
  const w=Math.ceil(rect.width),h=Math.ceil(rect.height),pixels=new Uint8ClampedArray(w*h*4);
  const size=clamp(Math.sqrt(w*h)/240,.45,1.8);
  const bevel=Math.min((8+size*5)*recipe.depth,Math.min(w,h)*.18,recipe.profile==='smooth'?Math.min(shape.width,shape.height)/2:Infinity),blur=(1+size*.7)*recipe.scatter;
+ // Keep the entire single rim inside the optical bevel (and leave a neutral core).
+ const thickness=Math.min(requestedThickness,bevel/1.5);
  const ray={bevel,ior:recipe.ior,strength:opaque?0:strength,profile:recipe.profile};
  let sum=[0,0,0],lum=0,lum2=0,n=0;
  for(let y=1;y<h;y+=5)for(let x=1;x<w;x+=5){
@@ -62,11 +78,14 @@ export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=fals
   let rgb=read(frame,sx,sy);
   if(blur&&!opaque){const taps=[[blur,0],[-blur,0],[0,blur],[0,-blur]];for(const [a,b] of taps){const s=read(frame,sx+a,sy+b);rgb=rgb.map((v,i)=>v+s[i]);}rgb=rgb.map(v=>v/5);}
   rgb=rgb.map((v,i)=>mix(v,tint[i],baseTint));
-  if(!opaque){
+  if(!opaque&&recipe.rimProfile==='legacy'){
    const lit=clamp(lightX*q.nx+lightY*q.ny+.15),opposite=clamp(-lightX*q.nx-lightY*q.ny);
    const rim=Math.exp(-.5*((q.d+.65)/.55)**2),inner=Math.exp(-.5*((q.d+2.2)/.72)**2);
    const spec=clamp((.15+.72*lit)*rim*(.7+q.fresnel)*reflection);
    rgb=rgb.map((v,i)=>mix(mix(v,dark?ambient[i]*.32:ambient[i]*.62,inner*opposite*.30*reflection),255,spec));
+  }else if(!opaque){
+   const {spec,shade}=rimLighting(q.d,q.nx,q.ny,thickness,lightX,lightY,q.fresnel,reflection);
+   if(spec||shade)rgb=rgb.map(v=>mix(v*(1-shade),255,spec));
   }
   if(q.d < -bevel){let lo=0,hi=1;if(contrast(rgb)<4.6){for(let i=0;i<9;i++){const m=(lo+hi)/2;if(contrast(rgb.map((v,j)=>mix(v,tint[j],m)))>=4.6)hi=m;else lo=m;}rgb=rgb.map((v,j)=>mix(v,tint[j],hi));}minimum=Math.min(minimum,contrast(rgb.map(Math.round)));}
   const k=(y*w+x)*4;pixels.set([...rgb,255*smooth(.5-q.d)],k);
@@ -99,7 +118,7 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
   scene.width=w;scene.height=h;const ctx=scene.getContext('2d',{willReadFrequently:true});paintScene(ctx,w,h);
   const frame=ctx.getImageData(0,0,w,h);
   for(const [el,{canvas}] of layers){const g=geometry.geometryOf(el),r=el.getBoundingClientRect();if(!g||!r.width||!r.height){canvas.hidden=true;continue;}canvas.hidden=false;
-   const result=renderLens(frame,{x:r.x-b.x,y:r.y-b.y,width:r.width,height:r.height},g.outer,{strength,reduced:preference.matches,material:geometry.materialOf?.(el)??(el.dataset.lens||'regular')});
+   const result=renderLens(frame,{x:r.x-b.x,y:r.y-b.y,width:r.width,height:r.height},g.outer,{strength,reduced:preference.matches,material:geometry.materialOf?.(el)??(el.dataset.lens||'regular'),rimThickness:g.thickness});
    canvas.width=result.width;canvas.height=result.height;canvas.style.inset=-g.thickness+'px';canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';
    canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
    el.style.color='rgb('+result.ink.join(',')+')';el.style.boxShadow='0 '+result.shadowDepth+'px '+result.shadowSpread+'px rgba('+result.ambient.map(v=>Math.round(v*.35)).join(',')+','+result.shadowAlpha+')';
