@@ -33,3 +33,26 @@ Run python glass/apple/test_optics.py; screenshots and real displacement on/off 
 ## Interactive material
 
 Open [material.html](material.html) for the combined optics and behavior study. The same plane expands into a control group; pointer and keyboard input illuminate its interior and nearby glass. Material depth, scatter and shadow scale with surface size. Reduced-motion and reduced-transparency preferences are supported. See [the acceptance checklist](MATERIAL-CHECKLIST.md) for implemented principles, limits and reproduction steps; `node glass/apple/test_material.cjs` runs desktop/mobile browser checks. The geometric study and original photographic benchmark remain separate.
+
+## Shared material recipes (A05)
+
+`presets.mjs` exposes immutable `MATERIAL_PRESETS` (`regular`, `clear`, `opaque`), validated `createMaterial(variant, overrides)` and numerical `MATERIAL_LIMITS`. Default regular/clear pixels retain the pre-refactor model. Opaque bypasses refraction, scattering and rim lighting, using the adaptive palette; it does not by itself change the OS motion/contrast preferences. A recipe's tint and ink pairs must support at least 4.6:1 at the fully tinted endpoint; this is not a full composited accessibility audit.
+
+```js
+import {createMaterial} from './presets.mjs';
+import {mountGlassGeometry} from './geometry.mjs';
+import {mountGlassOptics} from './optics.mjs';
+const shallow = createMaterial('regular', {
+  radius: 18, rimThickness: 1.5, depth: .75, ior: 1.4,
+  tintLight: [240, 248, 255], tintOpacity: .26,
+  light: [-.4, -.9], reflection: .7, elevation: .8
+});
+const geometry = mountGlassGeometry(stage, {
+  materialFor: el => el.matches('.compact') ? shallow : el.dataset.lens || 'regular'
+});
+const optics = mountGlassOptics(stage, scene, geometry, {paintScene});
+```
+
+The same resolved recipe supplies both geometry and optics. Existing explicit `data-radius` / `data-rim` override its geometry defaults; capsule/nested modes remain supported. `depth` scales the bevel subject to the 18% short-side cap, `ior` alters the bending and grazing reflection, `scatter` scales the five-tap blur, `tintOpacity` sets base tint before variance and contrast adjustment, `light` sets signed horizontal/vertical coefficients, `reflection` controls rim contribution, and `elevation` scales cast shadow. Invalid tokens, nonfinite values, and unusable fully tinted palettes fail early. `renderLens` also accepts a material name or a recipe directly; pass a shape created with the desired radius. Existing `clear:true` and `reduced:true` calls continue to work.
+
+[BASELINE.json](BASELINE.json) freezes the actual A04 CI manifest, per-image SHA-256, dimensions and fixture values. The linked [CI run](https://github.com/enlorik/frontend/actions/runs/50327603313) contains the original screenshots (artifacts expire 2027-03-18); the source and frozen metadata remain reproducible after expiry. Python and Node Playwright intentionally used different Chromium versions; only compare matching manifest groups. The exact CPU golden hashes in `test_presets.mjs` prove default pixel identity for 12 deterministic cases; screenshot evidence and real device evaluation remain separate.
