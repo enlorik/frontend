@@ -212,3 +212,19 @@ interaction.dispose(); backdrop.dispose(); geometry.dispose();
 ```
 
 The mount uses CSS feature detection, and selects solid mode when blur is missing, explicitly disabled (`allowBackdrop:false`), manually requested, or the OS requests reduced transparency, increased contrast or forced colors. CSS starts from a solid surface even before script initialization. Do not mix the owned-scene canvas and native DOM mount on the same element. A descendant cannot reliably sample behind an opacity/filter/mask/backdrop-filter ancestor ([MDN backdrop roots](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter#backdrop_root)); mount floating chrome outside such an ancestor or use the solid policy. Syntax support is not proof of actual pixels or platform behavior: the companion lab `backdrop.html` compares the same viewport with explicit solid/no-filter baselines, measures striped detail and root boundaries in Chromium, audits actual glyph-core contrast and checks native navigation, selection and disposal. Cross-engine/device validation remains separate.
+
+
+### Evaluate WebGL2 for an owned scene
+
+The experimental `webgl-renderer.mjs` backend uploads the original CPU-owned scene frame as a texture and evaluates the same signed-distance boundary, smooth/legacy ray, scatter, tint, contrast and single Fresnel rim in an RGBA8 framebuffer. Shared `prepareLens` and `lensResult` retain the CPU palette, sampling registration, shadow and appearance state; there is no second set of material constants. The existing deterministic CPU renderer is the reference/default. A stateful backend must be owned and disposed by its caller:
+
+```js
+import {createWebGLSceneBackend} from './webgl-renderer.mjs';
+const backend = createWebGLSceneBackend();
+const optics = mountGlassOptics(stage, scene, geometry, {paintScene, backend});
+// On unmount:
+optics.dispose();
+backend.dispose();
+```
+
+A missing/failed/lost context or unsupported texture size falls back to CPU for the whole render, without mixing output pixels. `backend.getStatus()` distinguishes actual WebGL output from fallback; do not infer support from API presence. The laboratory's `material.html?backend=webgl2` is explicit opt-in only. It still uploads and synchronously reads back the frame each render and audits actual output contrast, so it may be slower than CPU; this measures the cost of the current synchronous backend contract rather than promising zero-copy video. Do not select GPU automatically or claim hardware/device acceleration from software Chromium. Compare the original CPU and WebGL images, including edge/corner and coverage errors, appearance state, composited contrast, native interaction, loss/disposal and end-to-end p50/p95. Owned media texture integration and real-device tests remain separate; no arbitrary DOM or cross-origin media capture.

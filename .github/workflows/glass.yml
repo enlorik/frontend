@@ -123,6 +123,10 @@ jobs:
         run: |
           node glass/apple/test_backdrop.mjs
           node glass/apple/test_backdrop.cjs
+      - name: Evaluate owned-scene WebGL2 texture backend
+        run: |
+          node glass/apple/test_webgl.mjs
+          node glass/apple/test_webgl.cjs
       - name: Material preview artifacts
         if: always()
         uses: actions/upload-artifact@v4

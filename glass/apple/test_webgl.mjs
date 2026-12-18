@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {createWebGLSceneBackend} from './webgl-renderer.mjs';
+import {renderLens} from './cpu-renderer.mjs';
+const frame={width:64,height:64,data:new Uint8ClampedArray(64*64*4).fill(200)},rect={x:2,y:3,width:44,height:36},shape={width:44,height:36,radius:12};
+const backend=createWebGLSceneBackend({canvasFactory:()=>null});
+assert.equal(backend.getStatus().available,false);
+assert.deepEqual(backend.render(frame,rect,shape),renderLens(frame,rect,shape));
+backend.dispose();backend.dispose();assert.equal(backend.getStatus().disposed,true);
+assert.deepEqual(backend.render(frame,rect,shape),renderLens(frame,rect,shape));
+console.log('WebGL unavailable and disposed: exact CPU fallback.');
