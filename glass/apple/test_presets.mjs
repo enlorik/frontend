@@ -61,3 +61,9 @@ assert.throws(()=>renderLens(frame,{...rect,x:NaN},shape),RangeError);
 const scaled=renderLens(frame,{...rect,width:63.6,height:25.4},glassGeometry(63.6,25.4,{radius:12.7}).outer,{pixelRatio:3,sceneScaleX:1,sceneScaleY:1});
 assert.deepEqual([scaled.width,scaled.height],[191,77]);
 console.log('Material presets: 12 exact pre-refactor CPU hashes, explicit opaque, independent custom tokens, invalid-value constraints passed');
+
+// The public compatibility facade and the owned-scene backend share one reference implementation.
+const facade=await import('./optics.mjs'),cpu=await import('./cpu-renderer.mjs'),appearance=await import('./appearance.mjs'),profile=await import('./optical-profile.mjs');
+assert.equal(facade.renderLens,cpu.cpuSceneBackend.render);
+assert.equal(facade.resolveAppearance,appearance.resolveAppearance);
+assert.equal(facade.lensSample,profile.lensSample);
