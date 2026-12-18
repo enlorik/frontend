@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass · Native backdrop</title><link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="backdrop.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3ef;color:#203744;font:15px/1.5 system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:28px 20px}h1{font-size:clamp(28px,5vw,39px);line-height:1.15;letter-spacing:-.7px;margin:6px 0 12px;font-weight:600}p{margin:0 0 14px}.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:650}
+.preference{display:flex;align-items:center;gap:8px;font-weight:600;margin:12px 0 18px}.preference input{width:18px;height:18px;accent-color:#194751}
+.scene{position:relative;border-radius:22px;overflow:hidden;padding:18px 14px;min-height:180px;margin-bottom:14px}
+.light{background:linear-gradient(110deg,#b5d9d4,#f6dcb1 51%,#e1adc2);color:#163d4b}
+.dark{color:#eef8ff;background:linear-gradient(115deg,#182b45,#355976 50%,#6a6597)}
+.record{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.record article{border-top:1px solid currentColor;padding-top:5px;min-width:0}.record strong{display:block;font-size:19px;line-height:1.3}.record span{font-size:13px;font-weight:500}.record a{color:inherit;text-underline-offset:3px}
+.controls{position:relative;display:flex;gap:10px;justify-content:flex-end;align-items:center;min-height:64px}
+.controls::before{content:'';position:absolute;inset:-8px -15px;background:repeating-linear-gradient(0deg,#ffffff43 0 2px,transparent 2px 6px)}
+.controls [data-dom-glass]{display:inline-flex;justify-content:center;align-items:center;min-height:48px;min-width:0;padding:10px 18px;font:inherit;font-weight:650;text-align:center;text-decoration:none;flex:0 1 152px;white-space:nowrap}
+.controls a:hover{text-decoration:underline}
+.scene h2{margin:0 0 4px;font-size:17px;font-weight:680}
+.probes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:7px 0 14px}
+.probes h3{margin:0 0 5px;font-size:12px;font-weight:600}
+.pattern{position:relative;overflow:hidden;border-radius:16px;padding:12px;background:repeating-linear-gradient(90deg,#172e47 0 3px,#f9f2d9 3px 6px);min-height:90px}
+.probe-root{opacity:.99}
+.probe{height:64px;display:block;width:100%;margin:0;padding:0}
+#status{font-size:13px;min-height:20px;margin:0 0 4px;color:#37515d}
+#details{padding-top:8px;border-top:1px solid #b5c3c4;scroll-margin-top:12px}#details h2{font-size:19px;margin:0 0 4px}#details a{color:#144d68}
+@media(max-width:480px){main{padding:18px 14px}.scene{padding:12px;min-height:170px}.record strong{font-size:17px}.record{gap:7px}.controls{gap:8px}.controls [data-dom-glass]{padding:10px 12px}.probes{gap:8px}}
+</style></head>
+<body><main id="lab">
+<div class="eyebrow">Material laboratory</div><h1>Glass over real content.</h1>
+<p>Native web blur softens the painted background without bending the text; the solid option keeps the same controls.</p>
+<label class="preference"><input id="opaque" type="checkbox"> Use solid surfaces</label>
+<section class="scene light"><h2>Field journal</h2><div class="record"><article><strong>Coastal paths</strong><span>Morning notes · <a id="under-link" href="#details">Read entry</a></span></article><article><strong>Salt gardens</strong><span id="selectable">A change of tide</span></article></div>
+<div class="controls"><button id="light-action" data-glass data-lens="regular" data-dom-glass data-dom-appearance="light" data-radius="15"><span>Collect</span></button><a id="glass-link" data-glass data-lens="regular" data-dom-glass data-dom-appearance="light" data-radius="capsule" href="#details"><span>Read notes</span></a></div></section>
+<section class="scene dark"><h2>Night observations</h2><div class="record"><article><strong>Blue hour</strong><span>Texture study · 04</span></article><article><strong>River glass</strong><span>Ambient light · 12</span></article></div>
+<div class="controls"><button id="dark-action" data-glass data-lens="regular" data-dom-glass data-dom-appearance="dark" data-radius="15"><span>Pin view</span></button><button id="clear-action" data-glass data-lens="clear" data-dom-glass data-dom-appearance="dark" data-radius="capsule"><span>Save view</span></button></div></section>
+<div class="probes"><section><h3>Open backdrop</h3><div class="pattern"><div class="probe" id="open-probe" data-glass data-lens="clear" data-dom-glass data-radius="16"></div></div></section><section><h3>Inside an opacity root</h3><div class="pattern"><div class="probe-root"><div class="probe" id="root-probe" data-glass data-lens="clear" data-dom-glass data-radius="16"></div></div></div></section></div>
+<p id="status" role="status">No selection yet.</p><section id="details"><h2>Field notes</h2><p>Real HTML remains selectable; <a href="material.html">explore the owned-scene optical study</a> for actual displacement.</p></section>
+</main><script type="module">
+import {mountGlassGeometry} from './geometry.mjs';
+import {mountGlassBackdrop} from './backdrop.mjs';
+import {mountGlassInteraction} from './interaction.mjs';
+const root=document.querySelector('#lab'),baseline=new URLSearchParams(location.search).has('baseline');
+const geometry=mountGlassGeometry(root),backdrop=mountGlassBackdrop(root,geometry,{allowBackdrop:!baseline});
+const interaction=mountGlassInteraction(root,backdrop);
+window.domGlass={geometry,backdrop,interaction};
+document.querySelector('#opaque').addEventListener('change',e=>backdrop.setOpaquePreference(e.target.checked));
+for(const id of ['light-action','dark-action','clear-action'])document.getElementById(id).addEventListener('click',e=>document.querySelector('#status').textContent=e.currentTarget.textContent.trim()+' selected.');
+</script></body></html>

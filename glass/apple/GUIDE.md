@@ -193,3 +193,22 @@ For explicit solid surfaces call `optics.setOpaquePreference(true)` (and `false`
 ### Owned-scene backend seam
 
 The established optics.mjs imports and mount API remain compatible. Pure appearance policy lives in appearance.mjs, sampled geometry and rim in optical-profile.mjs, and the reference CPU rasterizer in cpu-renderer.mjs. A mount may accept a synchronous backend with render(frame, rect, shape, options), returning the same result as renderLens. The host owns the scene canvas, CSS-pixel-relative rect, density and appearance history; the backend receives pixels, geometry and explicit scales and must not mutate the host or retain resources. The current backend is stateless; a future GPU renderer will need an explicit resource lifecycle contract before integration. This is not a DOM-capture or GPU implementation.
+
+### Progressive native DOM fallback
+
+When the application does not own the texture, use the separate `backdrop.mjs` mount and `backdrop.css` after `geometry.css`. Mark semantic elements with `data-glass data-lens="regular" data-dom-glass`, choose `data-dom-appearance="light"` or `"dark"`, and mount geometry, backdrop and interaction in that order. CSS blur softens the painted backdrop only; it is **not refraction**. Foreground links and controls stay native, with no DOM duplicate or canvas. The mount never estimates luminance from CSS class names: it uses the caller's explicit palette and chooses a conservative tint from black/white extremes to protect text contrast; use a fixed dark palette for clear media. A custom palette only allows as much transparency as its opaque endpoint can safely support.
+
+```js
+import {mountGlassGeometry} from './geometry.mjs';
+import {mountGlassBackdrop} from './backdrop.mjs';
+import {mountGlassInteraction} from './interaction.mjs';
+const geometry = mountGlassGeometry(root);
+const backdrop = mountGlassBackdrop(root, geometry);
+const interaction = mountGlassInteraction(root, backdrop);
+// manual opaque preference (even without an OS media query)
+backdrop.setOpaquePreference(true);
+// teardown; each mount is independent
+interaction.dispose(); backdrop.dispose(); geometry.dispose();
+```
+
+The mount uses CSS feature detection, and selects solid mode when blur is missing, explicitly disabled (`allowBackdrop:false`), manually requested, or the OS requests reduced transparency, increased contrast or forced colors. CSS starts from a solid surface even before script initialization. Do not mix the owned-scene canvas and native DOM mount on the same element. A descendant cannot reliably sample behind an opacity/filter/mask/backdrop-filter ancestor ([MDN backdrop roots](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter#backdrop_root)); mount floating chrome outside such an ancestor or use the solid policy. Syntax support is not proof of actual pixels or platform behavior: the companion lab `backdrop.html` compares the same viewport with explicit solid/no-filter baselines, measures striped detail and root boundaries in Chromium, audits actual glyph-core contrast and checks native navigation, selection and disposal. Cross-engine/device validation remains separate.

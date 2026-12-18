@@ -1,0 +1,51 @@
+/* Native DOM fallback: one CSS border, no displacement or captured DOM.
+ * Solid first; the mounted enhancement is enabled only in a supporting engine.
+ * Do not put an opacity/filter/backdrop-filter ancestor around floating chrome
+ * if it must sample content outside that ancestor's backdrop root. */
+[data-glass][data-dom-glass]{
+ color:rgb(var(--ag-dom-ink,19,34,48));
+ background:rgb(var(--ag-dom-tint,248,250,253));
+ border-color:currentColor;
+ background-clip:padding-box;
+ box-shadow:0 6px 18px rgba(23,42,55,.12);
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ isolation:isolate;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ [data-glass][data-dom-glass][data-dom-mode=blur]{
+  background:rgba(var(--ag-dom-tint,248,250,253),var(--ag-dom-alpha,.72));
+  -webkit-backdrop-filter:blur(var(--ag-dom-blur,12px));backdrop-filter:blur(var(--ag-dom-blur,12px));
+  border-color:rgba(255,255,255,.82) rgba(255,255,255,.46) rgba(22,41,58,.38) rgba(255,255,255,.60);
+  box-shadow:0 6px 18px rgba(23,42,55,calc(.12 * var(--ag-dom-elevation,1)));
+ }
+ [data-glass][data-dom-glass][data-dom-mode=blur]:active{
+  background:rgba(var(--ag-dom-tint,248,250,253),var(--ag-dom-alpha,.72));
+ }
+}
+[data-glass][data-dom-glass]::after{
+ content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:radial-gradient(circle at var(--touch-x,50%) var(--touch-y,50%),rgba(var(--ag-touch-rgb,255,255,255),.34),transparent 68%);
+ opacity:0;transition:opacity 180ms ease;
+}
+[data-glass][data-dom-glass][data-dom-mode=blur][data-energized]::after{opacity:var(--touch-energy,.55);transition-duration:70ms}
+[data-glass][data-dom-glass][data-opaque=true]:active{background:rgb(var(--ag-dom-tint,248,250,253))}
+[data-glass][data-dom-glass][data-opaque=true][data-pressed=true]{border-style:dashed}
+[data-glass][data-dom-glass]:focus-visible{
+ outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 2px #17283b!important
+}
+@media(prefers-reduced-motion:reduce){[data-glass][data-dom-glass]::after{transition:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ [data-glass][data-dom-glass][data-dom-mode=blur]{
+  background:rgb(var(--ag-dom-tint,248,250,253));border-color:currentColor;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+ }
+ [data-glass][data-dom-glass]::after{display:none}
+}
+@media(forced-colors:active){
+ [data-glass][data-dom-glass],[data-glass][data-dom-glass][data-dom-mode=blur]{
+  background:Canvas!important;color:CanvasText!important;border-color:ButtonText!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none
+ }
+ [data-glass][data-dom-glass]::after{display:none}
+ [data-glass][data-dom-glass]:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+}
