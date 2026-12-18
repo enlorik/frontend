@@ -22,7 +22,7 @@ for(const thickness of [.1,.75,1.5,3,8]){
  const halfWidth=half[0].d-half.at(-1).d;
  assert(halfWidth>thickness&&halfWidth<1.12*thickness);
  const dark=rimLighting(-.5*thickness,-nx,-ny,thickness,-.55,-.83,.12,1);
- assert(peak.spec>dark.spec*8&&dark.shade>.1&&peak.shade===0);
+ assert(peak.spec>dark.spec*3&&dark.shade>.1&&peak.shade===0);
  for(const d of [-.25*thickness,-.5*thickness,-thickness]){
   const t=shape.height/2-shape.radius;
   const p=lensSample(shape,shape.width/2+d,t-1e-5),q=lensSample(shape,shape.width/2+d,t+1e-5);
@@ -32,7 +32,7 @@ for(const thickness of [.1,.75,1.5,3,8]){
  }
  for(const light of [[-1,-1],[0,0],[1,1]])for(const fresnel of [0,.5,1]){
   const q=rimLighting(-.5*thickness,nx,ny,thickness,...light,fresnel,1.5);
-  assert(q.spec>=0&&q.spec<=.78&&q.shade>=0&&q.shade<=.24);
+  assert(q.spec>=0&&q.spec<=.78&&q.shade>=0&&q.shade<=.20);
  }
  report.analytic.push({thickness,fwhm:halfWidth,peakSpec:peak.spec,oppositeSpec:dark.spec,oppositeShade:dark.shade});
 }
@@ -56,7 +56,13 @@ for(const rgb of [[205,215,230],[28,44,74],[64,140,188]])for(const radius of [18
    if(x===48&&y<8)sideProfile.push({distance:d,meanDelta:delta.reduce((a,b)=>a+b,0)/3});
   }
   if(rimProfile==='single')assert.equal(centerDiff,0);assert(edgeDiff>0);assert(on.minimumContrast>=4.5);
-  if(rimProfile==='single'){assert.equal(clipped,0);assert(peakPositive>0&&peakNegative<0);assert(sideProfile.filter(s=>s.meanDelta>1).length<=3);}
+  if(rimProfile==='single'){
+   assert.equal(clipped,0);assert(peakPositive>0);if(rgb[0]>100)assert(peakNegative<0);
+   assert(sideProfile.filter(s=>s.meanDelta>1).length<=3);
+   // On a very dark scene the unlit contour still needs a visible reflection;
+   // a pure shadow could disappear into the backdrop at DPR 1.
+   if(rgb[0]===28){const k=((on.height-1)*on.width+48)*4;assert(on.pixels[k+1]-off.pixels[k+1]>=10);}
+  }
   report.raster.push({rgb,radius,rimProfile,centerDiff,edgeMAE:edgeDiff/(3*edgePixels),clipped,peakPositive,peakNegative,sideProfile,minimumContrast:on.minimumContrast});
  }
 }

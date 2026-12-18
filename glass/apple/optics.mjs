@@ -43,8 +43,8 @@ export function rimLighting(d,nx,ny,thickness,lightX,lightY,fresnel,reflection){
  // Compact C1 quartic, peak at d=-0.5*thickness. No separate inner outline.
  const envelope=16*t*t*(1-t)*(1-t);
  const dot=clamp(lightX*nx+lightY*ny,-1,1);
- const spec=clamp(envelope*(.045+.70*smooth(Math.max(0,dot)))*(.70+fresnel)*reflection,0,.78);
- const shade=clamp(envelope*.19*smooth(Math.max(0,-dot))*reflection,0,.24);
+ const spec=clamp(envelope*(.14+.61*smooth(Math.max(0,dot)))*(.70+fresnel)*reflection,0,.78);
+ const shade=clamp(envelope*.13*smooth(Math.max(0,-dot))*reflection,0,.20);
  return {spec,shade,envelope};
 }
 export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=false,material=clear?'clear':'regular',rimThickness}={}){
