@@ -52,3 +52,5 @@ await import('./test_rim.mjs');
 await import('./test_appearance.mjs');
 
 await import('./test_media_policy.mjs');
+
+await import('./test_accessibility.mjs');

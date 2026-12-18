@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass · Contrast and preferences</title><link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="material.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4f1;color:#263a45;font:15px/1.5 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:24px 20px}h1{font-size:29px;font-weight:550;letter-spacing:-.7px;margin:6px 0 8px}p{margin:0 0 14px}.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase}.preference{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;font-weight:550}.preference input{width:20px;height:20px;accent-color:#185e79}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.case h2{font-size:15px;margin:0 0 7px;font-weight:600}.stage{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;height:120px;padding:20px;display:flex;align-items:center;justify-content:center}.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.controls{display:flex;gap:12px;width:100%;justify-content:center}.stage [data-lens]{isolation:isolate;border-color:transparent;background:transparent;min-width:0;width:48%;height:52px;font:inherit;font-weight:600;padding:0 10px}.stage [data-edge-label]{text-align:left;padding-left:9px}.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}.note{font-size:13px;margin-top:16px;color:#51666e}.status{font-size:13px;color:#51666e}
+@media(max-width:620px){main{padding:18px 12px}.grid{grid-template-columns:1fr;gap:12px}.stage{height:92px;padding:14px}}
+</style></head><body><main><div class="eyebrow">Material laboratory</div><h1>Clarity through every state.</h1><p>Optical chrome follows your transparency and contrast preferences.</p>
+<label class="preference"><input type="checkbox" id="opaque">Use solid glass surfaces</label>
+<div class="grid">
+<section class="case"><h2>Dark regular</h2><div class="stage" data-scene="dark"><canvas class="scene" aria-hidden="true"></canvas><div class="controls"><button id="dark-edge" data-glass data-lens="regular" data-radius="13" data-edge-label>Details</button><button id="dark-nearby" data-glass data-lens="regular" data-radius="capsule"><span>Explore</span></button></div></div></section>
+<section class="case"><h2>Light regular</h2><div class="stage" data-scene="light"><canvas class="scene" aria-hidden="true"></canvas><div class="controls"><button id="light-edge" data-glass data-lens="regular" data-radius="13" data-edge-label>Details</button><button id="light-nearby" data-glass data-lens="regular" data-radius="capsule"><span>Explore</span></button></div></div></section>
+<section class="case"><h2>Clear media</h2><div class="stage" data-scene="media"><canvas class="scene" aria-hidden="true"></canvas><div class="controls"><button id="media-edge" data-glass data-lens="clear" data-radius="13" data-edge-label>Details</button><button id="media-nearby" data-glass data-lens="clear" data-radius="capsule" data-primary><span>Save</span></button></div></div></section>
+</div><p class="note">Select a control with a pointer or keyboard; solid surfaces retain the same control and geometry.</p><p class="status" role="status">No action selected</p><p><a href="material.html">Return to the material study</a></p></main>
+<script type="module">
+import {mountGlassGeometry} from './geometry.mjs';import {mountGlassOptics} from './optics.mjs';import {mountGlassInteraction} from './interaction.mjs';import {createControlGroup} from './control-group.mjs';
+function paintScene(kind,ctx,w,h){
+ const colors=kind==='dark'?['#253748','#778294','#283e57']:kind==='light'?['#dae8e4','#92b6b9','#d0dbe2']:['#e1ead5','#b4d7de','#c5a9c2'];
+ const g=ctx.createLinearGradient(0,0,w,h);for(let i=0;i<3;i++)g.addColorStop(i/2,colors[i]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle=kind==='dark'?'#9ca8b5':kind==='light'?'#effaf5':'#f9f4e3';ctx.lineWidth=2;
+ for(let i=0;i<13;i++){let y=i*10;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.25,y-18,w*.66,y+18,w,y-8);ctx.stroke();}
+}
+const mounts=[...document.querySelectorAll('.stage')].map(stage=>{
+ const kind=stage.dataset.scene,group=createControlGroup(stage.querySelector('.controls'),{variant:kind==='media'?'clear':'regular',mediaBackdrop:kind==='media',primary:stage.querySelector('[data-primary]')});
+ const geometry=mountGlassGeometry(stage,{materialFor:group.materialFor}),optics=mountGlassOptics(stage,stage.querySelector('.scene'),geometry,{paintScene:(ctx,w,h)=>paintScene(kind,ctx,w,h)}),interaction=mountGlassInteraction(stage,optics);
+ stage.querySelectorAll('button').forEach(button=>button.onclick=()=>document.querySelector('[role=status]').textContent=kind+': '+button.textContent.trim());
+ return {stage,geometry,optics,interaction};
+});
+window.mounts=mounts;document.getElementById('opaque').onchange=e=>mounts.forEach(m=>m.optics.setOpaquePreference?.(e.target.checked));
+</script></body></html>
