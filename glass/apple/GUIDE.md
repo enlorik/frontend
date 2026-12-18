@@ -183,3 +183,9 @@ Set `CHROMIUM_PATH` when appropriate for a locally installed executable. CI expo
 - [MDN displacement primitive](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap), [backdrop roots](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter), [canvas optimization](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas).
 - [Rendering performance](https://web.dev/articles/rendering-performance), [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots).
 - [WCAG contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum), [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast), [reduced transparency](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-transparency).
+
+## Contrast after compositing (A12)
+
+Use the [contrast laboratory](accessibility.html) and its paired browser captures, not a canvas-only luminance number. The touch layer belongs below text, even when the button label is a raw text node. The dark-side contact tint is limited against the same ink; white contact light over a dark glass surface can wash the label out. Do not locate a critical glyph on the decorative grazing highlight. Give focus an independent high-contrast indicator and retain the actual native control.
+
+For explicit solid surfaces call `optics.setOpaquePreference(true)` (and `false` to restore adaptive optics unless OS preferences request solid mode). More-contrast, reduced transparency and forced colors all select solid mode. In forced colors use the system palette and hide raster optics rather than forcing authored colors. Keep text and controls intact and persist the user's manual choice in the application if desired. See README for the composited glyph-mask test and its limits.

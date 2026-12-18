@@ -110,6 +110,15 @@ jobs:
         run: |
           git show bf2c8c7cf1ac5b903d6845f18f664a99820f465a:glass/apple/optics.mjs > /tmp/media-before.mjs
           node glass/apple/test_media_policy.cjs
+      - name: Audit composited contrast and accessibility preferences
+        env:
+          GLASS_BEFORE_ACCESSIBILITY: /tmp/accessibility-before
+        run: |
+          mkdir -p "$GLASS_BEFORE_ACCESSIBILITY"
+          for file in optics.mjs interaction.mjs material.css; do
+            git show 94c63656d580860b1fd6660345c1d9f3f11aaeee:glass/apple/$file > "$GLASS_BEFORE_ACCESSIBILITY/$file"
+          done
+          node glass/apple/test_accessibility.cjs
       - name: Material preview artifacts
         if: always()
         uses: actions/upload-artifact@v4

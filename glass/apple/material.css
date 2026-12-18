@@ -1,11 +1,30 @@
-.stage [data-lens]::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--touch-x,50%) var(--touch-y,50%),#fff9,transparent 68%);opacity:0;transition:opacity 280ms ease;z-index:0}
+/* One touch-light layer, painted above the optical bitmap but below even naked
+ * button text; its color is supplied by the actual ink/tint pair. */
+.stage [data-lens]{isolation:isolate}
+.stage [data-lens]::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--touch-x,50%) var(--touch-y,50%),rgba(var(--ag-touch-rgb,255,255,255),.60),transparent 68%);opacity:0;transition:opacity 280ms ease;z-index:-1}
 .stage [data-energized]::after{opacity:var(--touch-energy,.55);transition-duration:70ms}
 .stage [data-lens]>:not(canvas){position:relative;z-index:1}
 .stage button[data-lens]{touch-action:manipulation}
+/* High visibility only on focus; never a second permanent optical rim. The
+ * paired dark/light strokes share the same ring and contrast with each other. */
+.stage button[data-lens]:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 2px #17283b!important}
 .morph-plane{width:240px;max-width:100%;padding:0;min-height:52px;transition:width 340ms cubic-bezier(.2,.8,.2,1),min-height 340ms cubic-bezier(.2,.8,.2,1);overflow:hidden}
 .morph-plane[data-open=true]{width:320px;min-height:210px}
 .morph-trigger{width:100%;min-height:52px;border:0;border-radius:inherit;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:12px 22px}
-.morph-trigger:focus-visible,.menu-action:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
-.morph-content{padding:0 20px 20px}.menu-action{display:block;width:100%;text-align:left;background:transparent;color:inherit;border:0;border-radius:12px;padding:12px;font:inherit;cursor:pointer}.menu-action:hover{background:#ffffff30}
+.morph-trigger:focus-visible,.menu-action:focus-visible{outline:2px solid #fff;outline-offset:-4px;box-shadow:inset 0 0 0 2px #17283b,inset 0 0 0 4px #fff}
+.morph-content{padding:0 20px 20px}.menu-action{display:block;width:100%;text-align:left;background:transparent;color:inherit;border:0;border-radius:12px;padding:12px;font:inherit;cursor:pointer}
+/* Hover must not add white over light ink. */
+.menu-action:hover{background:rgba(var(--ag-touch-rgb,255,255,255),.18)}
+.stage [data-lens][data-opaque=true]{background:rgb(var(--ag-opaque-fill))!important;border-color:currentColor!important}
+.stage [data-lens][data-opaque=true] .ag-optical-layer{visibility:hidden}
+.stage [data-lens][data-opaque=true]::after{display:none}
+.stage [data-lens][data-opaque=true][data-pressed=true]{border-style:dashed}
+.stage [data-lens][data-opaque=true][data-pressed=true]:not(:focus-visible){outline:2px solid currentColor;outline-offset:1px}
 @media(prefers-reduced-motion:reduce){.morph-plane,.stage [data-lens]::after{transition:none}}
-@media(prefers-reduced-transparency:reduce){.stage [data-lens]::after{display:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.stage [data-lens]::after{display:none}}
+@media(forced-colors:active){
+ .stage [data-lens],.stage [data-lens][data-opaque=true]{background:Canvas!important;color:CanvasText!important;border-color:ButtonText!important;box-shadow:none!important}
+ .stage [data-lens] .ag-optical-layer,.stage [data-lens]::after{display:none}
+ .stage button[data-lens]:focus-visible,.morph-trigger:focus-visible,.menu-action:focus-visible{outline:2px solid Highlight;box-shadow:none!important}
+ .stage [data-lens][data-pressed=true]{border-color:Highlight!important}
+}

@@ -4,6 +4,17 @@ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 export const luminance=relativeLuminance;
+export function contrastRatio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+// Touch light is a material layer below the text. Light palettes may use
+// white; dark palettes use a muted lift whose endpoint remains on the
+// contrast-safe side of the ink. sRGB dark-side blends are convex in luminance.
+export function touchColor(tint,ink){
+ if(luminance(tint)>luminance(ink))return [255,255,255];
+ let lo=0,hi=1;
+ for(let i=0;i<10;i++){const m=(lo+hi)/2,rgb=tint.map(v=>Math.round(mix(v,255,m)));if(contrastRatio(rgb,ink)>=5)lo=m;else hi=m;}
+ return tint.map(v=>Math.round(mix(v,255,lo)));
+}
+
 const RIM_SINE=.94,RIM_SLOPE=RIM_SINE/Math.sqrt(1-RIM_SINE*RIM_SINE);
 // The candidate is a bounded height field in the signed-distance direction.
 // Let t=clamp(1+d/bevel,0,1). Its slope is m*(3t²-2t³)^3, hence
@@ -144,12 +155,14 @@ export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=fals
   if(q.d < -bevel){let lo=0,hi=1;if(!coherent&&contrast(rgb)<4.6){for(let i=0;i<9;i++){const m=(lo+hi)/2;if(contrast(rgb.map((v,j)=>mix(v,tint[j],m)))>=4.6)hi=m;else lo=m;}rgb=rgb.map((v,j)=>mix(v,tint[j],hi));}minimum=Math.min(minimum,contrast(rgb.map(Math.round)));}
   const k=(y*w+x)*4;pixels.set([...rgb,255*smooth(.5-q.d*coverageScale)],k);
  }
- return {pixels,width:w,height:h,mode:appearance.mode,appearanceState:appearance,meanLuminance:mean,variance,baseTint,surfaceTint,heldAppearance:held,ink,ambient,shadowAlpha:clamp(clamp(.08+size*.04+variance*2,.10,.34)*recipe.elevation),shadowDepth:(5+size*5)*recipe.elevation,shadowSpread:(14+size*10)*recipe.elevation,minimumContrast:minimum};
+ return {pixels,width:w,height:h,mode:appearance.mode,appearanceState:appearance,meanLuminance:mean,variance,baseTint,surfaceTint,heldAppearance:held,ink,tint,touchColor:touchColor(tint,ink),ambient,shadowAlpha:clamp(clamp(.08+size*.04+variance*2,.10,.34)*recipe.elevation),shadowDepth:(5+size*5)*recipe.elevation,shadowSpread:(14+size*10)*recipe.elevation,minimumContrast:minimum};
 }
 // Explicit application-owned scene canvas; does not capture arbitrary DOM.
-export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
+export function mountGlassOptics(stage,scene,geometry,{paintScene,opaquePreference=false}={}){
+ if(typeof opaquePreference!=='boolean')throw new TypeError('Expected boolean opaque preference');
  const layers=new Map();
- const preference=matchMedia('(prefers-reduced-transparency: reduce)');let strength=1,scheduled=0,appearanceTimer=0,disposed=false;
+ const preferences=[matchMedia('(prefers-reduced-transparency: reduce)'),matchMedia('(prefers-contrast: more)'),matchMedia('(forced-colors: active)')];
+ let manualOpaque=opaquePreference,strength=1,scheduled=0,appearanceTimer=0,disposed=false;
  function release(el){
   const entry=layers.get(el);if(!entry)return;
   observer.unobserve(el);entry.canvas.remove();
@@ -162,7 +175,7 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
   for(const el of layers.keys())if(!current.has(el))release(el);
   for(const el of current)if(!layers.has(el)){
    const canvas=document.createElement('canvas');canvas.className='ag-optical-layer';canvas.setAttribute('aria-hidden','true');el.prepend(canvas);
-   layers.set(el,{canvas,styles:['color','box-shadow'].map(key=>[key,el.style.getPropertyValue(key),el.style.getPropertyPriority(key)]),attrs:['data-appearance','data-contrast','data-appearance-policy'].map(key=>[key,el.getAttribute(key)])});
+   layers.set(el,{canvas,styles:['color','box-shadow','--ag-touch-rgb','--ag-opaque-fill'].map(key=>[key,el.style.getPropertyValue(key),el.style.getPropertyPriority(key)]),attrs:['data-appearance','data-contrast','data-appearance-policy','data-opaque'].map(key=>[key,el.getAttribute(key)])});
    observer.observe(el);
   }
  }
@@ -176,20 +189,21 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
   const scaleX=scene.width/b.width,scaleY=scene.height/b.height;
   const ctx=scene.getContext('2d',{willReadFrequently:true});ctx.setTransform(scaleX,0,0,scaleY,0,0);paintScene(ctx,b.width,b.height);
   const frame=ctx.getImageData(0,0,scene.width,scene.height),now=performance.now();let nextCheck=Infinity;
+  const reduced=manualOpaque||preferences.some(query=>query.matches);
   for(const [el,entry] of layers){const {canvas}=entry;const g=geometry.geometryOf(el),r=el.getBoundingClientRect();if(!g||!r.width||!r.height){canvas.hidden=true;continue;}canvas.hidden=false;
    const material=geometry.materialOf?.(el)??(el.dataset.lens||'regular');
    if(entry.material!==material){entry.material=material;entry.appearance=undefined;}
-   const result=renderLens(frame,{x:r.x-b.x,y:r.y-b.y,width:r.width,height:r.height},g.outer,{strength,reduced:preference.matches,material,rimThickness:g.thickness,pixelRatio:ratio,sceneScaleX:scaleX,sceneScaleY:scaleY,appearanceState:entry.appearance,now});
+   const result=renderLens(frame,{x:r.x-b.x,y:r.y-b.y,width:r.width,height:r.height},g.outer,{strength,reduced,material,rimThickness:g.thickness,pixelRatio:ratio,sceneScaleX:scaleX,sceneScaleY:scaleY,appearanceState:entry.appearance,now});
    entry.appearance=result.appearanceState;if(entry.appearance.nextCheckAt!==null)nextCheck=Math.min(nextCheck,entry.appearance.nextCheckAt);
    canvas.width=result.width;canvas.height=result.height;canvas.style.inset=-g.thickness+'px';canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';
    canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
-   el.style.color='rgb('+result.ink.join(',')+')';el.style.boxShadow='0 '+result.shadowDepth+'px '+result.shadowSpread+'px rgba('+result.ambient.map(v=>Math.round(v*.35)).join(',')+','+result.shadowAlpha+')';
+   el.style.color='rgb('+result.ink.join(',')+')';el.style.setProperty('--ag-touch-rgb',result.touchColor.join(','));el.style.setProperty('--ag-opaque-fill',result.tint.join(','));el.dataset.opaque=String(reduced||getMaterial(material).variant==='opaque');el.style.boxShadow='0 '+result.shadowDepth+'px '+result.shadowSpread+'px rgba('+result.ambient.map(v=>Math.round(v*.35)).join(',')+','+result.shadowAlpha+')';
    el.dataset.appearance=result.mode;el.dataset.appearancePolicy=result.appearanceState.policy;el.dataset.contrast=result.minimumContrast.toFixed(3);
   }
   if(Number.isFinite(nextCheck))appearanceTimer=setTimeout(invalidate,Math.max(0,nextCheck-performance.now()));
  }
  function invalidate(){if(!scheduled&&!disposed)scheduled=requestAnimationFrame(render)}
- const observer=new ResizeObserver(invalidate);observer.observe(stage);observer.observe(scene);preference.addEventListener('change',invalidate);
+ const observer=new ResizeObserver(invalidate);observer.observe(stage);observer.observe(scene);for(const query of preferences)query.addEventListener('change',invalidate);
  let resolution;
  function watchResolution(){resolution?.removeEventListener('change',onResolution);resolution=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');resolution.addEventListener('change',onResolution);}
  function onResolution(){watchResolution();invalidate();}
@@ -200,5 +214,5 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
  mutations.observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['data-glass','data-lens','data-radius','data-rim','data-gap']});
  // Ancestor scrolling changes sticky/fixed lens positions without resizing.
  document.addEventListener('scroll',invalidate,true);
- render();return {render,invalidate,resetAppearance(el){if(disposed)return;for(const [surface,entry] of layers)if(!el||el===surface)entry.appearance=undefined;invalidate();},setStrength:v=>{if(!Number.isFinite(v))throw new RangeError('Invalid strength');strength=clamp(v,0,2);render()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(scheduled);clearTimeout(appearanceTimer);mutations.disconnect();observer.disconnect();document.removeEventListener('scroll',invalidate,true);window.removeEventListener('resize',invalidate);resolution?.removeEventListener('change',onResolution);preference.removeEventListener('change',invalidate);for(const el of layers.keys())release(el);}};
+ render();return {render,invalidate,getOpaquePreference:()=>manualOpaque,setOpaquePreference(value){if(typeof value!=='boolean')throw new TypeError('Expected boolean opaque preference');if(disposed||manualOpaque===value)return;manualOpaque=value;render();},resetAppearance(el){if(disposed)return;for(const [surface,entry] of layers)if(!el||el===surface)entry.appearance=undefined;invalidate();},setStrength:v=>{if(!Number.isFinite(v))throw new RangeError('Invalid strength');strength=clamp(v,0,2);render()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(scheduled);clearTimeout(appearanceTimer);mutations.disconnect();observer.disconnect();document.removeEventListener('scroll',invalidate,true);window.removeEventListener('resize',invalidate);resolution?.removeEventListener('change',onResolution);for(const query of preferences)query.removeEventListener('change',invalidate);for(const el of layers.keys())release(el);}};
 }
