@@ -47,7 +47,25 @@ export function rimLighting(d,nx,ny,thickness,lightX,lightY,fresnel,reflection){
  const shade=clamp(envelope*.13*smooth(Math.max(0,-dot))*reflection,0,.20);
  return {spec,shade,envelope};
 }
-export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=false,material=clear?'clear':'regular',rimThickness,pixelRatio=1,sceneScaleX=pixelRatio,sceneScaleY=pixelRatio,registration='pixel-centers'}={}){
+// The initial decision uses the local luminance. Compact regular controls
+// use a dead band and a dwell; large regular surfaces keep their chosen palette
+// until the owning application explicitly resets it. Contrast tint is still
+// recomputed against the current pixels on every render.
+export const APPEARANCE_POLICY=Object.freeze({initial:.28,darkBelow:.22,lightAbove:.34,dwellMs:160,compactSide:88,compactArea:24000});
+export function resolveAppearance(mean,width,height,variant,previous,now=0){
+ if(![mean,width,height,now].every(Number.isFinite)||mean<0||mean>1||width<=0||height<=0)throw new RangeError('Invalid appearance sample');
+ const p=APPEARANCE_POLICY,initial=mean<p.initial?'dark':'light';
+ const policy=variant!=='regular'?'stateless':Math.min(width,height)<=p.compactSide&&width*height<=p.compactArea?'compact':'stable';
+ if(policy==='stateless'||!previous||!['dark','light'].includes(previous.mode))return {mode:initial,policy,pending:null,since:null,nextCheckAt:null};
+ const mode=previous.mode;
+ if(policy==='stable')return {mode,policy,pending:null,since:null,nextCheckAt:null};
+ const target=mode==='light'&&mean<p.darkBelow?'dark':mode==='dark'&&mean>p.lightAbove?'light':null;
+ if(!target)return {mode,policy,pending:null,since:null,nextCheckAt:null};
+ const since=previous.pending===target&&Number.isFinite(previous.since)&&now>=previous.since?previous.since:now;
+ if(now-since>=p.dwellMs)return {mode:target,policy,pending:null,since:null,nextCheckAt:null};
+ return {mode,policy,pending:target,since,nextCheckAt:since+p.dwellMs};
+}
+export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=false,material=clear?'clear':'regular',rimThickness,pixelRatio=1,sceneScaleX=pixelRatio,sceneScaleY=pixelRatio,registration='pixel-centers',appearanceState,now=0}={}){
  const recipe=getMaterial(material),opaque=reduced||recipe.variant==='opaque';
  const requestedThickness=rimThickness??recipe.rimThickness;
  if(!Number.isFinite(requestedThickness)||requestedThickness<=0)throw new RangeError('Invalid rim thickness');
@@ -73,7 +91,11 @@ export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=fals
   if(boundary(shape,x+.5-cssWidth/2,y+.5-cssHeight/2).distance>-bevel)continue;
   const rgb=sample(rect.x+x+(integerRaster?0:.5),rect.y+y+(integerRaster?0:.5)),L=luminance(rgb);n++;lum+=L;lum2+=L*L;sum=sum.map((v,i)=>v+rgb[i]);
  }
- n=Math.max(n,1);const ambient=sum.map(v=>v/n),mean=lum/n,variance=Math.max(0,lum2/n-mean*mean),dark=mean<.28;
+ // A very small surface can have no interior grid sample. Use its local
+ // center instead of silently treating the scene as black (legacy unchanged).
+ if(n===0&&!legacyRaster){const rgb=sample(rect.x+cssWidth/2-(integerRaster ? .5 : 0),rect.y+cssHeight/2-(integerRaster ? .5 : 0)),L=luminance(rgb);sum=rgb;lum=L;lum2=L*L;n=1;}
+ n=Math.max(n,1);const ambient=sum.map(v=>v/n),mean=lum/n,variance=Math.max(0,lum2/n-mean*mean);
+ const appearance=resolveAppearance(clamp(mean),cssWidth,cssHeight,legacyRaster?'legacy':recipe.variant,appearanceState,now),dark=appearance.mode==='dark';
  // Copy frozen palette arrays once so the pixel hot loop uses ordinary packed arrays.
  const tint=[...(dark?recipe.tintDark:recipe.tintLight)],ink=[...(dark?recipe.inkDark:recipe.inkLight)];
  const [lightX,lightY]=recipe.light,reflection=recipe.reflection;
@@ -100,12 +122,12 @@ export function renderLens(frame,rect,shape,{strength=1,reduced=false,clear=fals
   if(q.d < -bevel){let lo=0,hi=1;if(contrast(rgb)<4.6){for(let i=0;i<9;i++){const m=(lo+hi)/2;if(contrast(rgb.map((v,j)=>mix(v,tint[j],m)))>=4.6)hi=m;else lo=m;}rgb=rgb.map((v,j)=>mix(v,tint[j],hi));}minimum=Math.min(minimum,contrast(rgb.map(Math.round)));}
   const k=(y*w+x)*4;pixels.set([...rgb,255*smooth(.5-q.d*coverageScale)],k);
  }
- return {pixels,width:w,height:h,mode:dark?'dark':'light',ink,ambient,shadowAlpha:clamp(clamp(.08+size*.04+variance*2,.10,.34)*recipe.elevation),shadowDepth:(5+size*5)*recipe.elevation,shadowSpread:(14+size*10)*recipe.elevation,minimumContrast:minimum};
+ return {pixels,width:w,height:h,mode:appearance.mode,appearanceState:appearance,meanLuminance:mean,variance,baseTint,ink,ambient,shadowAlpha:clamp(clamp(.08+size*.04+variance*2,.10,.34)*recipe.elevation),shadowDepth:(5+size*5)*recipe.elevation,shadowSpread:(14+size*10)*recipe.elevation,minimumContrast:minimum};
 }
 // Explicit application-owned scene canvas; does not capture arbitrary DOM.
 export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
  const layers=new Map();
- const preference=matchMedia('(prefers-reduced-transparency: reduce)');let strength=1,scheduled=0,disposed=false;
+ const preference=matchMedia('(prefers-reduced-transparency: reduce)');let strength=1,scheduled=0,appearanceTimer=0,disposed=false;
  function release(el){
   const entry=layers.get(el);if(!entry)return;
   observer.unobserve(el);entry.canvas.remove();
@@ -118,12 +140,12 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
   for(const el of layers.keys())if(!current.has(el))release(el);
   for(const el of current)if(!layers.has(el)){
    const canvas=document.createElement('canvas');canvas.className='ag-optical-layer';canvas.setAttribute('aria-hidden','true');el.prepend(canvas);
-   layers.set(el,{canvas,styles:['color','box-shadow'].map(key=>[key,el.style.getPropertyValue(key),el.style.getPropertyPriority(key)]),attrs:['data-appearance','data-contrast'].map(key=>[key,el.getAttribute(key)])});
+   layers.set(el,{canvas,styles:['color','box-shadow'].map(key=>[key,el.style.getPropertyValue(key),el.style.getPropertyPriority(key)]),attrs:['data-appearance','data-contrast','data-appearance-policy'].map(key=>[key,el.getAttribute(key)])});
    observer.observe(el);
   }
  }
  function render(){
-  scheduled=0;if(disposed)return;geometry.update();syncLayers();
+  scheduled=0;if(disposed)return;clearTimeout(appearanceTimer);appearanceTimer=0;geometry.update();syncLayers();
   // The actual painted canvas box defines the source origin, not the stage's
   // border box. This includes fractional offsets, padding and scroll position.
   const b=scene.getBoundingClientRect(),ratio=window.devicePixelRatio||1;
@@ -131,14 +153,18 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
   scene.width=Math.ceil(b.width*ratio);scene.height=Math.ceil(b.height*ratio);
   const scaleX=scene.width/b.width,scaleY=scene.height/b.height;
   const ctx=scene.getContext('2d',{willReadFrequently:true});ctx.setTransform(scaleX,0,0,scaleY,0,0);paintScene(ctx,b.width,b.height);
-  const frame=ctx.getImageData(0,0,scene.width,scene.height);
-  for(const [el,{canvas}] of layers){const g=geometry.geometryOf(el),r=el.getBoundingClientRect();if(!g||!r.width||!r.height){canvas.hidden=true;continue;}canvas.hidden=false;
-   const result=renderLens(frame,{x:r.x-b.x,y:r.y-b.y,width:r.width,height:r.height},g.outer,{strength,reduced:preference.matches,material:geometry.materialOf?.(el)??(el.dataset.lens||'regular'),rimThickness:g.thickness,pixelRatio:ratio,sceneScaleX:scaleX,sceneScaleY:scaleY});
+  const frame=ctx.getImageData(0,0,scene.width,scene.height),now=performance.now();let nextCheck=Infinity;
+  for(const [el,entry] of layers){const {canvas}=entry;const g=geometry.geometryOf(el),r=el.getBoundingClientRect();if(!g||!r.width||!r.height){canvas.hidden=true;continue;}canvas.hidden=false;
+   const material=geometry.materialOf?.(el)??(el.dataset.lens||'regular');
+   if(entry.material!==material){entry.material=material;entry.appearance=undefined;}
+   const result=renderLens(frame,{x:r.x-b.x,y:r.y-b.y,width:r.width,height:r.height},g.outer,{strength,reduced:preference.matches,material,rimThickness:g.thickness,pixelRatio:ratio,sceneScaleX:scaleX,sceneScaleY:scaleY,appearanceState:entry.appearance,now});
+   entry.appearance=result.appearanceState;if(entry.appearance.nextCheckAt!==null)nextCheck=Math.min(nextCheck,entry.appearance.nextCheckAt);
    canvas.width=result.width;canvas.height=result.height;canvas.style.inset=-g.thickness+'px';canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';
    canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
    el.style.color='rgb('+result.ink.join(',')+')';el.style.boxShadow='0 '+result.shadowDepth+'px '+result.shadowSpread+'px rgba('+result.ambient.map(v=>Math.round(v*.35)).join(',')+','+result.shadowAlpha+')';
-   el.dataset.appearance=result.mode;el.dataset.contrast=result.minimumContrast.toFixed(3);
+   el.dataset.appearance=result.mode;el.dataset.appearancePolicy=result.appearanceState.policy;el.dataset.contrast=result.minimumContrast.toFixed(3);
   }
+  if(Number.isFinite(nextCheck))appearanceTimer=setTimeout(invalidate,Math.max(0,nextCheck-performance.now()));
  }
  function invalidate(){if(!scheduled&&!disposed)scheduled=requestAnimationFrame(render)}
  const observer=new ResizeObserver(invalidate);observer.observe(stage);observer.observe(scene);preference.addEventListener('change',invalidate);
@@ -152,5 +178,5 @@ export function mountGlassOptics(stage,scene,geometry,{paintScene}={}){
  mutations.observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['data-glass','data-lens','data-radius','data-rim','data-gap']});
  // Ancestor scrolling changes sticky/fixed lens positions without resizing.
  document.addEventListener('scroll',invalidate,true);
- render();return {render,invalidate,setStrength:v=>{if(!Number.isFinite(v))throw new RangeError('Invalid strength');strength=clamp(v,0,2);render()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(scheduled);mutations.disconnect();observer.disconnect();document.removeEventListener('scroll',invalidate,true);window.removeEventListener('resize',invalidate);resolution?.removeEventListener('change',onResolution);preference.removeEventListener('change',invalidate);for(const el of layers.keys())release(el);}};
+ render();return {render,invalidate,resetAppearance(el){if(disposed)return;for(const [surface,entry] of layers)if(!el||el===surface)entry.appearance=undefined;invalidate();},setStrength:v=>{if(!Number.isFinite(v))throw new RangeError('Invalid strength');strength=clamp(v,0,2);render()},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(scheduled);clearTimeout(appearanceTimer);mutations.disconnect();observer.disconnect();document.removeEventListener('scroll',invalidate,true);window.removeEventListener('resize',invalidate);resolution?.removeEventListener('change',onResolution);preference.removeEventListener('change',invalidate);for(const el of layers.keys())release(el);}};
 }
