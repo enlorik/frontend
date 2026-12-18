@@ -13,8 +13,21 @@ export function buildDisplacementMap(shape,{material='regular',strength=1,pixelR
  const width=Math.ceil(w*pixelRatio),height=Math.ceil(h*pixelRatio);
  if(width*height>4e6)throw new RangeError('Displacement map exceeds prototype memory budget');
  const size=Math.max(.45,Math.min(1.8,Math.sqrt(w*h)/240));
- const bevel=Math.min((8+size*5)*recipe.depth,Math.min(w,h)*.18,Math.min(w,h)/2);
- const ray={bevel,ior:recipe.ior,strength:recipe.variant==='opaque'?0:strength,profile:recipe.profile};
+ // Do not drive a curved corner past its own centre; the square case
+ // keeps the shared straight-edge field, with a nondifferentiable corner.
+ const bevel=Math.min((8+size*5)*recipe.depth,Math.min(w,h)*.18,Math.min(w,h)/2,radius||Infinity);
+ const unit={bevel,ior:recipe.ior,strength:1,profile:recipe.profile};
+ // A strong inward shift can reverse the source coordinate at the bevel.
+ // Bound the *sampled* normal Jacobian, with headroom for raster error.
+ // This is a conservative prototype policy, not a change to the CPU model.
+ const steps=512,step=bevel/steps;
+ let maxSlope=0,previous=lensSample(shape,w/2-bevel,0,unit).dx;
+ for(let i=1;i<=steps;i++){
+  const next=lensSample(shape,w/2-bevel+i*step,0,unit).dx;
+  maxSlope=Math.max(maxSlope,(previous-next)/step);previous=next;
+ }
+ const safeStrength=maxSlope>0?.75/maxSlope:strength;
+ const ray={bevel,ior:recipe.ior,strength:recipe.variant==='opaque'?0:Math.min(strength,safeStrength),profile:recipe.profile};
  const edge=lensSample(shape,w/2,0,ray);
  // Headroom keeps the signed offset away from channel clipping. PNG uses
  // 128 as neutral; the filter explicitly subtracts half a quantization step.
@@ -23,11 +36,14 @@ export function buildDisplacementMap(shape,{material='regular',strength=1,pixelR
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const q=lensSample(shape,(x+.5)*w/width-w/2,(y+.5)*h/height-h/2,ray);
   const k=(y*width+x)*4;
-  data[k]=q.d>0?128:128+Math.round(q.dx*255/scale);
-  data[k+1]=q.d>0?128:128+Math.round(q.dy*255/scale);
+  // Extend the clamped edge normal outside the clip: a neutral reset
+  // immediately outside the arc introduces a discontinuity when resampled.
+  // The caller's rounded clip, not the displacement image, masks exterior.
+  data[k]=128+Math.round(q.dx*255/scale);
+  data[k+1]=128+Math.round(q.dy*255/scale);
   data[k+2]=128;data[k+3]=255;
  }
- return {width,height,data,scale,ray,cssWidth:w,cssHeight:h};
+ return {width,height,data,scale,ray,requestedStrength:strength,normalSlope:maxSlope*ray.strength,cssWidth:w,cssHeight:h};
 }
 const NS='http://www.w3.org/2000/svg';
 let serial=0;
@@ -46,7 +62,8 @@ export function mountSvgDisplacement(svg,source,shape,options={}){
  for(const channel of ['R','G'])neutral.append(element('feFunc'+channel,{type:'linear',slope:1,intercept:-.5/255}));
  const displacement=element('feDisplacementMap',{in:'SourceGraphic',in2:'offset',xChannelSelector:'R',yChannelSelector:'G'});
  filter.append(image,neutral,displacement);defs.append(filter);
- let disposed=false,enabled=true,strength=options.strength??1,map;
+ let disposed=false,enabled=options.enabled??false,strength=options.strength??1,map;
+ if(typeof enabled!=='boolean')throw new TypeError('Expected boolean enabled option');
  function update(){
   map=buildDisplacementMap(shape,{...options,strength});
   const canvas=document.createElement('canvas');canvas.width=map.width;canvas.height=map.height;
