@@ -15,3 +15,6 @@ for(const [w,h,r,t] of [[320,180,32,1.5],[240,60,30,2],[60,60,30,1],[9,5,50,10],
 assert.equal(insetRadius(36,13.5),22.5);
 assert.throws(()=>glassGeometry(0,20));assert.throws(()=>glassGeometry(100,50,{thickness:0}));
 console.log('Concentric geometry: all invariants passed');
+
+// Run independent optical checks in the existing geometry CI step.
+await import('./test_optical_fixtures.mjs');
