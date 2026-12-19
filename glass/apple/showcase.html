@@ -37,8 +37,9 @@ if(sceneName==='notes'){
 }else{
  const [title,subtitle,caption,description]=captions[sceneName];content.innerHTML='<h2>'+title+'</h2><p class="subtitle">'+subtitle+'</p><div class="stage" id="scene-stage" data-optical="'+optical+'"><canvas class="scene" aria-hidden="true"></canvas><div class="controls" data-glass data-lens="'+(sceneName==='media'?'clear':'regular')+'" data-radius="21" '+(!optical?'data-dom-glass':'')+'><button id="alternate" type="button" aria-pressed="false"><span data-ink>'+(sceneName==='media'?'Dusk view':'Reverse lines')+'</span></button><button id="save" type="button" aria-pressed="false"><span data-ink>Save study</span></button></div></div><div class="caption"><div><strong>'+caption+'</strong><p>'+description+'</p></div><span id="status" role="status">Not saved</span></div>';
 }
-// Clear transmission with the documented media policy: fixed pale ink and a coherent dark tint.
-const mediaRecipe=createMaterial('clear',{appearancePolicy:'media',tintOpacity:.30,tintLight:[18,27,42],tintDark:[18,27,42],inkLight:[255,255,255],inkDark:[255,255,255]});
+// Clear transmission with no scatter; a 65% dark tint bounds even white source pixels.
+// The scene can contain small bright glints missed by the coarser appearance grid.
+const mediaRecipe=createMaterial('clear',{appearancePolicy:'media',tintOpacity:.65,tintLight:[18,27,42],tintDark:[18,27,42],inkLight:[255,255,255],inkDark:[255,255,255]});
 const geometry=mountGlassGeometry(root,{materialFor:element=>sceneName==='media'&&element.classList.contains('controls')?mediaRecipe:element.dataset.lens||'regular'}),backdrop=mountGlassBackdrop(root,geometry,{allowBackdrop:!baseline}),navInteraction=mountGlassInteraction(document.querySelector('.nav-wrap'),backdrop);
 let optics,backend,sceneInteraction,chrome,resize,phase=false;
 if(sceneName==='notes'){
