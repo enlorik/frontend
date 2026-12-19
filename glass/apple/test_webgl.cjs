@@ -4,7 +4,7 @@ const root=__dirname,out=path.join(root,'results');fs.mkdirSync(out,{recursive:t
 const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return}res.setHeader('Content-Type',file.endsWith('.mjs')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(data)});});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const report={platform:process.platform,commit:process.env.GITHUB_SHA??null,cases:[],captures:[]};let browser;
 try{
- browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});report.browser=browser.version();
+ browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});report.browser=browser.version();
  const url=`http://127.0.0.1:${server.address().port}/material.html`;
  const page=await browser.newPage({viewport:{width:860,height:900},deviceScaleFactor:1});
  await page.goto(url);await page.waitForFunction(()=>window.optics);
@@ -52,6 +52,7 @@ try{
     result.reupload={changed:next.pixels[k]!==b.pixels[k],error:Math.abs(next.pixels[k]-ref.pixels[k])};
    }
   }
+  result.beforeForcedLoss=gpu.getStatus();
   const lose=canvas?.getContext('webgl2')?.getExtension('WEBGL_lose_context');
   if(lose)lose.loseContext();
   const f={width:64,height:64,data:new Uint8ClampedArray(64*64*4).fill(180)},r={x:1,y:2,width:44,height:36},s={width:44,height:36,radius:11};
@@ -60,6 +61,14 @@ try{
   gpu.dispose();gpu.dispose();result.disposal=gpu.getStatus();return result;
  });
  await page.close();
+ // Once initialization succeeds, any unexpected fallback invalidates this
+ // evaluation. Do not silently drop failed GPU cases from parity/timing gates.
+ if(report.evaluation.initial.available){
+  assert.equal(report.evaluation.cases.length,8);
+  for(const c of report.evaluation.cases)assert.equal(c.status.lastUsed,'webgl2',JSON.stringify(c.status));
+  assert(report.evaluation.beforeForcedLoss.available&&report.evaluation.beforeForcedLoss.lastUsed==='webgl2',JSON.stringify(report.evaluation.beforeForcedLoss));
+  assert(report.evaluation.reupload?.changed&&report.evaluation.reupload.error<=2,JSON.stringify(report.evaluation.reupload));
+ }
  // Same existing material demo and native HTML; URL explicitly opts in.
  for(const width of [860,390])for(const mode of ['cpu','webgl2']){
   const p=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
