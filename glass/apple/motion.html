@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glass · Tidal dial</title>
+<link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="material.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#234451;background:#e4eeed;font:15px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:28px 20px}h1{font-size:clamp(29px,4vw,40px);margin:0;line-height:1.15;font-weight:650}main>p{margin:7px 0 20px;color:#405f68}
+.stage{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;height:380px;padding:32px 22px;display:flex;align-items:flex-start;justify-content:center}.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#plane{padding:0;overflow:hidden;background:transparent;border-color:transparent;width:166px;height:52px;max-width:100%;position:relative}
+.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}
+#trigger,.tide{color:inherit;background:transparent;border:0;border-radius:inherit;font:inherit;cursor:pointer}
+#trigger{height:48px;width:100%;font-weight:650;display:flex;align-items:center;justify-content:space-between;padding:0 12px;white-space:nowrap;touch-action:manipulation}
+#choices{padding:2px 10px 8px;display:flex;gap:4px;flex-direction:column}
+#choices[hidden]{display:none}
+.tide{padding:8px 10px;text-align:left;border-radius:11px;min-height:44px;font-weight:600}
+.tide:hover{background:rgba(var(--ag-touch-rgb,255,255,255),.17)}
+#trigger:focus-visible,.tide:focus-visible{outline:2px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 2px #17283b,inset 0 0 0 4px #fff}
+.anchor{position:absolute;bottom:25px;left:26px;color:#143847;font-weight:650;text-shadow:0 1px 3px #fff8;font-size:23px}
+#status{min-height:24px;margin-top:12px;font-weight:600;font-size:14px}.solid{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px}.solid input{width:18px;height:18px;accent-color:#246875}
+@media(max-width:500px){main{padding:18px 12px}.stage{height:360px;padding:28px 12px}}
+@media(forced-colors:active){#trigger:focus-visible,.tide:focus-visible{outline:2px solid Highlight;box-shadow:none}.anchor{color:CanvasText;text-shadow:none}}
+</style></head><body><main><h1>Tidal dial</h1><p>Choose a tide; the same surface grows and bends light.</p>
+<div class="stage" id="stage"><canvas class="scene" aria-hidden="true"></canvas>
+<div id="plane" data-glass data-lens="regular" data-radius="25"><button id="trigger" type="button" aria-expanded="false" aria-controls="choices"><span data-ink>Choose a tide</span><span aria-hidden="true">⌄</span></button>
+<div id="choices" hidden><button type="button" class="tide"><span data-ink>Low tide</span></button><button type="button" class="tide"><span data-ink>High tide</span></button></div></div>
+<span class="anchor" aria-hidden="true">Coastal light study</span></div>
+<p id="status" role="status">No tide selected.</p><label class="solid"><input id="solid" type="checkbox"> Use solid surfaces</label></main>
+<script type="module">
+import {mountGlassGeometry} from './geometry.mjs';
+import {mountGlassOptics,cpuSceneBackend} from './optics.mjs';
+import {mountGlassInteraction} from './interaction.mjs';
+import {createWebGLSceneBackend} from './webgl-renderer.mjs';
+import {mountGlassMotion,motionRecipe} from './motion.mjs';
+const stage=document.querySelector('#stage'),scene=stage.querySelector('.scene'),plane=document.querySelector('#plane'),trigger=document.querySelector('#trigger'),choices=document.querySelector('#choices');
+const q=new URLSearchParams(location.search),baseline=q.has('baseline'),probe=q.has('probe')?Number(q.get('probe')):null;
+function paintScene(ctx,w,h){
+ const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#e5e9d2');g.addColorStop(.48,'#d4e5e4');g.addColorStop(1,'#86a8b8');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // Original coordinate stripes run through the moving rim; the core stays sharp.
+ for(let x=0;x<w;x+=15){ctx.fillStyle=x%30?'#aabfc4':'#eaf1dd';ctx.fillRect(x,0,7,h*.64)}
+ for(let y=20;y<h;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(w*.44,y-25,w,y+12);ctx.lineWidth=2;ctx.strokeStyle='#658c9b';ctx.stroke()}
+}
+const geometry=mountGlassGeometry(stage);let latestRender,motion=null;
+// The isolated animation lab explicitly opts into the measured A16 backend.
+// No support-by-syntax: the CPU fallback keeps controls instantaneous.
+const gpu=q.has('cpu')?null:createWebGLSceneBackend();
+const backend={render(...args){const result=(gpu??cpuSceneBackend).render(...args);if(gpu&&gpu.getStatus().lastUsed!=='webgl2')queueMicrotask(()=>motion?.setInstant(true));latestRender={width:result.width,height:result.height,minimumContrast:result.minimumContrast,pixels:result.pixels};return result}};
+const optics=mountGlassOptics(stage,scene,geometry,{paintScene,backend,cacheScene:true}),interaction=mountGlassInteraction(stage,optics);
+const history=[];let currentStrength=1;
+function apply(state){
+ const start=performance.now(),r=motionRecipe(state.progress);
+ // Same CSS box and radius consumed by the canonical geometry/renderer.
+ plane.style.width=r.width+'px';plane.style.height=r.height+'px';if(plane.dataset.radius!==String(r.radius))plane.dataset.radius=String(r.radius);
+ currentStrength=baseline?1:r.strength; const hidden=!(state.settled&&state.target===1);if(choices.hidden!==hidden)choices.hidden=hidden;const expanded=String(!hidden);if(trigger.getAttribute('aria-expanded')!==expanded)trigger.setAttribute('aria-expanded',expanded);const arrow=hidden?'⌄':'⌃';if(trigger.lastElementChild.textContent!==arrow)trigger.lastElementChild.textContent=arrow;
+ optics.setStrength(currentStrength);
+ history.push({...state,t:performance.now(),renderMs:performance.now()-start,...r,strength:currentStrength,boxWidth:plane.getBoundingClientRect().width,boxHeight:plane.getBoundingClientRect().height,minimumContrast:latestRender.minimumContrast});
+ if(history.length>500)history.shift();
+}
+motion=probe===null?mountGlassMotion(apply,{instant:baseline||!gpu||gpu.getStatus().lastUsed!=='webgl2'}):null;
+if(probe!==null)apply({progress:probe,velocity:0,target:probe===1?1:0,settled:probe===0||probe===1});
+const controller=new AbortController(),options={signal:controller.signal};
+function setExpanded(open){if(!motion)return;if(!open){if(choices.contains(document.activeElement))trigger.focus();choices.hidden=true;trigger.setAttribute('aria-expanded','false');}motion.setExpanded(open);}
+trigger.addEventListener('click',()=>setExpanded(motion?.getState().target===0),options);
+plane.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();setExpanded(false);trigger.focus();}},options);
+choices.addEventListener('click',e=>{const btn=e.target.closest('button');if(btn){document.querySelector('#status').textContent=btn.textContent+' selected.';setExpanded(false);trigger.focus();}},options);
+document.querySelector('#solid').addEventListener('change',e=>optics.setOpaquePreference(e.target.checked),options);
+window.motionLab={motion,history,geometry,optics,interaction,status:()=>gpu?.getStatus()??{lastUsed:'cpu'},getRender:()=>({...latestRender,pixels:Array.from(latestRender.pixels)}),dispose(){controller.abort();motion?.dispose();interaction.dispose();optics.dispose();gpu?.dispose();geometry.dispose();}};
+</script></body></html>

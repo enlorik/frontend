@@ -278,3 +278,21 @@ optics.dispose(); backend.dispose();
 The general `invalidate()` and `render()` calls retain their explicit repaint semantics. Stage/scene resizing, DPR changes and viewport resize refresh the source. Geometry-only observers and scroll batch updates into one rAF. Reuse an existing bitmap only when scene revision, **relative** lens position, exact geometry, material, strength, preference and DPR match; schedule pending appearance decisions even when the bitmap is reusable. Translating scene and lens together does not require repainting; translating just the lens does. The owner must declare dynamic source updates; do not enable scene caching for opaque callbacks whose inputs can change without notice. This is the deterministic CPU path, not an automatic GPU context-loss policy.
 
 The exact Float64 ray map stores distance, normals, displacement and Fresnel, independent of source colours/positions. It keys the actual CSS shape, raster registration and optical parameters, admits a key only after repetition, uses a byte-bounded LRU and drops retained maps on backend disposal. Very large or one-use animated shapes use the reference calculation; no lower-DPR approximation is silently introduced. The default CPU facade remains stateless. `cache.html` compares identical actual native scene/lens renders at 390/860 and DPR 1/2/3 over translation, moving geometry and source changes; CI records real PNGs, contrast, update timings, retained bytes, reads/renders/reuses and checks exact raster identity. The performance/fallback gate for simultaneous lenses remains A21.
+
+## Bounded shape and optical motion
+
+The [tidal dial](motion.html) is an opt-in study of one expanding owned-scene surface. A critically damped spring drives a normalized coordinate `p in [0,1]`; both the actual CSS dimensions/radius and optical strength come from `motionRecipe(p)`. For natural frequency `omega`, displacement from the current target `d`, initial velocity `v` and elapsed seconds `t`, the exact next displacement is `(d + (v + omega*d)*t) * exp(-omega*t)`. It works across uneven frame intervals without Euler integration instability. Bounds truncate outward velocity at the ends; reversing retains velocity rather than jumping to a fresh easing curve. The explicit reduced-motion policy snaps to the requested endpoint, also when the media preference changes mid-motion.
+
+```js
+import {mountGlassMotion, motionRecipe} from './motion.mjs';
+const motion = mountGlassMotion(({progress}) => {
+  const shape = motionRecipe(progress);
+  plane.style.width = shape.width + 'px';
+  plane.style.height = shape.height + 'px';
+  plane.dataset.radius = String(shape.radius);
+  optics.setStrength(shape.strength);
+});
+motion.setExpanded(true); // reverse with false; dispose on unmount
+```
+
+This example has one owned-scene lens because the existing optics strength setter is scene-wide. Do not mount it on arbitrary DOM or animate by scaling a pre-rendered bitmap. Use a reserved layout and one true focusable trigger; keep clipped choices out of tab order until the expanded shape settles, and return focus before hiding a focused choice. Pointer-cancel clears the existing shared touch-light state without activating an action. The solid/forced-color policy remains independent. The baseline uses instantaneous geometry and fixed strength 1, not a purported Apple animation; `?probe=0.5` is a static same-geometry comparison of the actual raster at midpoint strength. The browser test separately drives real rAF open/collapse/reversal and audits contrast, coverage, corner/edge difference, focus, reduced motion and CPU/frame timings. The first CPU candidate had p95 frame intervals over 220ms and is rejected as interactive motion. The revised isolated lab explicitly opts into the A16 WebGL backend and A20 static scene/bitmap reuse (the painted source remains immutable during motion), requires actual WebGL pixels and a scoped p50≤34ms / p95≤50ms frame-interval gate, and snaps instead of animating on CPU fallback or reduced motion. This is not a production 60Hz claim; A20/A21 handle caching and measured quality policy.
