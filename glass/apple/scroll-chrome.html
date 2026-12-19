@@ -1,29 +1,29 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glass · Field archive</title>
 <link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="backdrop.css"><link rel="stylesheet" href="scroll-chrome.css">
 <style>
-*{box-sizing:border-box}body{margin:0;color:#233c47;background:linear-gradient(135deg,#e6eeed,#d1dfdf 55%,#c9d4e4);font:15px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#233c47;background:linear-gradient(135deg,#e6eeed,#d1dfdf 55%,#c9d4e4);font:15px/1.5 system-ui,sans-serif}
 main{max-width:980px;margin:auto;padding:28px 22px 24px}h1{font-size:clamp(29px,4vw,39px);font-weight:620;letter-spacing:-.8px;line-height:1.15;margin:0 0 5px}main>p{margin:0 0 20px;color:#405e68}
 .layout{display:grid;grid-template-columns:176px minmax(0,1fr);gap:14px;align-items:start}
 .nav{display:flex;flex-direction:column;gap:4px;padding:13px;width:100%;border-radius:var(--ag-radius,24px)}
 .nav a{color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center;gap:9px;font-weight:600;padding:9px 10px;border-radius:12px}
 .nav a:hover,.nav a:focus-visible{background:rgba(38,99,110,.12);outline:2px solid #2b6978;outline-offset:-2px}
 .nav a span.icon{width:24px;text-align:center;color:#24545b;font-size:19px}
-.reader{background:#f3f7f6;border:1px solid #b5c8c8;border-radius:27px;overflow:hidden}
+.reader{--ag-scroll-header-top-inset:10px;background:#f3f7f6;border:1px solid #b5c8c8;border-radius:27px;overflow:hidden}
 .scrollport{height:clamp(360px,64vh,560px);border-radius:26px;overscroll-behavior:contain}
 .pinned{padding:10px 12px 9px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 14px;min-height:60px}
 .head h2{font-size:18px;line-height:1.15;margin:0;font-weight:650}.head small{display:block;font-size:12px;margin:2px 0 0}
 .head a{display:inline-flex;align-items:center;min-height:44px;border-radius:11px;padding:5px 10px;color:inherit;font-weight:650;text-underline-offset:3px;white-space:nowrap}
 .head a:focus-visible{outline:2px solid #256473;outline-offset:1px}
-.entries{padding:2px 28px 38px;position:relative}
-.entries:before{content:'';position:absolute;top:0;bottom:0;left:7px;width:6px;background:#416778;pointer-events:none;border-radius:3px}
+.entries{padding:2px 28px 38px 46px;position:relative}
+.entries:before{content:'';position:absolute;top:0;bottom:0;left:29px;width:4px;background:#416778;pointer-events:none;border-radius:3px}
 .entry{padding:21px 0;border-bottom:1px solid #c6d6d5;scroll-margin-block:8px}
 .entry h3{margin:0 0 6px;font-size:21px;letter-spacing:-.3px;font-weight:640;color:#264957}.entry p{margin:0 0 9px;max-width:65ch}
 .entry time{font-size:12px;color:#486773;font-variant-numeric:tabular-nums}.entry a{color:#176174;font-weight:600;text-underline-offset:3px}.entry a:focus-visible{outline:2px solid #176174;outline-offset:3px}
 .entry:focus{outline:2px solid #176174;outline-offset:4px}
 .options{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;font-size:13px;color:#315460}
 .options input{width:18px;height:18px;accent-color:#246875}.hint{margin-top:7px!important;font-size:13px}
-@media(max-width:620px){main{padding:18px 12px}.layout{grid-template-columns:minmax(0,1fr);gap:11px}.reader{grid-row:1}.nav{grid-row:2;flex-direction:row;justify-content:space-between;padding:6px;gap:2px}.nav a{flex:1;flex-direction:column;gap:1px;font-size:12px;padding:5px 2px;white-space:nowrap}.nav a span.icon{font-size:18px}.entries{padding-inline:24px 16px}.head{padding-inline:10px}.scrollport{height:clamp(340px,59vh,530px)}}
+@media(max-width:620px){main{padding:18px 12px}.layout{grid-template-columns:minmax(0,1fr);gap:11px}.reader{grid-row:1}.nav{grid-row:2;flex-direction:row;justify-content:space-between;padding:6px;gap:2px}.nav a{flex:1;flex-direction:column;gap:1px;font-size:12px;padding:5px 2px;white-space:nowrap}.nav a span.icon{font-size:18px}.entries{padding-inline:43px 16px}.head{padding-inline:10px}.scrollport{height:clamp(340px,59vh,530px)}}
 @media(forced-colors:active){.reader{background:Canvas;border-color:CanvasText}.entries:before{background:CanvasText}.entry h3,.entry time,.nav a span.icon,.entry a{color:CanvasText}}
 </style></head>
 <body><main id="lab"><h1>Field archive</h1><p>Observations from the changing coast.</p>

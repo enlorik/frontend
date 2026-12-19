@@ -4,6 +4,17 @@
 [data-scroll-viewport]{overflow:auto;scrollbar-gutter:stable;scroll-padding-block:8px}
 [data-scroll-header]{position:relative;z-index:3}
 [data-scroll-chrome=true][data-scroll-pinned=true] [data-scroll-header]{position:sticky;top:0}
+/* A padded sticky wrapper otherwise exposes a clipped sliver of reading
+ * text above the glass panel. Guard only the known top padding; the glass
+ * panel itself keeps the real backdrop and the reading region is not masked. */
+[data-scroll-chrome=true][data-scroll-pinned=true] [data-scroll-header]::before{
+ content:'';position:absolute;pointer-events:none;left:0;right:0;top:0;
+ height:var(--ag-scroll-header-top-inset,0px);background:rgb(var(--ag-scroll-edge-color));
+ opacity:var(--ag-scroll-start,0)
+}
+@media (forced-colors:active){
+ [data-scroll-chrome=true][data-scroll-pinned=true] [data-scroll-header]::before{background:Canvas}
+}
 [data-scroll-chrome=true] [data-scroll-viewport]{
  scroll-padding-block-start:calc(var(--ag-scroll-header,0px) + var(--ag-scroll-fade,24px) + 8px);
  scroll-padding-block-end:calc(var(--ag-scroll-fade,24px) + 8px)

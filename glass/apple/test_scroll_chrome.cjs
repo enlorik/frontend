@@ -21,7 +21,7 @@ async function contrast(page,actual){
 }
 async function fadeProbe(page,actual){
  // Compare same position, same backdrop and header; only the two fades off.
- const b=await page.evaluate(()=>{const shell=document.querySelector('[data-scroll-shell]'),box=shell.getBoundingClientRect(),stripe=document.querySelector('#entries').getBoundingClientRect();return {x:Math.round(stripe.x+10),top:Math.round(box.y+parseFloat(shell.style.getPropertyValue('--ag-scroll-header'))+1),bottom:Math.round(box.bottom-2)};});
+ const b=await page.evaluate(()=>{const shell=document.querySelector('[data-scroll-shell]'),box=shell.getBoundingClientRect(),stripe=document.querySelector('#entries').getBoundingClientRect();return {x:Math.round(stripe.x+31),top:Math.round(box.y+parseFloat(shell.style.getPropertyValue('--ag-scroll-header'))+1),bottom:Math.round(box.bottom-2)};});
  await page.locator('[data-scroll-shell]').evaluate(e=>e.setAttribute('data-no-fades',''));const plain=await page.screenshot();await page.locator('[data-scroll-shell]').evaluate(e=>e.removeAttribute('data-no-fades'));
  return page.evaluate(async({images,b})=>{
   const decode=async s=>{const im=new Image();im.src='data:image/png;base64,'+s;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return {w:c.width,h:c.height,data:ctx.getImageData(0,0,c.width,c.height).data};};
@@ -58,7 +58,7 @@ try{
    const cap={state,full:prefix+'.png',edge:prefix+'-edge.png',viewport:page.viewportSize(),dpr:1,baseline};report.captures.push(cap);
    const item={...geometry,stateName:state};
    if(state==='start'||!baseline){item.contrast=await contrast(page,actual);for(const l of item.contrast)assert(l.cores>=5&&l.minimum>=4.5,JSON.stringify(l));}
-   if(state==='middle'&&!baseline){item.fade=await fadeProbe(page,actual);for(const values of [item.fade.top,item.fade.bottom])assert(values[0]>35&&values[1]>15&&values[2]>5&&values[0]>values[1]&&values[1]>values[2]&&values[3]<12&&values[4]<2,JSON.stringify(item.fade));}
+   if(state==='middle'&&!baseline){item.fade=await fadeProbe(page,actual);assert.equal(await page.locator('[data-scroll-header]').evaluate(e=>getComputedStyle(e,'::before').opacity),'1');for(const values of [item.fade.top,item.fade.bottom])assert(values[0]>35&&values[1]>15&&values[2]>5&&values[0]>values[1]&&values[1]>values[2]&&values[3]<12&&values[4]<2,JSON.stringify(item.fade));}
    c.states.push(item);
   }
   c.timing=await frames(page);await setScroll(page,0);
