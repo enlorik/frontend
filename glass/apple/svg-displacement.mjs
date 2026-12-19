@@ -2,6 +2,14 @@ import {getMaterial,validateOpticalStrength} from './presets.mjs';
 import {lensSample} from './optical-profile.mjs';
 import {glassGeometry} from './geometry.mjs';
 
+// An SVG-only C1 guard returns to a neutral coordinate at the silhouette:
+ // browser filter rasterization otherwise samples a partially covered source
+ // pixel at the exact rounded clip. The ray is unchanged inside the guard.
+export function sampleSvgRay(shape,x,y,ray){
+ const q=lensSample(shape,x,y,ray),guard=Math.min(3,ray.bevel/3);
+ const t=Math.max(0,Math.min(1,-q.d/guard)),weight=t*t*(3-2*t);
+ return {...q,dx:q.dx*weight,dy:q.dy*weight};
+}
 // The same smooth ray field as the CPU reference. Only the displacement is
 // encoded here: tint, scattering and directional reflection remain separate.
 export function buildDisplacementMap(shape,{material='regular',strength=1,pixelRatio=1}={}){
@@ -34,10 +42,9 @@ export function buildDisplacementMap(shape,{material='regular',strength=1,pixelR
  const scale=Math.max(1,Math.hypot(edge.dx,edge.dy)*2.1);
  const data=new Uint8ClampedArray(width*height*4);
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-  const q=lensSample(shape,(x+.5)*w/width-w/2,(y+.5)*h/height-h/2,ray);
+  const q=sampleSvgRay(shape,(x+.5)*w/width-w/2,(y+.5)*h/height-h/2,ray);
   const k=(y*width+x)*4;
-  // Extend the clamped edge normal outside the clip: a neutral reset
-  // immediately outside the arc introduces a discontinuity when resampled.
+  // The C1 guard is neutral on both sides of the actual silhouette.
   // The caller's rounded clip, not the displacement image, masks exterior.
   data[k]=128+Math.round(q.dx*255/scale);
   data[k+1]=128+Math.round(q.dy*255/scale);
