@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidelight — coastal field journal</title>
+<link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="material.css"><link rel="stylesheet" href="backdrop.css"><link rel="stylesheet" href="scroll-chrome.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153a46;background:linear-gradient(148deg,#eff4ed 0,#e1ebe6 45%,#cadce3 100%);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:1080px;padding:24px 24px 28px;margin:auto}.brand{display:flex;align-items:center;gap:12px;padding-bottom:20px;border-bottom:1px solid #9db8bc}.mark{width:37px;height:37px;border:1px solid #507a82;border-radius:12px;display:grid;place-items:center;color:#245a65;font:28px Georgia,serif}.brand h1{font:650 28px/1.05 Georgia,serif;letter-spacing:-.7px;margin:0}.brand p{margin:3px 0 0;color:#43666d;font-size:12px}
+.workspace{display:grid;grid-template-columns:174px minmax(0,1fr);gap:22px;margin-top:24px;align-items:start}.nav-wrap{position:sticky;top:14px}.nav{display:flex;flex-direction:column;gap:3px;padding:8px}.nav a{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;padding:11px 9px;border-radius:12px;min-height:44px;font-weight:650}.nav a[aria-current=page]{background:#c9e0db;color:#183d46;text-decoration:underline;text-underline-offset:4px}.nav a:focus-visible{outline:2px solid #175a67;outline-offset:-2px}.nav a .icon{font:20px Georgia,serif;width:21px;text-align:center}
+main h2{font:600 clamp(28px,4.2vw,40px)/1.08 Georgia,serif;letter-spacing:-.5px;margin:0 0 5px}main .subtitle{margin:0 0 15px;color:#41686f}
+.stage{position:relative;isolation:isolate;border-radius:27px;overflow:hidden;height:380px;background:#a5c5c6}.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.stage[data-optical=false]{isolation:auto}.stage[data-optical=false] .scene{z-index:0}.stage[data-optical=false] .controls{z-index:1}
+.controls{position:absolute;bottom:18px;right:18px;display:flex;gap:3px;padding:6px;max-width:calc(100% - 36px);align-items:center;min-height:58px}.stage[data-optical=true] .controls{background:transparent;border-color:transparent}.stage [data-dom-glass]{--ag-opaque-fill:var(--ag-dom-tint,248,250,253)}.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}
+.controls button{font:650 14px system-ui;color:inherit;background:transparent;border:0;border-radius:13px;min-height:44px;padding:8px 13px;cursor:pointer;white-space:nowrap}.controls button[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.controls button:focus-visible{outline:2px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 2px #17283b,inset 0 0 0 4px #fff}
+.caption{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;border-bottom:1px solid #9fb9bd;padding:12px 0;color:#305965}.caption strong{font:600 19px Georgia,serif;color:#153a46}.caption p{margin:2px 0 0;font-size:13px}.caption #status{font-size:13px;font-weight:650;min-width:100px;text-align:right}
+.reader{background:#f3f7f4;border:1px solid #b2c8c8;border-radius:26px;overflow:hidden;--ag-scroll-edge-color:243,247,244;--ag-scroll-header-top-inset:10px}.scrollport{height:420px;overscroll-behavior:contain}.pinned{padding:10px 12px 8px}.reader-head{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;min-height:58px;font-weight:650}.reader-head a{color:inherit;text-underline-offset:3px;min-height:44px;display:flex;align-items:center}.entries{padding:0 24px 26px}.entry{padding:18px 0;border-bottom:1px solid #c7d7d4;scroll-margin-block:8px}.entry h3{font:600 23px Georgia,serif;margin:2px 0 8px}.entry time{font-size:12px;color:#406870}.entry p{margin:0 0 10px;max-width:67ch;line-height:1.55}.entry a{color:#176174;font-weight:650;text-underline-offset:3px}
+.preferences{display:flex;align-items:center;gap:9px;font-weight:650;color:#315460;font-size:13px;margin:14px 0 0}.preferences input{width:18px;height:18px;accent-color:#246875}
+@media(max-width:620px){main{padding:16px 12px}.brand{padding-bottom:14px}.workspace{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:18px}.nav-wrap{grid-row:2;position:sticky;bottom:8px;z-index:5}.nav{flex-direction:row;gap:3px;padding:6px}.nav a{flex:1;justify-content:center;flex-direction:column;gap:1px;font-size:13px;padding:5px 3px}.stage{height:350px}.controls{right:12px;bottom:12px}.controls button{padding-inline:10px}.caption{font-size:13px}.scrollport{height:390px}.entries{padding-inline:16px}}
+@media(forced-colors:active){.reader{background:Canvas;border-color:CanvasText}.reader-head,.controls button{color:CanvasText}.nav a[aria-current=page]{background:Highlight;color:HighlightText}.controls button:focus-visible{outline:2px solid Highlight;box-shadow:none}}
+</style></head><body><main id="app"><header class="brand"><div class="mark" aria-hidden="true">≈</div><div><h1>Tidelight</h1><p>Coastal field journal</p></div></header>
+<div class="workspace"><aside class="nav-wrap"><nav class="nav" data-glass data-lens="regular" data-dom-glass data-radius="23" aria-label="Journal sections"><a data-scene="media" href="?scene=media"><span class="icon" aria-hidden="true">◈</span><span data-ink>Harbour</span></a><a data-scene="notes" href="?scene=notes"><span class="icon" aria-hidden="true">≡</span><span data-ink>Field notes</span></a><a data-scene="stripes" href="?scene=stripes"><span class="icon" aria-hidden="true">⟋</span><span data-ink>Light chart</span></a></nav></aside><section id="content"></section></div>
+<label class="preferences"><input id="solid" type="checkbox"> Use solid surfaces</label></main>
+<script type="module">
+import {mountGlassGeometry} from './geometry.mjs';
+import {createMaterial} from './presets.mjs';
+import {mountGlassOptics,createCachedCpuBackend} from './optics.mjs';
+import {mountGlassBackdrop} from './backdrop.mjs';
+import {mountGlassInteraction} from './interaction.mjs';
+import {mountScrollChrome} from './scroll-chrome.mjs';
+import {paintCoast,paintStripes} from './showcase-scenes.mjs';
+const q=new URLSearchParams(location.search),sceneName=['media','notes','stripes'].includes(q.get('scene'))?q.get('scene'):'media',baseline=q.has('baseline'),fallback=q.has('fallback'),optical=sceneName!=='notes'&&!baseline&&!fallback,root=document.querySelector('#app'),content=document.querySelector('#content');
+for(const a of document.querySelectorAll('[data-scene]')){const params=new URLSearchParams({scene:a.dataset.scene});if(baseline)params.set('baseline','1');if(fallback)params.set('fallback','1');a.href='?'+params;if(a.dataset.scene===sceneName)a.setAttribute('aria-current','page');}
+const captions={media:['Evening at the harbour','A painted study of the last light on the Adriatic.','Harbour light','Original procedural illustration.'],stripes:['Light through water','A high-contrast field for observing how the rim bends lines.','Directional field','Original geometric light chart.']};
+if(sceneName==='notes'){
+ content.innerHTML='<h2>Field notes</h2><p class="subtitle">A record of observations along the coast.</p><div class="reader" data-scroll-shell><div class="scrollport" data-scroll-viewport tabindex="0" aria-label="Field observations"><header class="pinned" data-scroll-header><div class="reader-head" data-glass data-lens="regular" data-dom-glass data-radius="19"><span data-ink>December journal</span><a href="#log-3" data-ink>Latest note</a></div></header><div class="entries" id="entries">'+[
+ ['log-1','03 December','The tidal pools','Salt had collected in small crystalline arcs around the deepest pools. At the edge of the path, the water reflected a pale blue sky and a scattering of broken shells.','The air was still at dawn; by midday the path shone as the tide returned.'],
+ ['log-2','09 December','A quiet crossing','A narrow channel rounded the grey stones below the eastern pier. We watched the brighter current run over the dark water, folding the reflected clouds into a fine pattern.','The ripples grew quieter as the sun passed behind the ridge.'],
+ ['log-3','16 December','The last light','The western waterline held its colour long after the hillside was in shadow. Warm streaks appeared on the water between the pale grasses and the stone wall.','We marked the observation point and returned before the next tide.']
+ ].map(([id,date,title,p1,p2],i)=>'<article class="entry" id="'+id+'" tabindex="-1"><time>'+date+'</time><h3>'+title+'</h3><p>'+p1+'</p><p>'+p2+'</p><a href="#log-'+(i===2?1:i+2)+'">'+(i===2?'Return to first note':'Continue to next note')+'</a></article>').join('')+'</div></div></div>';
+}else{
+ const [title,subtitle,caption,description]=captions[sceneName];content.innerHTML='<h2>'+title+'</h2><p class="subtitle">'+subtitle+'</p><div class="stage" id="scene-stage" data-optical="'+optical+'"><canvas class="scene" aria-hidden="true"></canvas><div class="controls" data-glass data-lens="'+(sceneName==='media'?'clear':'regular')+'" data-radius="21" '+(!optical?'data-dom-glass':'')+'><button id="alternate" type="button" aria-pressed="false"><span data-ink>'+(sceneName==='media'?'Dusk view':'Reverse lines')+'</span></button><button id="save" type="button" aria-pressed="false"><span data-ink>Save study</span></button></div></div><div class="caption"><div><strong>'+caption+'</strong><p>'+description+'</p></div><span id="status" role="status">Not saved</span></div>';
+}
+// Clear transmission with no scatter; a 65% dark tint bounds even white source pixels.
+// The scene can contain small bright glints missed by the coarser appearance grid.
+const mediaRecipe=createMaterial('clear',{appearancePolicy:'media',tintOpacity:.65,tintLight:[18,27,42],tintDark:[18,27,42],inkLight:[255,255,255],inkDark:[255,255,255]});
+const geometry=mountGlassGeometry(root,{materialFor:element=>sceneName==='media'&&element.classList.contains('controls')?mediaRecipe:element.dataset.lens||'regular'}),backdrop=mountGlassBackdrop(root,geometry,{allowBackdrop:!baseline}),navInteraction=mountGlassInteraction(document.querySelector('.nav-wrap'),backdrop);
+let optics,backend,sceneInteraction,chrome,resize,phase=false;
+if(sceneName==='notes'){
+ const shell=document.querySelector('.reader');chrome=mountScrollChrome(shell,shell.querySelector('[data-scroll-viewport]'),{header:shell.querySelector('[data-scroll-header]'),content:shell.querySelector('#entries'),pinned:true,enabled:!baseline});
+ sceneInteraction=mountGlassInteraction(shell,backdrop);
+}else{
+ const stage=document.querySelector('#scene-stage'),canvas=stage.querySelector('.scene'),paint=(ctx,w,h)=>(sceneName==='media'?paintCoast:paintStripes)(ctx,w,h,phase);
+ function paintNative(){const r=canvas.getBoundingClientRect(),dpr=devicePixelRatio;canvas.width=Math.ceil(r.width*dpr);canvas.height=Math.ceil(r.height*dpr);const ctx=canvas.getContext('2d');ctx.setTransform(canvas.width/r.width,0,0,canvas.height/r.height,0,0);paint(ctx,r.width,r.height);}
+ if(optical){backend=createCachedCpuBackend();optics=mountGlassOptics(stage,canvas,geometry,{paintScene:paint,backend,cacheScene:true});}
+ else{paintNative();resize=new ResizeObserver(paintNative);resize.observe(stage);}
+ sceneInteraction=mountGlassInteraction(stage,optics??backdrop);
+ document.querySelector('#alternate').addEventListener('click',e=>{phase=!phase;e.currentTarget.setAttribute('aria-pressed',String(phase));if(optics)optics.render();else paintNative();});
+ const save=document.querySelector('#save'),status=document.querySelector('#status'),key='tidelight-saved-'+sceneName;
+ function showSaved(saved){save.setAttribute('aria-pressed',String(saved));status.textContent=saved?'Saved to journal':'Not saved';}
+ try{showSaved(localStorage.getItem(key)==='yes');}catch{}
+ save.addEventListener('click',()=>{const saved=save.getAttribute('aria-pressed')!=='true';try{localStorage.setItem(key,saved?'yes':'no');showSaved(saved);}catch{status.textContent='Saving unavailable';}});
+}
+const solidPreference=document.querySelector('#solid');
+function applySolid(checked){backdrop.setOpaquePreference(checked);optics?.setOpaquePreference(checked);chrome?.setOpaquePreference(checked);}
+try{solidPreference.checked=localStorage.getItem('tidelight-solid')==='yes';}catch{}
+applySolid(solidPreference.checked);solidPreference.addEventListener('change',e=>{const checked=e.target.checked;applySolid(checked);try{localStorage.setItem('tidelight-solid',checked?'yes':'no');}catch{}});
+window.showcase={sceneName,baseline,fallback,optical,geometry,backdrop,optics,chrome,dispose(){resize?.disconnect();sceneInteraction?.dispose();navInteraction.dispose();chrome?.dispose();optics?.dispose();backend?.dispose();backdrop.dispose();geometry.dispose();}};
+</script></body></html>
+

@@ -152,6 +152,8 @@ jobs:
         run: |
           node glass/apple/test_quality_policy.mjs
           node glass/apple/test_profile.cjs
+      - name: Verify original responsive journal showcase
+        run: node glass/apple/test_showcase.cjs
       - name: Material preview artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -174,3 +176,4 @@ jobs:
         with:
           name: glass-accuracy
           path: glass/results/
+
