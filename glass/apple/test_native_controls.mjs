@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {mountGlassDisclosure} from './native-controls.mjs';
+assert.throws(()=>mountGlassDisclosure(null),TypeError);
+assert.throws(()=>mountGlassDisclosure({tagName:'DIV'}),TypeError);
+assert.throws(()=>mountGlassDisclosure({tagName:'DETAILS',querySelector:()=>null}),TypeError);
+const doc=new EventTarget(),details=new EventTarget(),summary={focused:false,focus(){this.focused=true}};
+Object.assign(details,{tagName:'DETAILS',querySelector:()=>summary,ownerDocument:doc,open:true,contains:()=>false});
+const mounted=mountGlassDisclosure(details);
+mounted.close({restoreFocus:true});assert(!details.open&&summary.focused);
+details.open=true;doc.dispatchEvent(new Event('pointerdown'));assert(!details.open);
+mounted.dispose();mounted.dispose();details.open=true;doc.dispatchEvent(new Event('pointerdown'));assert(details.open,'Disposal removes document listener');
+console.log('Native disclosure validation, close/focus, light dismiss and idempotent cleanup.');

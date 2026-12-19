@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glass · Light instrument</title>
+<link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="backdrop.css"><link rel="stylesheet" href="native-controls.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f2;color:#253c49;font:15px/1.45 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:28px 24px}h1{font-size:clamp(29px,4.5vw,41px);font-weight:620;letter-spacing:-.8px;line-height:1.15;margin:0 0 7px}main>p{margin:0 0 18px;color:#49636c}
+.instrument{position:relative;min-height:500px;border-radius:30px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,315px);grid-template-rows:auto 1fr auto;gap:16px;isolation:isolate;background:#b9d8d8;color:#142c3d;scroll-margin-top:12px;--exposure:.58}
+.scene{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;background:linear-gradient(142deg,#ecedc9 0%,#a9d2cf 36%,#7fa5bd 67%,#28456b 100%)}
+.scene::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(20,54,68,.65) 0 3px,rgba(251,249,230,.65) 3px 6px);mask-image:linear-gradient(#000 0 100px,transparent 150px);opacity:.85}
+.scene::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,251,214,var(--exposure)),transparent 60%);pointer-events:none}
+.instrument[data-palette=mist] .scene{background:linear-gradient(142deg,#f3f6f1,#b7cdcf 45%,#8d9fb9 72%,#41526d)}
+.instrument[data-palette=blue] .scene{background:linear-gradient(142deg,#d5eaf7,#8dbbcf 40%,#7892c2 67%,#294165)}
+.orb{position:absolute;width:clamp(175px,35vw,380px);aspect-ratio:1;border-radius:50%;left:10%;top:24%;background:radial-gradient(circle at 30% 25%,#fbffec,#cee5d9 25%,#75b3bf 69%,#315f83 100%);box-shadow:inset -12px -18px 45px #345d7d48,0 30px 60px #31566a30;opacity:.9}
+.instrument[data-palette=mist] .orb{background:radial-gradient(circle at 30% 25%,#fff,#d5e8e3 25%,#9fbac2 69%,#647b94)}
+.instrument[data-palette=blue] .orb{background:radial-gradient(circle at 30% 25%,#f3fcff,#c5dcf4 25%,#739fce 69%,#405583)}
+.grid{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#fff5 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,#fff5 0 1px,transparent 1px 28px)}
+.grid[hidden]{display:none}
+.actionbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0;z-index:3}
+.actionbar .ag-control-group{flex:1;min-width:0}.actionbar button{font-weight:650;min-height:48px;white-space:nowrap}
+#bookmark{width:48px;flex-shrink:0}#reset{padding:10px 18px}
+#bookmark[data-opaque=true][aria-pressed=true]{border-color:#145c63;color:#145c63}
+#bookmark .star{font-size:24px;line-height:1}
+.settings{grid-column:2;grid-row:2;align-self:start;padding:19px;display:grid;gap:13px;font-weight:550;min-width:0}
+.settings h2{font-size:20px;margin:0;font-weight:650}.settings label,.settings legend{font-size:14px}.settings output{font-variant-numeric:tabular-nums;font-weight:650}
+.settings hr{margin:0;border:0;border-top:1px solid #54778350}
+.ag-native-choice label{font-size:14px;font-weight:650}
+.ag-native-details .ag-disclosure-panel h3{margin:0 0 5px;font-size:17px}
+.ag-disclosure-panel p{font-size:13px;margin:0 0 8px}
+.ag-disclosure-panel .close{font:inherit;color:inherit;min-height:40px;width:100%;border:1px solid #688594;border-radius:12px;background:transparent;cursor:pointer;margin-top:8px}
+.nav{grid-column:1/-1;grid-row:3;justify-self:start;padding:6px;font-weight:650;z-index:1}
+.caption{grid-column:1;grid-row:2;align-self:end;color:#f5fbff;text-shadow:0 1px 3px #24445a,0 2px 6px #24445a;padding:15px 3px;font-size:13px;pointer-events:none}
+.caption strong{display:block;font-size:21px;font-weight:650;margin-bottom:3px}
+#observations{padding:20px 4px 12px;scroll-margin-top:12px}#observations h2{margin:0 0 6px;font-size:22px;font-weight:650}#observations p{margin:0 0 9px;max-width:67ch}
+#status{font-size:13px;font-weight:600;min-height:20px;color:#35515a;margin-top:9px}
+@media(max-width:620px){main{padding:18px 12px}.instrument{padding:12px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;min-height:650px;gap:12px;border-radius:24px}.settings{grid-column:1;grid-row:2;padding:15px}.caption{grid-column:1;grid-row:3;padding:10px 3px}.nav{grid-row:4;width:100%;justify-content:space-between}.actionbar{gap:7px}.actionbar .ag-control-group{gap:6px}#reset{padding:10px 10px;font-size:14px}#bookmark{width:44px}.ag-native-details summary{padding:10px 9px;font-size:14px}.orb{top:auto;bottom:80px;left:23%;width:180px}}
+@media(forced-colors:active){.caption{color:CanvasText;text-shadow:none}.scene{visibility:hidden}.instrument{border:1px solid CanvasText;background:Canvas}}
+</style></head>
+<body><main id="lab"><h1>Light instrument</h1><p>Adjust a material study using ordinary, accessible controls.</p>
+<section class="instrument" id="instrument" data-palette="warm" aria-label="Interactive light study">
+<div class="scene" aria-hidden="true"><div class="orb"></div><div class="grid" hidden></div></div>
+<div class="actionbar"><div class="ag-control-group">
+<button id="reset" data-glass data-lens="regular" data-dom-glass data-radius="16"><span data-ink>Reset light</span></button>
+<button id="bookmark" class="ag-icon-control" data-glass data-lens="regular" data-dom-glass data-radius="capsule" type="button" aria-label="Bookmark scene" aria-pressed="false"><span class="star" aria-hidden="true">☆</span></button>
+</div><details class="ag-native-details" id="view-disclosure"><summary data-glass data-lens="regular" data-dom-glass data-radius="16"><span data-ink>View options</span><span class="ag-chevron" aria-hidden="true">⌄</span></summary>
+<div class="ag-disclosure-panel" data-glass data-lens="regular" data-dom-glass data-radius="20"><h3 data-ink>Appearance</h3><p data-ink>Choose solid material without changing the controls.</p>
+<label class="ag-native-toggle"><span data-ink>Solid surfaces</span><input id="solid-control" type="checkbox" role="switch"></label>
+<button class="close" type="button"><span data-ink>Done</span></button></div></details></div>
+<div class="settings" data-glass data-lens="regular" data-dom-glass data-radius="24">
+<h2 data-ink>Scene settings</h2>
+<label class="ag-native-toggle"><span data-ink>Guide grid</span><input type="checkbox" id="grid-control" role="switch"></label><hr>
+<div class="ag-native-slider"><label for="exposure" data-ink>Exposure</label><output id="exposure-value" for="exposure" data-ink>58%</output><input type="range" id="exposure" min="0" max="100" step="1" value="58"></div><hr>
+<fieldset class="ag-native-choice"><legend data-ink>Palette</legend>
+<label><input name="palette" type="radio" value="warm" checked><span data-ink>Warm</span></label>
+<label><input name="palette" type="radio" value="mist"><span data-ink>Mist</span></label>
+<label><input name="palette" type="radio" value="blue"><span data-ink>Blue</span></label>
+</fieldset></div>
+<div class="caption"><strong>Shorelight</strong>Local palette and reflection study</div>
+<nav class="nav ag-control-group ag-native-nav" aria-label="Instrument navigation" data-glass data-lens="regular" data-dom-glass data-radius="18"><a href="#instrument" aria-current="location"><span data-ink>Instrument</span></a><a href="#observations"><span data-ink>Notes</span></a></nav>
+</section>
+<p id="status" role="status">Ready to explore.</p>
+<section id="observations" tabindex="-1"><h2>Observations</h2><p>The grid reveals alignment while exposure changes the transmitted colour. Each group uses a single glass plane; the controls inside remain real HTML.</p><a href="#instrument">Return to the instrument</a></section>
+</main><script type="module">
+import {mountGlassGeometry} from './geometry.mjs';
+import {mountGlassBackdrop} from './backdrop.mjs';
+import {mountGlassInteraction} from './interaction.mjs';
+import {mountGlassDisclosure} from './native-controls.mjs';
+const root=document.querySelector('#lab'),scene=document.querySelector('#instrument'),baseline=new URLSearchParams(location.search).has('baseline');
+const geometry=mountGlassGeometry(root),backdrop=mountGlassBackdrop(root,geometry,{allowBackdrop:!baseline}),interaction=mountGlassInteraction(root,backdrop);
+const details=document.querySelector('#view-disclosure'),disclosure=mountGlassDisclosure(details);
+const exposure=document.querySelector('#exposure'),grid=document.querySelector('#grid-control'),bookmark=document.querySelector('#bookmark'),solid=document.querySelector('#solid-control'),status=document.querySelector('#status');
+const announce=s=>status.textContent=s;
+function updateExposure(){scene.style.setProperty('--exposure',String(Number(exposure.value)/100));document.querySelector('#exposure-value').value=exposure.value+'%'}
+function updateGrid(){scene.querySelector('.grid').hidden=!grid.checked;}
+function updatePalette(){scene.dataset.palette=root.querySelector('input[name=palette]:checked').value;}
+function updateBookmark(value){bookmark.setAttribute('aria-pressed',String(value));bookmark.querySelector('.star').textContent=value?'★':'☆';}
+exposure.addEventListener('input',updateExposure);exposure.addEventListener('change',()=>announce('Exposure set to '+exposure.value+'%.'));
+grid.addEventListener('change',()=>{updateGrid();announce(grid.checked?'Guide grid on.':'Guide grid off.');});
+root.querySelectorAll('input[name=palette]').forEach(input=>input.addEventListener('change',()=>{updatePalette();announce(input.value+' palette selected.');}));
+bookmark.addEventListener('click',()=>{const v=bookmark.getAttribute('aria-pressed')!=='true';updateBookmark(v);announce(v?'Scene bookmarked.':'Bookmark removed.');});
+root.querySelector('#reset').addEventListener('click',()=>{exposure.value='58';grid.checked=false;root.querySelector('input[value=warm]').checked=true;updateExposure();updateGrid();updatePalette();announce('Light reset.');});
+solid.addEventListener('change',()=>{backdrop.setOpaquePreference(solid.checked);announce(solid.checked?'Solid material enabled.':'Glass material enabled.');});
+details.querySelector('.close').addEventListener('click',()=>disclosure.close({restoreFocus:true}));
+function navState(){const current=location.hash==='#observations'?'#observations':'#instrument';root.querySelectorAll('.nav a').forEach(a=>{if(a.hash===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',navState);navState();updateExposure();updateGrid();updatePalette();
+window.nativeLab={geometry,backdrop,interaction,disclosure};
+</script></body></html>

@@ -136,6 +136,10 @@ jobs:
         run: |
           node glass/apple/test_scroll_chrome.mjs
           node glass/apple/test_scroll_chrome.cjs
+      - name: Verify native glass controls and shared group planes
+        run: |
+          node glass/apple/test_native_controls.mjs
+          node glass/apple/test_native_controls.cjs
       - name: Material preview artifacts
         if: always()
         uses: actions/upload-artifact@v4
