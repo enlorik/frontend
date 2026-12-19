@@ -260,3 +260,21 @@ The [Light instrument](native-controls.html) connects actual controls to an app-
 Use `native-controls.css` for the native form styling and `mountGlassDisclosure(details)` when the disclosure should behave like an anchored popover (Escape restores focus to summary, outside pointer closes without stealing focus, the owner can explicitly close; dispose removes listeners). The native summary remains operable without that enhancement. Keep complex modal dialogs separate from nonmodal disclosures. In forced colors, the switch returns to native appearance; the DOM backdrop and solid policy are independent of control logic. The lab's `?baseline=1` uses the same controls with ordinary solid material; it is not an Apple interface or true displacement.
 
 The Chromium fixture verifies actual composed text contrast, reset/button/range/switch/radio states, real native anchors, focus restoration, outside dismissal, preferences, cleanup and absence of nested lens groups. It records matched 860/390 DPR1 whole and control/edge captures, a controlled source stripe-detail probe with/without backdrop blur, and rAF timing during real background changes. Actual browser/device support outside that fixture remains subject to A23.
+
+## Owned scene and exact ray-map caching
+
+For a deterministic application-owned backdrop, opt in to a retained scene readback and a bounded CPU ray map:
+
+```js
+import {createCachedCpuBackend, mountGlassOptics} from './optics.mjs';
+const backend = createCachedCpuBackend({maxBytes: 8 * 1024 * 1024});
+const optics = mountGlassOptics(stage, scene, geometry, {paintScene, backend, cacheScene: true});
+optics.invalidateScene(); // content/palette/video frame changed
+optics.invalidateGeometry(); // lens moved relative to the source, or both translated together
+// On teardown:
+optics.dispose(); backend.dispose();
+```
+
+The general `invalidate()` and `render()` calls retain their explicit repaint semantics. Stage/scene resizing, DPR changes and viewport resize refresh the source. Geometry-only observers and scroll batch updates into one rAF. Reuse an existing bitmap only when scene revision, **relative** lens position, exact geometry, material, strength, preference and DPR match; schedule pending appearance decisions even when the bitmap is reusable. Translating scene and lens together does not require repainting; translating just the lens does. The owner must declare dynamic source updates; do not enable scene caching for opaque callbacks whose inputs can change without notice. This is the deterministic CPU path, not an automatic GPU context-loss policy.
+
+The exact Float64 ray map stores distance, normals, displacement and Fresnel, independent of source colours/positions. It keys the actual CSS shape, raster registration and optical parameters, admits a key only after repetition, uses a byte-bounded LRU and drops retained maps on backend disposal. Very large or one-use animated shapes use the reference calculation; no lower-DPR approximation is silently introduced. The default CPU facade remains stateless. `cache.html` compares identical actual native scene/lens renders at 390/860 and DPR 1/2/3 over translation, moving geometry and source changes; CI records real PNGs, contrast, update timings, retained bytes, reads/renders/reuses and checks exact raster identity. The performance/fallback gate for simultaneous lenses remains A21.
