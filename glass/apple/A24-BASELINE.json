@@ -1,0 +1,2587 @@
+{
+  "sourceCommit": "7d49553e9904f9ab4f5857c7f39bd2057ae07c87",
+  "run": 50546270719,
+  "artifacts": {
+    "chromium": 17333615818,
+    "firefox": 17333426062,
+    "webkit": 17332818162
+  },
+  "engines": {
+    "chromium": {
+      "version": "160.0.8195.19",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "platform": "linux",
+      "arch": "x64",
+      "cases": [
+        {
+          "width": 390,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 115.921875,
+            "y": 474.625,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              390,
+              900
+            ],
+            "edge": {
+              "mean": 249.7913999999967,
+              "detail": 3.268496584496461e-12,
+              "samples": 776
+            },
+            "center": {
+              "mean": 249.79139999999984,
+              "detail": 1.4210854715202004e-13,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 249.79139999999992,
+              "detail": 5.684341886080802e-14,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 8.45156650948178,
+          "previousP95": 16.69999999999999
+        },
+        {
+          "width": 390,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 115.921875,
+            "y": 474.625,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              390,
+              900
+            ],
+            "edge": {
+              "mean": 61.652573711340395,
+              "detail": 30.297319514320254,
+              "samples": 776
+            },
+            "center": {
+              "mean": 61.619528865979426,
+              "detail": 30.31606488990431,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 80.85771142857149,
+              "detail": 34.70560673730046,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 4.669196921022265,
+          "previousP95": 16.700000000000017
+        },
+        {
+          "width": 390,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 115.921875,
+            "y": 474.625,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              780,
+              1800
+            ],
+            "edge": {
+              "mean": 249.79139999998944,
+              "detail": 1.0544454198679887e-11,
+              "samples": 3492
+            },
+            "center": {
+              "mean": 249.79139999999003,
+              "detail": 9.947598300641403e-12,
+              "samples": 2716
+            },
+            "corner": {
+              "mean": 249.79140000000072,
+              "detail": 7.389644451905042e-13,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 16.80000000000001
+        },
+        {
+          "width": 390,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 115.921875,
+            "y": 474.625,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              780,
+              1800
+            ],
+            "edge": {
+              "mean": 61.67612898052701,
+              "detail": 30.6994010669121,
+              "samples": 3492
+            },
+            "center": {
+              "mean": 61.6585877761417,
+              "detail": 30.71211567603039,
+              "samples": 2716
+            },
+            "corner": {
+              "mean": 78.3499028571429,
+              "detail": 35.749542952527754,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 4.590267706037076,
+          "previousP95": 66.70000000000005
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 115.921875,
+            "y": 474.625,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 249.79139999998824,
+              "detail": 1.1738165994756855e-11,
+              "samples": 8148
+            },
+            "center": {
+              "mean": 249.7913999999885,
+              "detail": 1.1482370609883219e-11,
+              "samples": 6402
+            },
+            "corner": {
+              "mean": 249.79139999999722,
+              "detail": 2.7569058147491887e-12,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 16.700000000000045
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 115.921875,
+            "y": 474.625,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 61.69169641630036,
+              "detail": 30.79595503521291,
+              "samples": 8148
+            },
+            "center": {
+              "mean": 61.67505407685245,
+              "detail": 30.806867410422047,
+              "samples": 6402
+            },
+            "corner": {
+              "mean": 78.16456603260863,
+              "detail": 35.947089569518816,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 150.0999999999999
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "media",
+          "baseline": true,
+          "box": {
+            "x": 141.359375,
+            "y": 452.125,
+            "width": 224.640625,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 26.16959999999626,
+              "detail": 3.737454790098127e-12,
+              "samples": 7070
+            },
+            "center": {
+              "mean": 26.16959999999693,
+              "detail": 3.069544618483633e-12,
+              "samples": 5555
+            },
+            "corner": {
+              "mean": 26.169599999999896,
+              "detail": 1.0302869668521453e-13,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 16.69999999999999
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "media",
+          "baseline": false,
+          "box": {
+            "x": 141.359375,
+            "y": 452.125,
+            "width": 224.640625,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 54.829623140029206,
+              "detail": 4.9260458431795175,
+              "samples": 7070
+            },
+            "center": {
+              "mean": 56.89494487848651,
+              "detail": 7.597167235218483,
+              "samples": 5555
+            },
+            "corner": {
+              "mean": 57.06299483695637,
+              "detail": 9.109965640644509,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 7.09587315937647,
+          "previousP95": 66.70000000000005
+        },
+        {
+          "width": 620,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 345.921875,
+            "y": 452.125,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              620,
+              900
+            ],
+            "edge": {
+              "mean": 249.7913999999967,
+              "detail": 3.268496584496461e-12,
+              "samples": 776
+            },
+            "center": {
+              "mean": 249.79139999999984,
+              "detail": 1.4210854715202004e-13,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 249.79139999999992,
+              "detail": 5.684341886080802e-14,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 8.45156650948178,
+          "previousP95": 16.700000000000045
+        },
+        {
+          "width": 620,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 345.921875,
+            "y": 452.125,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              620,
+              900
+            ],
+            "edge": {
+              "mean": 61.57074948453622,
+              "detail": 30.3397050025452,
+              "samples": 776
+            },
+            "center": {
+              "mean": 61.63690378006869,
+              "detail": 30.31940757681497,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 48.446594285714255,
+              "detail": 0.7093263475974391,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 4.669196921022265,
+          "previousP95": 16.700000000000045
+        },
+        {
+          "width": 620,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 345.921875,
+            "y": 452.125,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1240,
+              1800
+            ],
+            "edge": {
+              "mean": 249.79139999998944,
+              "detail": 1.0544454198679887e-11,
+              "samples": 3492
+            },
+            "center": {
+              "mean": 249.79139999999003,
+              "detail": 9.947598300641403e-12,
+              "samples": 2716
+            },
+            "corner": {
+              "mean": 249.79140000000072,
+              "detail": 7.389644451905042e-13,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 8.152406330581393,
+          "previousP95": 16.700000000000045
+        },
+        {
+          "width": 620,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 345.921875,
+            "y": 452.125,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1240,
+              1800
+            ],
+            "edge": {
+              "mean": 61.59226357388327,
+              "detail": 30.76415577823443,
+              "samples": 3492
+            },
+            "center": {
+              "mean": 61.655892047128475,
+              "detail": 30.719689867303714,
+              "samples": 2716
+            },
+            "corner": {
+              "mean": 48.48242730158752,
+              "detail": 0.7339471065350277,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 100
+        },
+        {
+          "width": 620,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 345.921875,
+            "y": 452.125,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1860,
+              2700
+            ],
+            "edge": {
+              "mean": 249.79139999998824,
+              "detail": 1.1738165994756855e-11,
+              "samples": 8148
+            },
+            "center": {
+              "mean": 249.7913999999885,
+              "detail": 1.1482370609883219e-11,
+              "samples": 6402
+            },
+            "corner": {
+              "mean": 249.79139999999722,
+              "detail": 2.7569058147491887e-12,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 16.700000000000045
+        },
+        {
+          "width": 620,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 345.921875,
+            "y": 452.125,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1860,
+              2700
+            ],
+            "edge": {
+              "mean": 61.59002275405204,
+              "detail": 30.849792016366894,
+              "samples": 8148
+            },
+            "center": {
+              "mean": 61.65303548891111,
+              "detail": 30.80602985472896,
+              "samples": 6402
+            },
+            "corner": {
+              "mean": 48.48353940217353,
+              "detail": 0.7436831457506345,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 4.590267706037076,
+          "previousP95": 150.10000000000014
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 655.921875,
+            "y": 509.078125,
+            "width": 262.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 249.79139999999617,
+              "detail": 3.808509063674137e-12,
+              "samples": 824
+            },
+            "center": {
+              "mean": 249.7913999999991,
+              "detail": 8.810729923425242e-13,
+              "samples": 618
+            },
+            "corner": {
+              "mean": 249.79139999999992,
+              "detail": 5.684341886080802e-14,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 8.152406330581393,
+          "previousP95": 16.80000000000001
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 655.921875,
+            "y": 509.078125,
+            "width": 262.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 44.561765048543776,
+              "detail": 13.181288884039635,
+              "samples": 824
+            },
+            "center": {
+              "mean": 60.3173359223302,
+              "detail": 29.887820674115037,
+              "samples": 618
+            },
+            "corner": {
+              "mean": 42.799757142857146,
+              "detail": 5.611882674253966,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 33.400000000000034
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "notes",
+          "baseline": true,
+          "box": {
+            "x": 233,
+            "y": 216.078125,
+            "width": 675,
+            "height": 68
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 249.7913999999903,
+              "detail": 9.691802915767767e-12,
+              "samples": 2476
+            },
+            "center": {
+              "mean": 249.79139999999126,
+              "detail": 8.72546479513403e-12,
+              "samples": 1857
+            },
+            "corner": {
+              "mean": 249.79139999999975,
+              "detail": 2.2737367544323206e-13,
+              "samples": 77
+            }
+          },
+          "minimumContrast": 8.45156650948178,
+          "previousP95": 16.799999999999955
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "notes",
+          "baseline": false,
+          "box": {
+            "x": 233,
+            "y": 216.078125,
+            "width": 675,
+            "height": 68
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 248.43440000001502,
+              "detail": 1.503508428868372e-11,
+              "samples": 2476
+            },
+            "center": {
+              "mean": 248.4344000000109,
+              "detail": 1.0913936421275139e-11,
+              "samples": 1857
+            },
+            "corner": {
+              "mean": 248.43439999999978,
+              "detail": 1.9895196601282805e-13,
+              "samples": 77
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 16.799999999999955
+        },
+        {
+          "width": 960,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 655.921875,
+            "y": 509.078125,
+            "width": 262.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1920,
+              1800
+            ],
+            "edge": {
+              "mean": 249.79139999998932,
+              "detail": 1.0658141036401503e-11,
+              "samples": 3708
+            },
+            "center": {
+              "mean": 249.79139999998986,
+              "detail": 1.0118128557223827e-11,
+              "samples": 2884
+            },
+            "corner": {
+              "mean": 249.79140000000072,
+              "detail": 7.389644451905042e-13,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 8.45156650948178,
+          "previousP95": 16.799999999999955
+        },
+        {
+          "width": 960,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 655.921875,
+            "y": 509.078125,
+            "width": 262.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1920,
+              1800
+            ],
+            "edge": {
+              "mean": 43.83074131607271,
+              "detail": 12.879833676054021,
+              "samples": 3708
+            },
+            "center": {
+              "mean": 60.33378550624162,
+              "detail": 30.26662462213461,
+              "samples": 2884
+            },
+            "corner": {
+              "mean": 43.03192444444455,
+              "detail": 5.6609278052281935,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 4.590267706037076,
+          "previousP95": 116.59999999999991
+        },
+        {
+          "width": 960,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 655.921875,
+            "y": 509.078125,
+            "width": 262.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              2880,
+              2700
+            ],
+            "edge": {
+              "mean": 249.7913999999882,
+              "detail": 1.1795009413617663e-11,
+              "samples": 8652
+            },
+            "center": {
+              "mean": 249.79139999998844,
+              "detail": 1.1539214028744027e-11,
+              "samples": 6798
+            },
+            "corner": {
+              "mean": 249.79139999999722,
+              "detail": 2.7569058147491887e-12,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.45156650948178,
+          "previousP95": 16.700000000000017
+        },
+        {
+          "width": 960,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 655.921875,
+            "y": 509.078125,
+            "width": 262.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              2880,
+              2700
+            ],
+            "edge": {
+              "mean": 43.847003906610425,
+              "detail": 13.437775420166771,
+              "samples": 8652
+            },
+            "center": {
+              "mean": 60.349177699324706,
+              "detail": 30.363160143805594,
+              "samples": 6798
+            },
+            "corner": {
+              "mean": 43.113896195652075,
+              "detail": 5.664381019762964,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 150.0000000000001
+        }
+      ]
+    },
+    "firefox": {
+      "version": "162.0",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "platform": "linux",
+      "arch": "x64",
+      "cases": [
+        {
+          "width": 390,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 115.9000015258789,
+            "y": 474.6333312988281,
+            "width": 250.0999984741211,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              390,
+              900
+            ],
+            "edge": {
+              "mean": 249.7913999999967,
+              "detail": 3.268496584496461e-12,
+              "samples": 776
+            },
+            "center": {
+              "mean": 249.79139999999984,
+              "detail": 1.4210854715202004e-13,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 249.79139999999992,
+              "detail": 5.684341886080802e-14,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 17.100000000000023
+        },
+        {
+          "width": 390,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 115.9000015258789,
+            "y": 474.6333312988281,
+            "width": 250.0999984741211,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              390,
+              900
+            ],
+            "edge": {
+              "mean": 61.46014768041257,
+              "detail": 30.277796029752096,
+              "samples": 776
+            },
+            "center": {
+              "mean": 61.451579381443324,
+              "detail": 30.298604823524165,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 81.06179714285715,
+              "detail": 34.70805157026236,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 17.120000000000005
+        },
+        {
+          "width": 390,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 115.9000015258789,
+            "y": 474.6333312988281,
+            "width": 250.0999984741211,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              780,
+              1800
+            ],
+            "edge": {
+              "mean": 249.79139999998944,
+              "detail": 1.0544454198679887e-11,
+              "samples": 3492
+            },
+            "center": {
+              "mean": 249.79139999999003,
+              "detail": 9.947598300641403e-12,
+              "samples": 2716
+            },
+            "corner": {
+              "mean": 249.79140000000072,
+              "detail": 7.389644451905042e-13,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 17.099999999999994
+        },
+        {
+          "width": 390,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 115.9000015258789,
+            "y": 474.6333312988281,
+            "width": 250.0999984741211,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              780,
+              1800
+            ],
+            "edge": {
+              "mean": 61.529867124856935,
+              "detail": 30.702128998965936,
+              "samples": 3492
+            },
+            "center": {
+              "mean": 61.5120865979384,
+              "detail": 30.71693034836131,
+              "samples": 2716
+            },
+            "corner": {
+              "mean": 77.54676634920635,
+              "detail": 35.76164210816557,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 67.38
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 115.9000015258789,
+            "y": 474.6333312988281,
+            "width": 250.0999984741211,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 249.79139999998824,
+              "detail": 1.1738165994756855e-11,
+              "samples": 8148
+            },
+            "center": {
+              "mean": 249.7913999999885,
+              "detail": 1.1482370609883219e-11,
+              "samples": 6402
+            },
+            "corner": {
+              "mean": 249.79139999999722,
+              "detail": 2.7569058147491887e-12,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 17.120000000000005
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 115.9000015258789,
+            "y": 474.6333312988281,
+            "width": 250.0999984741211,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 61.55227687776328,
+              "detail": 30.78452876294659,
+              "samples": 8148
+            },
+            "center": {
+              "mean": 61.535794939082926,
+              "detail": 30.798932211832394,
+              "samples": 6402
+            },
+            "corner": {
+              "mean": 77.545591847826,
+              "detail": 35.96520657503348,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 150.05999999999995
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "media",
+          "baseline": true,
+          "box": {
+            "x": 141.35000610351562,
+            "y": 452.1333312988281,
+            "width": 224.64999389648438,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 26.16959999999626,
+              "detail": 3.737454790098127e-12,
+              "samples": 7070
+            },
+            "center": {
+              "mean": 26.16959999999693,
+              "detail": 3.069544618483633e-12,
+              "samples": 5555
+            },
+            "corner": {
+              "mean": 26.169599999999896,
+              "detail": 1.0302869668521453e-13,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 17.099999999999966
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "media",
+          "baseline": false,
+          "box": {
+            "x": 141.35000610351562,
+            "y": 452.1333312988281,
+            "width": 224.64999389648438,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 54.767332362093725,
+              "detail": 4.958734851180858,
+              "samples": 7070
+            },
+            "center": {
+              "mean": 56.87094631862961,
+              "detail": 7.629936024459379,
+              "samples": 5555
+            },
+            "corner": {
+              "mean": 56.92262961956503,
+              "detail": 8.97889382232885,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 7.156922839528578,
+          "previousP95": 67.42000000000002
+        },
+        {
+          "width": 620,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 345.8999938964844,
+            "y": 452.1333312988281,
+            "width": 250.10000610351562,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              620,
+              900
+            ],
+            "edge": {
+              "mean": 249.7913999999967,
+              "detail": 3.268496584496461e-12,
+              "samples": 776
+            },
+            "center": {
+              "mean": 249.79139999999984,
+              "detail": 1.4210854715202004e-13,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 249.79139999999992,
+              "detail": 5.684341886080802e-14,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 8.20592334407099,
+          "previousP95": 17.100000000000023
+        },
+        {
+          "width": 620,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 345.8999938964844,
+            "y": 452.1333312988281,
+            "width": 250.10000610351562,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              620,
+              900
+            ],
+            "edge": {
+              "mean": 61.38127603092797,
+              "detail": 30.34874576956039,
+              "samples": 776
+            },
+            "center": {
+              "mean": 61.45332783505154,
+              "detail": 30.311849788973486,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 48.446594285714255,
+              "detail": 0.7093263475974391,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 4.669196921022265,
+          "previousP95": 17.139999999999986
+        },
+        {
+          "width": 620,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 345.8999938964844,
+            "y": 452.1333312988281,
+            "width": 250.10000610351562,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1240,
+              1800
+            ],
+            "edge": {
+              "mean": 249.79139999998944,
+              "detail": 1.0544454198679887e-11,
+              "samples": 3492
+            },
+            "center": {
+              "mean": 249.79139999999003,
+              "detail": 9.947598300641403e-12,
+              "samples": 2716
+            },
+            "corner": {
+              "mean": 249.79140000000072,
+              "detail": 7.389644451905042e-13,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 17.100000000000023
+        },
+        {
+          "width": 620,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 345.8999938964844,
+            "y": 452.1333312988281,
+            "width": 250.10000610351562,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1240,
+              1800
+            ],
+            "edge": {
+              "mean": 61.44151586483404,
+              "detail": 30.760560976820475,
+              "samples": 3492
+            },
+            "center": {
+              "mean": 61.50597923416823,
+              "detail": 30.720916756551457,
+              "samples": 2716
+            },
+            "corner": {
+              "mean": 48.473361904762115,
+              "detail": 0.7613182639298721,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 67.34000000000003
+        },
+        {
+          "width": 620,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 345.8999938964844,
+            "y": 452.1333312988281,
+            "width": 250.10000610351562,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1860,
+              2700
+            ],
+            "edge": {
+              "mean": 249.79139999998824,
+              "detail": 1.1738165994756855e-11,
+              "samples": 8148
+            },
+            "center": {
+              "mean": 249.7913999999885,
+              "detail": 1.1482370609883219e-11,
+              "samples": 6402
+            },
+            "corner": {
+              "mean": 249.79139999999722,
+              "detail": 2.7569058147491887e-12,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 17.079999999999984
+        },
+        {
+          "width": 620,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 345.8999938964844,
+            "y": 452.1333312988281,
+            "width": 250.10000610351562,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              1860,
+              2700
+            ],
+            "edge": {
+              "mean": 61.475208321062276,
+              "detail": 30.852994184916156,
+              "samples": 8148
+            },
+            "center": {
+              "mean": 61.540979662606766,
+              "detail": 30.81150114795154,
+              "samples": 6402
+            },
+            "corner": {
+              "mean": 48.47567608695613,
+              "detail": 0.7560506642601259,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 133.83999999999992
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 655.9000244140625,
+            "y": 509.1000061035156,
+            "width": 262.0999755859375,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 249.79139999999617,
+              "detail": 3.808509063674137e-12,
+              "samples": 824
+            },
+            "center": {
+              "mean": 249.7913999999991,
+              "detail": 8.810729923425242e-13,
+              "samples": 618
+            },
+            "corner": {
+              "mean": 249.79139999999992,
+              "detail": 5.684341886080802e-14,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 8.10786749153345,
+          "previousP95": 17.100000000000023
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 655.9000244140625,
+            "y": 509.1000061035156,
+            "width": 262.0999755859375,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 44.36841893203897,
+              "detail": 13.126462396451979,
+              "samples": 824
+            },
+            "center": {
+              "mean": 60.11266504854383,
+              "detail": 29.891308505302963,
+              "samples": 618
+            },
+            "corner": {
+              "mean": 42.757931428571425,
+              "detail": 5.617888691964089,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 17.159999999999997
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "notes",
+          "baseline": true,
+          "box": {
+            "x": 233,
+            "y": 216.10000610351562,
+            "width": 690,
+            "height": 68
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 249.79139999999023,
+              "detail": 9.748646334628575e-12,
+              "samples": 2536
+            },
+            "center": {
+              "mean": 249.79139999999117,
+              "detail": 8.810729923425242e-12,
+              "samples": 1902
+            },
+            "corner": {
+              "mean": 249.79139999999975,
+              "detail": 2.2737367544323206e-13,
+              "samples": 77
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 17.08000000000004
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "notes",
+          "baseline": false,
+          "box": {
+            "x": 233,
+            "y": 216.10000610351562,
+            "width": 690,
+            "height": 68
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 248.4344000000153,
+              "detail": 1.531930138298776e-11,
+              "samples": 2536
+            },
+            "center": {
+              "mean": 248.4344000000113,
+              "detail": 1.1311840353300795e-11,
+              "samples": 1902
+            },
+            "corner": {
+              "mean": 248.43439999999978,
+              "detail": 1.9895196601282805e-13,
+              "samples": 77
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 17.08000000000004
+        },
+        {
+          "width": 960,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 655.9000244140625,
+            "y": 509.1000061035156,
+            "width": 262.0999755859375,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              1920,
+              1800
+            ],
+            "edge": {
+              "mean": 249.79139999998932,
+              "detail": 1.0658141036401503e-11,
+              "samples": 3708
+            },
+            "center": {
+              "mean": 249.79139999998986,
+              "detail": 1.0118128557223827e-11,
+              "samples": 2884
+            },
+            "corner": {
+              "mean": 249.79140000000072,
+              "detail": 7.389644451905042e-13,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 17.100000000000023
+        },
+        {
+          "width": 960,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 655.9000244140625,
+            "y": 509.1000061035156,
+            "width": 262.0999755859375,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              1920,
+              1800
+            ],
+            "edge": {
+              "mean": 43.682769255662855,
+              "detail": 12.828844563998977,
+              "samples": 3708
+            },
+            "center": {
+              "mean": 60.17184875173396,
+              "detail": 30.275903070883263,
+              "samples": 2884
+            },
+            "corner": {
+              "mean": 43.00536126984139,
+              "detail": 5.660686027404195,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 67.39999999999998
+        },
+        {
+          "width": 960,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 655.9000244140625,
+            "y": 509.1000061035156,
+            "width": 262.0999755859375,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              2880,
+              2700
+            ],
+            "edge": {
+              "mean": 249.7913999999882,
+              "detail": 1.1795009413617663e-11,
+              "samples": 8652
+            },
+            "center": {
+              "mean": 249.79139999998844,
+              "detail": 1.1539214028744027e-11,
+              "samples": 6798
+            },
+            "corner": {
+              "mean": 249.79139999999722,
+              "detail": 2.7569058147491887e-12,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 17.120000000000005
+        },
+        {
+          "width": 960,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 655.9000244140625,
+            "y": 509.1000061035156,
+            "width": 262.0999755859375,
+            "height": 57.999969482421875
+          },
+          "optical": {
+            "imagePixels": [
+              2880,
+              2700
+            ],
+            "edge": {
+              "mean": 43.7536865926946,
+              "detail": 13.397142451587314,
+              "samples": 8652
+            },
+            "center": {
+              "mean": 60.228511827009214,
+              "detail": 30.37094542289794,
+              "samples": 6798
+            },
+            "corner": {
+              "mean": 43.08882771739121,
+              "detail": 5.66592586262416,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 150.17999999999995
+        }
+      ]
+    },
+    "webkit": {
+      "version": "27.2",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "platform": "linux",
+      "arch": "x64",
+      "cases": [
+        {
+          "width": 390,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 115.921875,
+            "y": 474.625,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              390,
+              900
+            ],
+            "edge": {
+              "mean": 249.7913999999967,
+              "detail": 3.268496584496461e-12,
+              "samples": 776
+            },
+            "center": {
+              "mean": 249.79139999999984,
+              "detail": 1.4210854715202004e-13,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 249.79139999999992,
+              "detail": 5.684341886080802e-14,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 16
+        },
+        {
+          "width": 390,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 115.921875,
+            "y": 474.625,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              390,
+              900
+            ],
+            "edge": {
+              "mean": 61.654510051546566,
+              "detail": 30.29611151452308,
+              "samples": 776
+            },
+            "center": {
+              "mean": 61.62480068728528,
+              "detail": 30.31662354640036,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 80.85771142857149,
+              "detail": 34.70560673730046,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 4.669196921022265,
+          "previousP95": 60
+        },
+        {
+          "width": 390,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 114.921875,
+            "y": 473.625,
+            "width": 251.078125,
+            "height": 59
+          },
+          "optical": {
+            "imagePixels": [
+              780,
+              1800
+            ],
+            "edge": {
+              "mean": 249.79139999998944,
+              "detail": 1.0544454198679887e-11,
+              "samples": 3510
+            },
+            "center": {
+              "mean": 249.79139999999003,
+              "detail": 9.947598300641403e-12,
+              "samples": 2730
+            },
+            "corner": {
+              "mean": 249.79140000000072,
+              "detail": 7.389644451905042e-13,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 25
+        },
+        {
+          "width": 390,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 114.921875,
+            "y": 473.625,
+            "width": 251.078125,
+            "height": 59
+          },
+          "optical": {
+            "imagePixels": [
+              780,
+              1800
+            ],
+            "edge": {
+              "mean": 61.5327390313391,
+              "detail": 30.665371755849993,
+              "samples": 3510
+            },
+            "center": {
+              "mean": 61.53682534798571,
+              "detail": 30.66934472197136,
+              "samples": 2730
+            },
+            "corner": {
+              "mean": 87.65473650793642,
+              "detail": 33.82485780197331,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 152
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 115.265625,
+            "y": 473.96875,
+            "width": 250.734375,
+            "height": 58.65625
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 249.79139999998824,
+              "detail": 1.1738165994756855e-11,
+              "samples": 8176
+            },
+            "center": {
+              "mean": 249.7913999999885,
+              "detail": 1.1482370609883219e-11,
+              "samples": 6424
+            },
+            "corner": {
+              "mean": 249.79139999999722,
+              "detail": 2.7569058147491887e-12,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 42
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 115.265625,
+            "y": 473.96875,
+            "width": 250.734375,
+            "height": 58.65625
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 61.62767683463981,
+              "detail": 30.810003276434635,
+              "samples": 8176
+            },
+            "center": {
+              "mean": 61.619180759652664,
+              "detail": 30.815376710863415,
+              "samples": 6424
+            },
+            "corner": {
+              "mean": 81.38831766304337,
+              "detail": 35.609806052148805,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 336
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "media",
+          "baseline": true,
+          "box": {
+            "x": 140.703125,
+            "y": 451.46875,
+            "width": 225.296875,
+            "height": 58.65625
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 26.16959999999625,
+              "detail": 3.7481129311345285e-12,
+              "samples": 7098
+            },
+            "center": {
+              "mean": 26.169599999996915,
+              "detail": 3.083755473198835e-12,
+              "samples": 5577
+            },
+            "corner": {
+              "mean": 26.169599999999896,
+              "detail": 1.0302869668521453e-13,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 51
+        },
+        {
+          "width": 390,
+          "dpr": 3,
+          "scene": "media",
+          "baseline": false,
+          "box": {
+            "x": 140.703125,
+            "y": 451.46875,
+            "width": 225.296875,
+            "height": 58.65625
+          },
+          "optical": {
+            "imagePixels": [
+              1170,
+              2700
+            ],
+            "edge": {
+              "mean": 53.88331363764439,
+              "detail": 3.3792033082361956,
+              "samples": 7098
+            },
+            "center": {
+              "mean": 56.237606598528124,
+              "detail": 6.690972425998169,
+              "samples": 5577
+            },
+            "corner": {
+              "mean": 56.685402445652024,
+              "detail": 8.267404527856504,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 7.156922839528578,
+          "previousP95": 190
+        },
+        {
+          "width": 620,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 345.921875,
+            "y": 452.125,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              620,
+              900
+            ],
+            "edge": {
+              "mean": 249.7913999999967,
+              "detail": 3.268496584496461e-12,
+              "samples": 776
+            },
+            "center": {
+              "mean": 249.79139999999984,
+              "detail": 1.4210854715202004e-13,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 249.79139999999992,
+              "detail": 5.684341886080802e-14,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 8.20592334407099,
+          "previousP95": 17
+        },
+        {
+          "width": 620,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 345.921875,
+            "y": 452.125,
+            "width": 250.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              620,
+              900
+            ],
+            "edge": {
+              "mean": 61.57074948453622,
+              "detail": 30.3397050025452,
+              "samples": 776
+            },
+            "center": {
+              "mean": 61.63923539518897,
+              "detail": 30.317947039665825,
+              "samples": 582
+            },
+            "corner": {
+              "mean": 48.446594285714255,
+              "detail": 0.7093263475974391,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 4.669196921022265,
+          "previousP95": 59
+        },
+        {
+          "width": 620,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 344.921875,
+            "y": 451.125,
+            "width": 251.078125,
+            "height": 59
+          },
+          "optical": {
+            "imagePixels": [
+              1240,
+              1800
+            ],
+            "edge": {
+              "mean": 249.79139999998944,
+              "detail": 1.0544454198679887e-11,
+              "samples": 3510
+            },
+            "center": {
+              "mean": 249.79139999999003,
+              "detail": 9.947598300641403e-12,
+              "samples": 2730
+            },
+            "corner": {
+              "mean": 249.79140000000072,
+              "detail": 7.389644451905042e-13,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 26
+        },
+        {
+          "width": 620,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 344.921875,
+            "y": 451.125,
+            "width": 251.078125,
+            "height": 59
+          },
+          "optical": {
+            "imagePixels": [
+              1240,
+              1800
+            ],
+            "edge": {
+              "mean": 61.47354621082632,
+              "detail": 30.7235733318793,
+              "samples": 3510
+            },
+            "center": {
+              "mean": 61.514039853480156,
+              "detail": 30.685962676738857,
+              "samples": 2730
+            },
+            "corner": {
+              "mean": 47.69693714285733,
+              "detail": 2.376924482319989,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 169
+        },
+        {
+          "width": 620,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 345.265625,
+            "y": 451.46875,
+            "width": 250.734375,
+            "height": 58.65625
+          },
+          "optical": {
+            "imagePixels": [
+              1860,
+              2700
+            ],
+            "edge": {
+              "mean": 249.79139999998824,
+              "detail": 1.1738165994756855e-11,
+              "samples": 8176
+            },
+            "center": {
+              "mean": 249.7913999999885,
+              "detail": 1.1482370609883219e-11,
+              "samples": 6424
+            },
+            "corner": {
+              "mean": 249.79139999999722,
+              "detail": 2.7569058147491887e-12,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 49
+        },
+        {
+          "width": 620,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 345.265625,
+            "y": 451.46875,
+            "width": 250.734375,
+            "height": 58.65625
+          },
+          "optical": {
+            "imagePixels": [
+              1860,
+              2700
+            ],
+            "edge": {
+              "mean": 61.54909187867128,
+              "detail": 30.877429886023084,
+              "samples": 8176
+            },
+            "center": {
+              "mean": 61.61378293898017,
+              "detail": 30.83735000452999,
+              "samples": 6424
+            },
+            "corner": {
+              "mean": 48.300641304347465,
+              "detail": 1.2415448740031512,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 329
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 655.921875,
+            "y": 509.078125,
+            "width": 262.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 249.79139999999617,
+              "detail": 3.808509063674137e-12,
+              "samples": 824
+            },
+            "center": {
+              "mean": 249.7913999999991,
+              "detail": 8.810729923425242e-13,
+              "samples": 618
+            },
+            "corner": {
+              "mean": 249.79139999999992,
+              "detail": 5.684341886080802e-14,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 8.10786749153345,
+          "previousP95": 21
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 655.921875,
+            "y": 509.078125,
+            "width": 262.078125,
+            "height": 58
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 44.56670703883505,
+              "detail": 13.17890176805295,
+              "samples": 824
+            },
+            "center": {
+              "mean": 60.32381682847907,
+              "detail": 29.889350400077525,
+              "samples": 618
+            },
+            "corner": {
+              "mean": 42.799757142857146,
+              "detail": 5.611882674253966,
+              "samples": 70
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 60
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "notes",
+          "baseline": true,
+          "box": {
+            "x": 233,
+            "y": 216.078125,
+            "width": 690,
+            "height": 68
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 249.79139999999023,
+              "detail": 9.748646334628575e-12,
+              "samples": 2536
+            },
+            "center": {
+              "mean": 249.79139999999117,
+              "detail": 8.810729923425242e-12,
+              "samples": 1902
+            },
+            "corner": {
+              "mean": 249.79139999999975,
+              "detail": 2.2737367544323206e-13,
+              "samples": 77
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 44
+        },
+        {
+          "width": 960,
+          "dpr": 1,
+          "scene": "notes",
+          "baseline": false,
+          "box": {
+            "x": 233,
+            "y": 216.078125,
+            "width": 690,
+            "height": 68
+          },
+          "optical": {
+            "imagePixels": [
+              960,
+              900
+            ],
+            "edge": {
+              "mean": 248.4344000000153,
+              "detail": 1.531930138298776e-11,
+              "samples": 2536
+            },
+            "center": {
+              "mean": 248.4344000000113,
+              "detail": 1.1311840353300795e-11,
+              "samples": 1902
+            },
+            "corner": {
+              "mean": 248.43439999999978,
+              "detail": 1.9895196601282805e-13,
+              "samples": 77
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 67
+        },
+        {
+          "width": 960,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 654.921875,
+            "y": 508.078125,
+            "width": 263.078125,
+            "height": 59
+          },
+          "optical": {
+            "imagePixels": [
+              1920,
+              1800
+            ],
+            "edge": {
+              "mean": 249.7913999999893,
+              "detail": 1.0686562745831907e-11,
+              "samples": 3726
+            },
+            "center": {
+              "mean": 249.79139999998986,
+              "detail": 1.0118128557223827e-11,
+              "samples": 2898
+            },
+            "corner": {
+              "mean": 249.79140000000072,
+              "detail": 7.389644451905042e-13,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 32
+        },
+        {
+          "width": 960,
+          "dpr": 2,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 654.921875,
+            "y": 508.078125,
+            "width": 263.078125,
+            "height": 59
+          },
+          "optical": {
+            "imagePixels": [
+              1920,
+              1800
+            ],
+            "edge": {
+              "mean": 47.81454342458226,
+              "detail": 18.59004349331334,
+              "samples": 3726
+            },
+            "center": {
+              "mean": 60.293419944789775,
+              "detail": 30.19399246705009,
+              "samples": 2898
+            },
+            "corner": {
+              "mean": 41.36173714285724,
+              "detail": 5.591824087542203,
+              "samples": 315
+            }
+          },
+          "minimumContrast": 4.590267706037076,
+          "previousP95": 174
+        },
+        {
+          "width": 960,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": true,
+          "box": {
+            "x": 655.265625,
+            "y": 508.421875,
+            "width": 262.734375,
+            "height": 58.65625
+          },
+          "optical": {
+            "imagePixels": [
+              2880,
+              2700
+            ],
+            "edge": {
+              "mean": 249.7913999999882,
+              "detail": 1.1795009413617663e-11,
+              "samples": 8680
+            },
+            "center": {
+              "mean": 249.7913999999884,
+              "detail": 1.1567635738174431e-11,
+              "samples": 6820
+            },
+            "corner": {
+              "mean": 249.79139999999722,
+              "detail": 2.7569058147491887e-12,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 8.08491231467358,
+          "previousP95": 62
+        },
+        {
+          "width": 960,
+          "dpr": 3,
+          "scene": "stripes",
+          "baseline": false,
+          "box": {
+            "x": 655.265625,
+            "y": 508.421875,
+            "width": 262.734375,
+            "height": 58.65625
+          },
+          "optical": {
+            "imagePixels": [
+              2880,
+              2700
+            ],
+            "edge": {
+              "mean": 46.50193926267364,
+              "detail": 16.933883197944073,
+              "samples": 8680
+            },
+            "center": {
+              "mean": 60.331668914957234,
+              "detail": 30.373292432191548,
+              "samples": 6820
+            },
+            "corner": {
+              "mean": 42.56858097826082,
+              "detail": 5.695675954814034,
+              "samples": 736
+            }
+          },
+          "minimumContrast": 4.55111199882191,
+          "previousP95": 369
+        }
+      ]
+    }
+  },
+  "images": [
+    {
+      "file": "matrix-chromium-solid-390-dpr3-media-initial.png",
+      "reference": "solid-390-dpr3-media-overview.png",
+      "kind": "overview",
+      "nativeSize": [
+        1170,
+        2700
+      ],
+      "referenceSize": [
+        195,
+        450
+      ],
+      "sourceSha256": "311b98b565663edcc820cc372e8e64e15050a2e43a71d623720063df7a2fde11",
+      "referenceSha256": "b21f69977480a4e57a474b0265a5aee5a93aeb6bd80b6eee27661bc204320679"
+    },
+    {
+      "file": "matrix-chromium-solid-390-dpr3-media-initial-group-rim.png",
+      "reference": "solid-390-dpr3-media-rim.png",
+      "kind": "rim",
+      "nativeSize": [
+        699,
+        198
+      ],
+      "referenceSize": [
+        699,
+        198
+      ],
+      "sourceSha256": "60f6ffc4b9e20eafbb1add7d426ad2c46b56a70c8181090dcab7116564a20740",
+      "referenceSha256": "60f6ffc4b9e20eafbb1add7d426ad2c46b56a70c8181090dcab7116564a20740"
+    },
+    {
+      "file": "matrix-chromium-optical-390-dpr3-media-initial.png",
+      "reference": "optical-390-dpr3-media-overview.png",
+      "kind": "overview",
+      "nativeSize": [
+        1170,
+        2700
+      ],
+      "referenceSize": [
+        195,
+        450
+      ],
+      "sourceSha256": "da41df5cd970c4bc9033986286a5ad258c584daca2a036e158bdf33ef174bcfe",
+      "referenceSha256": "9d07ac9df6f7a65e6e245a3363c8014cd6239b03b576a1faa0b862c5a837880b"
+    },
+    {
+      "file": "matrix-chromium-optical-390-dpr3-media-initial-group-rim.png",
+      "reference": "optical-390-dpr3-media-rim.png",
+      "kind": "rim",
+      "nativeSize": [
+        699,
+        198
+      ],
+      "referenceSize": [
+        699,
+        198
+      ],
+      "sourceSha256": "31d8a4ad0a7c74d4d1d04510efb67a36634245bad705863193423e12e2ad4739",
+      "referenceSha256": "31d8a4ad0a7c74d4d1d04510efb67a36634245bad705863193423e12e2ad4739"
+    },
+    {
+      "file": "matrix-chromium-solid-390-dpr3-stripes-initial.png",
+      "reference": "solid-390-dpr3-stripes-overview.png",
+      "kind": "overview",
+      "nativeSize": [
+        1170,
+        2700
+      ],
+      "referenceSize": [
+        195,
+        450
+      ],
+      "sourceSha256": "aba69286bd61e43b88788d4ba42882f7a0b0273a3d0e59c8dd6089de07586bd4",
+      "referenceSha256": "08892177a961ccaab02ae98b60aae129ed4053243d28bf5ea9172d9be9102ffd"
+    },
+    {
+      "file": "matrix-chromium-solid-390-dpr3-stripes-initial-group-rim.png",
+      "reference": "solid-390-dpr3-stripes-rim.png",
+      "kind": "rim",
+      "nativeSize": [
+        777,
+        198
+      ],
+      "referenceSize": [
+        777,
+        198
+      ],
+      "sourceSha256": "4db5311274bbf8c0f9b31b946e0b707146c8c5d96ea9ffcb90171dece5ec9b35",
+      "referenceSha256": "4db5311274bbf8c0f9b31b946e0b707146c8c5d96ea9ffcb90171dece5ec9b35"
+    },
+    {
+      "file": "matrix-chromium-optical-390-dpr3-stripes-initial.png",
+      "reference": "optical-390-dpr3-stripes-overview.png",
+      "kind": "overview",
+      "nativeSize": [
+        1170,
+        2700
+      ],
+      "referenceSize": [
+        195,
+        450
+      ],
+      "sourceSha256": "f3056e193c41e389f6e8e5a10ef8693e5d5c47b9b7e5835967127d0172827db8",
+      "referenceSha256": "289709767f68eea6e464ecb7b54db253c2fd8b7e04e04a6bc95965de005ec4e2"
+    },
+    {
+      "file": "matrix-chromium-optical-390-dpr3-stripes-initial-group-rim.png",
+      "reference": "optical-390-dpr3-stripes-rim.png",
+      "kind": "rim",
+      "nativeSize": [
+        777,
+        198
+      ],
+      "referenceSize": [
+        777,
+        198
+      ],
+      "sourceSha256": "4d2aed9ea179114e8602893d08ec04e59b4f3833aec63806d55dd5e13a8e211d",
+      "referenceSha256": "4d2aed9ea179114e8602893d08ec04e59b4f3833aec63806d55dd5e13a8e211d"
+    },
+    {
+      "file": "matrix-chromium-solid-960-dpr1-notes-initial.png",
+      "reference": "solid-960-dpr1-notes-overview.png",
+      "kind": "overview",
+      "nativeSize": [
+        960,
+        900
+      ],
+      "referenceSize": [
+        480,
+        450
+      ],
+      "sourceSha256": "1e6e13dc6eb92aea10eed7034f0227c7bef5795106da8f8440048c96d35c1f8c",
+      "referenceSha256": "e3144c0d861748a066bfa50d6a636d6ca99f6b65c14cb0a33c84139861ec5896"
+    },
+    {
+      "file": "matrix-chromium-solid-960-dpr1-notes-initial-group-rim.png",
+      "reference": "solid-960-dpr1-notes-rim.png",
+      "kind": "rim",
+      "nativeSize": [
+        683,
+        76
+      ],
+      "referenceSize": [
+        683,
+        76
+      ],
+      "sourceSha256": "c7e033ad436577dc4f84d47452e79fd9f0ff5041b7e3892ef413949ee6eb354c",
+      "referenceSha256": "c7e033ad436577dc4f84d47452e79fd9f0ff5041b7e3892ef413949ee6eb354c"
+    },
+    {
+      "file": "matrix-chromium-optical-960-dpr1-notes-initial.png",
+      "reference": "optical-960-dpr1-notes-overview.png",
+      "kind": "overview",
+      "nativeSize": [
+        960,
+        900
+      ],
+      "referenceSize": [
+        480,
+        450
+      ],
+      "sourceSha256": "a2dda14b68c6c436176aadd87c02f343da80347350514ff176b45c9417345a5d",
+      "referenceSha256": "50919c37c6e0f99c8bf96eebe1dfe76a1d0dd58abed0ff4f027ff2a6017736e3"
+    },
+    {
+      "file": "matrix-chromium-optical-960-dpr1-notes-initial-group-rim.png",
+      "reference": "optical-960-dpr1-notes-rim.png",
+      "kind": "rim",
+      "nativeSize": [
+        683,
+        76
+      ],
+      "referenceSize": [
+        683,
+        76
+      ],
+      "sourceSha256": "e2f582594e6b9c00ea98e16c31a181eaf704ae6993a13c39421b2e0e253dea7b",
+      "referenceSha256": "e2f582594e6b9c00ea98e16c31a181eaf704ae6993a13c39421b2e0e253dea7b"
+    },
+    {
+      "file": "matrix-chromium-solid-390-dpr1-stripes-initial.png",
+      "reference": "solid-390-dpr1-stripes-overview.png",
+      "kind": "overview",
+      "nativeSize": [
+        390,
+        900
+      ],
+      "referenceSize": [
+        195,
+        450
+      ],
+      "sourceSha256": "747ec92fc7c9be14078275e745ab903138a0860532754e76aee48a09ba9aa4ea",
+      "referenceSha256": "576eeceaf6211d27dc4cccfb06dc2c561547f62f1994560671763d5e0f46fc8e"
+    },
+    {
+      "file": "matrix-chromium-solid-390-dpr1-stripes-initial-group-rim.png",
+      "reference": "solid-390-dpr1-stripes-rim.png",
+      "kind": "rim",
+      "nativeSize": [
+        259,
+        66
+      ],
+      "referenceSize": [
+        259,
+        66
+      ],
+      "sourceSha256": "af7c3377cea3a64518bb0fd14fbe672b81ae77413fc58ace7006915d341190a7",
+      "referenceSha256": "af7c3377cea3a64518bb0fd14fbe672b81ae77413fc58ace7006915d341190a7"
+    },
+    {
+      "file": "matrix-chromium-optical-390-dpr1-stripes-initial.png",
+      "reference": "optical-390-dpr1-stripes-overview.png",
+      "kind": "overview",
+      "nativeSize": [
+        390,
+        900
+      ],
+      "referenceSize": [
+        195,
+        450
+      ],
+      "sourceSha256": "90dae8df324d80287dd367a01bd87148b276cb7f5f1125fbe20f81eed829285d",
+      "referenceSha256": "eef598476b4bf48c10a2aa12da7dc3ffeba8e7cf00dc849d5f87ba5624fedc0d"
+    },
+    {
+      "file": "matrix-chromium-optical-390-dpr1-stripes-initial-group-rim.png",
+      "reference": "optical-390-dpr1-stripes-rim.png",
+      "kind": "rim",
+      "nativeSize": [
+        259,
+        66
+      ],
+      "referenceSize": [
+        259,
+        66
+      ],
+      "sourceSha256": "a30c3bf60fedc485f1b682fbe2f8141d22410b6b15431659c4889df94aa68b02",
+      "referenceSha256": "a30c3bf60fedc485f1b682fbe2f8141d22410b6b15431659c4889df94aa68b02"
+    }
+  ]
+}

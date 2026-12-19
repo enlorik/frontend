@@ -24,13 +24,14 @@ async function labelContrast(page,actual){
 }
 const os=require('node:os');
 const stats=v=>{const x=[...v].sort((a,b)=>a-b);return {samples:x.length,p50:x[Math.ceil(x.length*.5)-1],p95:x[Math.ceil(x.length*.95)-1],max:x.at(-1),over25ms:x.filter(n=>n>25).length}};
+const toggleTiming=async page=>{const sample=await page.evaluate(async()=>{const frames=[],updates=[];for(let i=0;i<8;i++){const a=await new Promise(requestAnimationFrame),start=performance.now();document.querySelector('#alternate').click();updates.push(performance.now()-start);const b=await new Promise(requestAnimationFrame);frames.push(b-a);}return {frames,updates};});return {timing:stats(sample.frames),syncTiming:stats(sample.updates)};};
 const metric=async(page,bytes,box)=>page.evaluate(async({data,box})=>{
  const im=new Image();im.src='data:image/png;base64,'+data;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const a=ctx.getImageData(0,0,c.width,c.height).data,dpr=devicePixelRatio;
  const sample=(left,top,right,bottom)=>{const vals=[];for(let y=Math.ceil((box.y+top)*dpr);y<Math.floor((box.y+bottom)*dpr);y++)for(let x=Math.ceil((box.x+left)*dpr);x<Math.floor((box.x+right)*dpr);x++){const k=(y*c.width+x)*4;vals.push(.2126*a[k]+.7152*a[k+1]+.0722*a[k+2])}const mean=vals.reduce((s,v)=>s+v,0)/vals.length;return {mean,detail:Math.sqrt(vals.reduce((s,v)=>s+(v-mean)**2,0)/vals.length),samples:vals.length};};
  return {imagePixels:[c.width,c.height],edge:sample(28,3,box.width-28,8),center:sample(28,11,box.width-28,15),corner:sample(12,9,23,17)};
 },{data:bytes.toString('base64'),box});
 
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const report={commit:process.env.GITHUB_SHA??null,cpu:os.cpus()[0]?.model,platform:os.platform(),arch:os.arch(),engine,physicalDevice:false,cases:[],captures:[],fallbacks:[]};let browser;
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const report={commit:process.env.GITHUB_SHA??null,cpu:os.cpus()[0]?.model,platform:os.platform(),arch:os.arch(),engine,physicalDevice:false,cases:[],captures:[],fallbacks:[],defaults:[]};let browser;
 try{
  browser=await browserType.launch(engine==='chromium'?{...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:[...(process.env.CHROMIUM_PATH?['--no-sandbox']:[]),...(matrixEngine?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[])]}:{});report.browser=browser.version();const url=`http://127.0.0.1:${server.address().port}/showcase.html`;
  const sizes=matrixEngine?[390,620,960].flatMap(width=>[1,2,3].map(dpr=>[width,dpr])):[[860,1],[390,1]];
@@ -38,7 +39,7 @@ try{
   let reference;
   for(const baseline of [true,false]){
    const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:dpr}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
-   await page.goto(url+'?scene='+scene+(baseline?'&baseline=1':''));await page.waitForFunction(()=>window.showcase);await page.waitForTimeout(100);
+   await page.goto(url+'?scene='+scene+(baseline?'&baseline=1':'&optical=1'));await page.waitForFunction(()=>window.showcase);await page.waitForTimeout(100);
    const item={width,dpr,scene,baseline,environment:await page.evaluate(()=>({ua:navigator.userAgent,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,media:{contrast:matchMedia('(prefers-contrast: more)').matches,transparency:matchMedia('(prefers-reduced-transparency: reduce)').matches},compact:matchMedia('(max-width:620px)').matches}))};
    assert.equal(item.environment.dpr,dpr);assert.equal(item.environment.viewport[0],width);report.cases.push(item);
    const prefix=matrixEngine?`matrix-${engine}-${baseline?'solid':'optical'}-${width}-dpr${dpr}-${scene}`:`showcase-${baseline?'before':'after'}-${width}-${scene}`,group=page.locator(scene==='notes'?'.reader-head':'.controls');
@@ -58,7 +59,7 @@ try{
    }else{
     const original=await page.locator('.scene').evaluate(c=>c.toDataURL());await page.locator('#alternate').focus();await page.keyboard.press('Enter');assert(await page.locator('#alternate').evaluate(e=>e.matches(':focus-visible')));assert.equal(await page.locator('#alternate').getAttribute('aria-pressed'),'true');assert.notEqual(await page.locator('.scene').evaluate(c=>c.toDataURL()),original);
     item.changed=await capture('alternate');await page.locator('#save').focus();await page.keyboard.press('Space');assert.equal(await page.locator('#status').innerText(),'Saved to journal');item.saved=await capture('saved');await page.reload();await page.waitForFunction(()=>window.showcase);assert.equal(await page.locator('#save').getAttribute('aria-pressed'),'true');await page.locator('#save').click();
-    item.timing=stats(await page.evaluate(async()=>{const t=[];for(let i=0;i<8;i++){const a=await new Promise(requestAnimationFrame);document.querySelector('#alternate').click();const b=await new Promise(requestAnimationFrame);t.push(b-a);}return t;}));
+    Object.assign(item,await toggleTiming(page));
     await page.locator('#alternate').dispatchEvent('pointerdown',{pointerId:1,bubbles:true,clientX:10,clientY:10});assert.equal(await group.getAttribute('data-pressed'),'true');await page.locator('#alternate').dispatchEvent('pointercancel',{pointerId:1,bubbles:true});assert.equal(await group.getAttribute('data-pressed'),null);
    }
    await page.getByLabel('Use solid surfaces').check();await page.waitForFunction(()=>[...document.querySelectorAll('[data-glass]')].every(e=>e.dataset.opaque==='true'));if(scene==='notes'){await page.waitForFunction(()=>showcase.chrome.getState().solid);await page.locator('.scrollport').evaluate(v=>v.scrollTop=0);await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(100);}if(scene!=='notes')assert.match(await group.evaluate(e=>getComputedStyle(e).backgroundColor),/^rgb\(\d+, \d+, \d+\)$/);item.solid=await capture('solid');
@@ -113,9 +114,37 @@ try{
    await safe.evaluate(()=>showcase.dispose());assert.equal(await safe.locator('.ag-optical-layer').count(),0);
   }
   assert.deepEqual(safeErrors,[]);await safe.close();
+  // Ordinary links, not a query-selected fallback. Test both owned scenes at
+  // the measured expensive mobile density, plus DPR1 in the standard suite.
+  if(scene!=='notes'&&width===390&&dpr===(matrixEngine?3:1)){
+   const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:dpr}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+   await page.goto(url+'?scene='+scene);await page.waitForFunction(()=>window.showcase);await page.waitForTimeout(100);
+   const item={width,dpr,scene,environment:await page.evaluate(()=>({ua:navigator.userAgent,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio})),mode:'solid-default'};
+   report.defaults.push(item);
+   assert.equal(await page.evaluate(()=>showcase.defaultSolid&&showcase.optics===undefined&&!showcase.opticalRequested&&!showcase.fallback),true);
+   assert.equal(await page.locator('.ag-optical-layer').count(),0);
+   assert(await page.locator('[data-dom-glass]').evaluateAll(els=>els.every(e=>e.dataset.domMode==='solid'&&e.dataset.opaque==='true'&&['','none'].includes(getComputedStyle(e).getPropertyValue('backdrop-filter'))&&['','none'].includes(getComputedStyle(e).getPropertyValue('-webkit-backdrop-filter')))));
+   const group=page.locator('.controls'),prefix=matrixEngine?`matrix-${engine}-default-${width}-dpr${dpr}-${scene}`:`showcase-default-${width}-${scene}`;
+   const capture=async name=>{const full=prefix+'-'+name+'.png',bytes=await page.screenshot({path:path.join(out,full)}),box=await group.boundingBox(),contrast=await labelContrast(page,bytes),optical=await metric(page,bytes,box),crops=[];
+    assert.deepEqual(optical.imagePixels,[width*dpr,900*dpr]);for(const l of contrast)assert(l.cores>=5&&l.minimum>=4.5,JSON.stringify({scene,default:true,name,...l}));
+    for(const [part,loc] of [['group',group],['navigation',page.locator('.nav')]]){const b=await loc.boundingBox(),f=prefix+'-'+name+'-'+part+'-rim.png',x=Math.max(0,Math.floor(b.x)-4),y=Math.max(0,Math.floor(b.y)-4);await page.screenshot({path:path.join(out,f),clip:{x,y,width:Math.min(width-x,Math.ceil(b.width)+8),height:Math.min(900-y,Math.ceil(b.height)+8)}});crops.push(f);}
+    report.captures.push({width,dpr,scene,mode:'default',name,full,crops});return {box,contrast,optical};};
+   item.initial=await capture('initial');assert.deepEqual(item.initial.box,reference.box,'ordinary route changed group geometry');assert(item.initial.optical.center.detail<1,'ordinary default not opaque');
+   const original=await page.locator('.scene').evaluate(c=>c.toDataURL());await page.locator('#alternate').focus();await page.keyboard.press('Enter');assert(await page.locator('#alternate').evaluate(e=>e.matches(':focus-visible')));assert.equal(await page.locator('#alternate').getAttribute('aria-pressed'),'true');assert.notEqual(await page.locator('.scene').evaluate(c=>c.toDataURL()),original);item.focused=await capture('focused');
+   await page.locator('#save').focus();await page.keyboard.press('Space');assert.equal(await page.locator('#status').innerText(),'Saved to journal');await page.reload();await page.waitForFunction(()=>window.showcase);assert.equal(await page.locator('#save').getAttribute('aria-pressed'),'true');await page.locator('#save').click();
+   await page.locator('#alternate').dispatchEvent('pointerdown',{pointerId:1,bubbles:true,clientX:10,clientY:10});assert.equal(await group.getAttribute('data-pressed'),'true');await page.locator('#alternate').dispatchEvent('pointercancel',{pointerId:1,bubbles:true});assert.equal(await group.getAttribute('data-pressed'),null);
+   Object.assign(item,await toggleTiming(page));
+   const comparison=report.cases.find(x=>x.scene===scene&&x.width===width&&x.dpr===dpr&&!x.baseline);item.opticalTiming=comparison.timing;item.opticalSyncTiming=comparison.syncTiming;item.within60HzBudget=item.timing.p95<=16.7;
+   // An overloaded runner can miss a rAF even for solid; bound synchronous
+   // work against the same-session optical path rather than claiming 60Hz.
+   if(matrixEngine)assert(item.syncTiming.p95<=Math.max(30,comparison.syncTiming.p95*.75),JSON.stringify({engine,scene,default:item.syncTiming,optical:comparison.syncTiming}));
+   const other=scene==='media'?'stripes':'media';await page.locator('[data-scene='+other+']').click();await page.waitForFunction(s=>showcase.sceneName===s,other);assert.equal(await page.evaluate(()=>showcase.defaultSolid),true);assert(!new URL(page.url()).searchParams.has('fallback')&&!new URL(page.url()).searchParams.has('optical'));
+   await page.getByRole('link',{name:'Inspect optical glass (slower)'}).click();await page.waitForFunction(()=>showcase.optical);assert.equal(await page.locator('.ag-optical-layer').count(),1);
+   await page.evaluate(()=>showcase.dispose());assert.equal(await page.locator('.ag-optical-layer').count(),0);assert.deepEqual(errors,[]);await page.close();
+  }
  }
  if(matrixEngine){
-  assert.equal(report.cases.length,22);assert.equal(report.fallbacks.length,11);
+  assert.equal(report.cases.length,22);assert.equal(report.fallbacks.length,11);assert.equal(report.defaults.length,2);
   const page=await browser.newPage();await page.goto(url);await page.waitForFunction(()=>window.showcase);
   report.webgl=await page.evaluate(async()=>{
    const {createWebGLSceneBackend}=await import('./webgl-renderer.mjs'),{renderLens}=await import('./cpu-renderer.mjs'),{boundary}=await import('./geometry.mjs');
