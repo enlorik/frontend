@@ -3,7 +3,9 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const root=__dirname,out=path.join(root,'results');fs.mkdirSync(out,{recursive:true});
 const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end();return}res.setHeader('Content-Type',file.endsWith('.mjs')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(data)});});
 const selectors=['dark-edge','dark-nearby','light-edge','light-nearby','media-edge','media-nearby'];
+async function settlePaint(page){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
 async function audit(page,file,edgeFile,target){
+ await settlePaint(page);
  const labels=await page.evaluate(ids=>ids.map(id=>{
   const e=document.getElementById(id),walk=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;
   while(n=walk.nextNode())if(n.data.trim())break;
@@ -17,11 +19,16 @@ async function audit(page,file,edgeFile,target){
  // focus and CSS composition in place. The independent black/white mask
  // identifies fully covered glyph pixels, excluding anti-aliased fringes.
  await page.evaluate(ids=>{window.auditText=ids.map(id=>{const walk=document.createTreeWalker(document.getElementById(id),NodeFilter.SHOW_TEXT);let n;while(n=walk.nextNode())if(n.data.trim())break;const value=n.data;n.data='';return {n,value};});},selectors);
+ await settlePaint(page);
  const background=await page.screenshot();
  await page.evaluate(()=>{window.auditText.forEach(({n,value})=>n.data=value);delete window.auditText;});
  const maskStyle=await page.addStyleTag({content:'.stage [data-lens],.stage [data-lens][data-opaque=true]{forced-color-adjust:none!important;background:#000!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important;outline:none!important}.stage [data-lens] span{color:#fff!important}.stage [data-lens]::after,.stage [data-lens] canvas{visibility:hidden!important}'});
+ // Wait for the white-on-black mask to actually be committed, especially
+ // when the browser has just switched its forced-colors palette.
+ await page.waitForFunction(ids=>ids.every(id=>{const e=document.getElementById(id),s=getComputedStyle(e);return e.textContent.trim()&&s.forcedColorAdjust==='none'&&s.color==='rgb(255, 255, 255)'&&s.backgroundColor==='rgb(0, 0, 0)'}),selectors);
+ await settlePaint(page);
  const mask=await page.screenshot();await maskStyle.evaluate(e=>e.remove());
- return page.evaluate(async({images,labels,target})=>{
+ const result=await page.evaluate(async({images,labels,target})=>{
   const decode=async s=>{const im=new Image();im.src='data:image/png;base64,'+s;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return {w:c.width,h:c.height,data:ctx.getImageData(0,0,c.width,c.height).data};};
   const [a,b,m]=await Promise.all(images.map(decode)),pixel=(im,x,y)=>Array.from(im.data.slice((y*im.w+x)*4,(y*im.w+x)*4+3)),lum=rgb=>rgb.reduce((s,v,i)=>{v/=255;return s+(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)*[.2126,.7152,.0722][i]},0),ratio=(x,y)=>(Math.max(lum(x),lum(y))+.05)/(Math.min(lum(x),lum(y))+.05);
   const values=labels.map(l=>{
@@ -35,6 +42,8 @@ async function audit(page,file,edgeFile,target){
   });
   return {values,target};
  },{images:[actual,background,mask].map(v=>v.toString('base64')),labels,target});
+ if(result.values.some(v=>v.cores<8)){fs.writeFileSync(path.join(out,file.replace('.png','-mask-failure.png')),mask);fs.writeFileSync(path.join(out,file.replace('.png','-background-failure.png')),background);}
+ return result;
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});try{
  const report={browser:'chromium',version:browser.version(),platform:process.platform,commit:process.env.GITHUB_SHA??null,cases:[],captures:[]};

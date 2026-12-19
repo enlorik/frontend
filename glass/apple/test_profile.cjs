@@ -42,7 +42,8 @@ try{
    for(const work of ['scroll','resize','interaction']){
     const samples=await page.evaluate(async work=>{
      const raf=()=>new Promise(r=>requestAnimationFrame(r));const updates=[],frames=[];
-     for(let i=0;i<10;i++){const startFrame=await raf(),start=performance.now();profileLab.step(work,i);const end=performance.now();const next=await raf();if(i>=2){updates.push(end-start);frames.push(next-startFrame);}}
+     let previous=await raf();
+     for(let i=0;i<10;i++){const start=performance.now();profileLab.step(work,i);const end=performance.now();const next=await raf(),settled=await raf();if(i>=2){updates.push(end-start);frames.push(next-previous,settled-next);}previous=settled;}
      return {updates,frames};
     },work);
     const dropped=samples.frames.reduce((s,v)=>s+Math.max(0,Math.round(v/(1000/60))-1),0);
@@ -61,12 +62,12 @@ try{
     const unfiltered=await page.screenshot();await css.evaluate(e=>e.remove());row.unfiltered=await metric(page,unfiltered,box);
     row.verified=await first.getAttribute('data-dom-mode')==='blur'&&row.unfiltered.center.detail>row.optical.center.detail+1;
    }
-   if(mode==='solid')assert.equal(await first.getAttribute('data-dom-mode'),'solid');
+   if(mode==='solid'){assert.equal(await first.getAttribute('data-dom-mode'),'solid');assert.match(await first.evaluate(e=>getComputedStyle(e).backgroundColor),/^rgb\(\d+, \d+, \d+\)$/);}
    const crops=[];for(const [name,loc] of [['first',first],['last',last]]){const b=await loc.boundingBox(),f=prefix+'-'+name+'-edge.png';assert(b.y>=0&&b.y+b.height<=700);await page.screenshot({path:path.join(out,f),clip:{x:Math.floor(b.x)-4,y:Math.floor(b.y)-4,width:Math.ceil(b.width)+8,height:Math.ceil(b.height)+8}});crops.push(f);}
    report.captures.push({width,dpr,count,mode,full,crops});
    await first.focus();await page.keyboard.press('Enter');assert.match(await page.locator('#status').innerText(),/Station 1 chosen/);
    await first.dispatchEvent('pointerdown',{clientX:box.x+20,clientY:box.y+20,pointerId:1,bubbles:true});assert.equal(await first.getAttribute('data-pressed'),'true');await first.dispatchEvent('pointercancel',{pointerId:1,bubbles:true});assert.equal(await first.getAttribute('data-pressed'),null);
-   await page.getByLabel('Use solid surfaces').check();await page.waitForFunction(()=>[...document.querySelectorAll('#stage button')].every(b=>b.dataset.opaque==='true'));
+   await page.getByLabel('Use solid surfaces').check();await page.waitForFunction(()=>[...document.querySelectorAll('#stage button')].every(b=>b.dataset.opaque==='true'));assert.match(await first.evaluate(e=>getComputedStyle(e).backgroundColor),/^rgb\(\d+, \d+, \d+\)$/);
    await page.evaluate(()=>profileLab.dispose());assert.equal(await page.locator('.ag-optical-layer').count(),0);assert.deepEqual(errors,[]);await page.close();
   }
   const decision=chooseGlassQuality(rows);assert(rows.some(r=>r.mode===decision.mode&&r.verified));report.decisions.push({width,dpr,count,...decision});

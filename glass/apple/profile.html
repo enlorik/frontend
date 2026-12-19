@@ -18,7 +18,7 @@ import {mountGlassInteraction} from './interaction.mjs';
 const q=new URLSearchParams(location.search),count=Number(q.get('count')??4),mode=q.get('mode')??'solid';
 if(![1,4,12].includes(count)||!['cpu','webgl','blur','solid'].includes(mode))throw new Error('Invalid profile fixture');
 const stage=document.querySelector('#stage'),scene=stage.querySelector('.scene'),grid=stage.querySelector('.grid'),scrollport=stage.querySelector('.scrollport'),status=document.querySelector('#status'),solid=document.querySelector('#solid');
-stage.dataset.mode=mode;const optical=mode==='cpu'||mode==='webgl';let phase=0,small=false;
+stage.dataset.mode=mode;const optical=mode==='cpu'||mode==='webgl';stage.classList.toggle('stage',optical);let phase=0,small=false;
 for(let i=0;i<count;i++){const btn=document.createElement('button');btn.type='button';btn.id='station-'+(i+1);btn.dataset.glass='';btn.dataset.lens='regular';btn.dataset.radius='26'; if(!optical)btn.dataset.domGlass='';const span=document.createElement('span');span.dataset.ink='';span.textContent='Station '+(i+1);btn.append(span);grid.append(btn);}
 function paintScene(ctx,w,h){const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,phase?'#c2dfdb':'#e6e9d4');g.addColorStop(1,phase?'#b4ccd9':'#8cb3c4');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
  for(let x=-16;x<w;x+=12){ctx.fillStyle=x%24?'#7a9fa9':'#e9f2e6';ctx.fillRect(x+phase*3,0,5,h)}
