@@ -128,6 +128,10 @@ jobs:
           node glass/apple/test_svg_displacement.mjs
           npx --prefix glass/apple playwright install --with-deps webkit firefox
           node glass/apple/test_svg_displacement.cjs
+      - name: Evaluate owned-scene WebGL2 texture backend
+        run: |
+          node glass/apple/test_webgl.mjs
+          node glass/apple/test_webgl.cjs
       - name: Material preview artifacts
         if: always()
         uses: actions/upload-artifact@v4

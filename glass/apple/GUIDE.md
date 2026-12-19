@@ -220,3 +220,18 @@ The prototype in `svg-displacement.mjs` uses the analytic `lensSample` field rat
 Mount on a single owned SVG source group in local coordinates 0..width and 0..height; the caller owns clipping and any separate tint/rim/shadow. Keep foreground HTML outside the group. `mountSvgDisplacement(svg, source, shape)` starts disabled (explicit opt-in via `setEnabled(true)`) and returns `setEnabled(false)` for the undistorted source, `setStrength()` and idempotent `dispose()` which restores the source's initial filter attribute. Do not mount it on arbitrary background DOM or claim it samples through backdrop roots. See [MDN displacement](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feDisplacementMap) and [color interpolation](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/color-interpolation-filters).
 
 The `svg.html` lab pairs actual disabled/enabled renders of an original line drawing and independent RGB coordinate ramp; `test_svg_displacement.cjs` measures actual direction/magnitude errors, neutral center, and label geometry in Chromium/WebKit/Firefox. An engine that fails the pixel oracle is reported unsupported (not a syntax-based success); the undistorted source is the safe alternative. Browser launch failure is separately reported and fails the matrix. This is not a tested production default; native DOM blur or solid remains the robust general fallback.
+
+### Evaluate WebGL2 for an owned scene
+
+The experimental `webgl-renderer.mjs` backend uploads the original CPU-owned scene frame as a texture and evaluates the same signed-distance boundary, smooth/legacy ray, scatter, tint, contrast and single Fresnel rim in an RGBA8 framebuffer. Shared `prepareLens` and `lensResult` retain the CPU palette, sampling registration, shadow and appearance state; there is no second set of material constants. The existing deterministic CPU renderer is the reference/default. A stateful backend must be owned and disposed by its caller:
+
+```js
+import {createWebGLSceneBackend} from './webgl-renderer.mjs';
+const backend = createWebGLSceneBackend();
+const optics = mountGlassOptics(stage, scene, geometry, {paintScene, backend});
+// On unmount:
+optics.dispose();
+backend.dispose();
+```
+
+A missing/failed/lost context or unsupported texture size falls back to CPU for the whole render, without mixing output pixels. `backend.getStatus()` distinguishes actual WebGL output from fallback; do not infer support from API presence. The laboratory's `material.html?backend=webgl2` is explicit opt-in only. It still uploads and synchronously reads back the frame each render and audits actual output contrast, so it may be slower than CPU; this measures the cost of the current synchronous backend contract rather than promising zero-copy video. Do not select GPU automatically or claim hardware/device acceleration from software Chromium. Compare the original CPU and WebGL images, including edge/corner and coverage errors, appearance state, composited contrast, native interaction, loss/disposal and end-to-end p50/p95. Owned media texture integration and real-device tests remain separate; no arbitrary DOM or cross-origin media capture.
