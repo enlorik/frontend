@@ -126,7 +126,7 @@ function unmount() {
 </script>
 ```
 
-The example shows the existing mounting contract, not the roadmap's future backend abstraction. Always dispose all three mounts; geometry and optics now observe inserted and removed elements within their mounted roots. Scene painting should define the actual source coordinates; do not use pixels from a screenshot of a proprietary product.
+The example shows the stable mounting contract; later A13/A16/A20 backend implementations retain that contract (see the backend and caching sections below). Always dispose all three mounts; geometry and optics now observe inserted and removed elements within their mounted roots. Scene painting should define the actual source coordinates; do not use pixels from a screenshot of a proprietary product.
 
 ## 5. Choose the renderer by what pixels you own
 
@@ -211,7 +211,7 @@ backdrop.setOpaquePreference(true);
 interaction.dispose(); backdrop.dispose(); geometry.dispose();
 ```
 
-The mount uses CSS feature detection, and selects solid mode when blur is missing, explicitly disabled (`allowBackdrop:false`), manually requested, or the OS requests reduced transparency, increased contrast or forced colors. CSS starts from a solid surface even before script initialization. Do not mix the owned-scene canvas and native DOM mount on the same element. A descendant cannot reliably sample behind an opacity/filter/mask/backdrop-filter ancestor ([MDN backdrop roots](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter#backdrop_root)); mount floating chrome outside such an ancestor or use the solid policy. Syntax support is not proof of actual pixels or platform behavior: the companion lab `backdrop.html` compares the same viewport with explicit solid/no-filter baselines, measures striped detail and root boundaries in Chromium, audits actual glyph-core contrast and checks native navigation, selection and disposal. Cross-engine/device validation remains separate.
+The mount uses CSS feature detection, and selects solid mode when blur is missing, explicitly disabled (`allowBackdrop:false`), manually requested, or the OS requests reduced transparency, increased contrast or forced colors. CSS starts from a solid surface even before script initialization. Do not mix the owned-scene canvas and native DOM mount on the same element. A descendant cannot reliably sample behind an opacity/filter/mask/backdrop-filter ancestor ([MDN backdrop roots](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter#backdrop_root)); mount floating chrome outside such an ancestor or use the solid policy. Syntax support is not proof of actual pixels or platform behavior: the companion lab `backdrop.html` compares the same viewport with explicit solid/no-filter baselines, measures striped detail and root boundaries in Chromium, audits actual glyph-core contrast and checks native navigation, selection and disposal. The later A23 matrix below tests cross-engine pixels; physical-device validation remains separate.
 
 ### Experimental SVG displacement on a controlled source
 

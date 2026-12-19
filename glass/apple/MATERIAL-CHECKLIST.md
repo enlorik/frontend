@@ -1,8 +1,10 @@
-# Apple material acceptance
+# Historical Apple material acceptance notes (through A12)
+
+> Archived milestone notes, not an active checklist. The only current roadmap and acceptance record is [issue #47](https://github.com/enlorik/frontend/issues/47); see [INTEGRATION.md](INTEGRATION.md) for the current supported features, fallback decisions, known limits and reusable examples. Later PRs evaluated WebGL2 and SVG, added exact CPU caching, native scroll chrome and bounded motion, and ran the three-browser matrix. Physical-device validation and arbitrary DOM/video refraction remain unverified or outside the current contract.
 
 Sources: [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/), [Materials HIG](https://developer.apple.com/design/human-interface-guidelines/materials). These describe design behavior, not Apple's proprietary rendering algorithm. The supplied images guide the thin concentric edge, transparent interior, mint ambient influence and soft cast shadow; they are not sampled into the renderer. The annotated first image is a visual reference, not an official Apple specification.
 
-## Must have — implemented
+## What had been implemented by A12
 
 - One rounded-rectangle SDF and concentric inner offset, inherited from phase 1; G1 continuity, not G2.
 - Real displacement of an application-owned canvas backdrop, driven by the surface normal. Refraction on/off changes sampled pixels independently of the source images.
@@ -19,20 +21,20 @@ Sources: [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/21
 
 - Composited glyph contrast fixtures in pointer/keyboard/nearby/more-contrast/forced-colors states; manual opaque preference, solid ink-colored border and independent focus indicator. See contrast lab; not blanket WCAG/device certification.
 
-## Nice to have — not yet accepted
+## What remained at A12 (historical snapshot)
 
 - GPU acceleration and cached scene/shape maps. Device-resolution CPU rendering has higher pixel/memory cost; real-device performance remains unmeasured.
 - Optical materialization controlled by a physical spring, deformable contact geometry and explicit scroll-edge dissolution. Current morph interpolates layout geometry; it does not simulate gel physics.
 - Arbitrary DOM/video backdrops. Current renderer can only sample its explicit scene canvas. Captured scroll invalidates that scene, but this is not a general DOM scroll-edge material.
 - Perceptual comparison on busy text/photo scenes, performance measurements on real phones and Safari, and general accessibility audit. Interior contrast testing excludes the bevel and illumination overlay.
 
-## Not worth doing yet
+## Deliberate exclusions (still applicable)
 
 - Optimizing the old photographic SSIM score to judge this material.
 - Adding stacked bright rim layers to resemble the reference more closely.
 - Calling a screen-space approximation Apple's native Liquid Glass or a physically accurate renderer.
 
-## Reproduce
+## Reproduce the original milestone
 
 Serve the repository and open `glass/apple/material.html`. Install browser checks with `npm install --prefix glass/apple`, then `npx --prefix glass/apple playwright install chromium` and run `node glass/apple/test_material.cjs`. Set `CHROMIUM_PATH` to an installed Chromium/Edge executable when needed. Screenshots are written to `glass/apple/results/`; CI uploads them separately from the photographic benchmark.
 
