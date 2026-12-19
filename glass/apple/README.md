@@ -113,3 +113,6 @@ The [contrast laboratory](accessibility.html) offers a native checkbox calling `
 
 ### Original application showcase
 Open [Tidelight](showcase.html): an original Adriatic coastal field journal, with three independent views (procedural harbour media, selectable field notes and a directional contrast chart), responsive navigation, real saved-study preferences and manual opaque mode. Add `?scene=stripes&baseline=1` for the matched solid control or `&fallback=1` for native blur. CI retains matching 860/390 DPR1 whole/rim captures, measured contrast, stripe detail and actual browser interaction timings in `showcase.json`.
+
+### Browser verification
+The separate optical-glass matrix workflow runs Chromium, Playwright WebKit and Firefox on Linux: 390/620/960 CSS px crossed with DPR 1/2/3 for the stripe chart, plus representative media and notes views. It retains actual solid/optical/native fallback PNGs and rim crops, measured glyph contrast and transmission, real keyboard/navigation/solid preference tests, frame samples, renderer parity or exact CPU fallback and environment metadata. To run one browser: `GLASS_MATRIX_ENGINE=webkit node test_showcase.cjs` after installing the matching Playwright browser. These are desktop engine/density tests, **not physical iOS Safari or real mobile GPU proof**.
