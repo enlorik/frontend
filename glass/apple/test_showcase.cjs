@@ -138,8 +138,8 @@ try{
    // An overloaded runner can miss a rAF even for solid; bound synchronous
    // work against the same-session optical path rather than claiming 60Hz.
    if(matrixEngine)assert(item.syncTiming.p95<=Math.max(30,comparison.syncTiming.p95*.75),JSON.stringify({engine,scene,default:item.syncTiming,optical:comparison.syncTiming}));
-   const other=scene==='media'?'stripes':'media';await page.locator('[data-scene='+other+']').click();await page.waitForFunction(s=>showcase.sceneName===s,other);assert.equal(await page.evaluate(()=>showcase.defaultSolid),true);assert(!new URL(page.url()).searchParams.has('fallback')&&!new URL(page.url()).searchParams.has('optical'));
-   await page.getByRole('link',{name:'Inspect optical glass (slower)'}).click();await page.waitForFunction(()=>showcase.optical);assert.equal(await page.locator('.ag-optical-layer').count(),1);
+   const other=scene==='media'?'stripes':'media';await page.locator('[data-scene='+other+']').click();await page.waitForFunction(s=>window.showcase?.sceneName===s,other);assert.equal(await page.evaluate(()=>showcase.defaultSolid),true);assert(!new URL(page.url()).searchParams.has('fallback')&&!new URL(page.url()).searchParams.has('optical'));
+   await page.getByRole('link',{name:'Inspect optical glass (slower)'}).click();await page.waitForFunction(()=>window.showcase?.optical);assert.equal(await page.locator('.ag-optical-layer').count(),1);
    await page.evaluate(()=>showcase.dispose());assert.equal(await page.locator('.ag-optical-layer').count(),0);assert.deepEqual(errors,[]);await page.close();
   }
  }
