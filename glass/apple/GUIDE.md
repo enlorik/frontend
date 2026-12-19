@@ -260,3 +260,21 @@ The [Light instrument](native-controls.html) connects actual controls to an app-
 Use `native-controls.css` for the native form styling and `mountGlassDisclosure(details)` when the disclosure should behave like an anchored popover (Escape restores focus to summary, outside pointer closes without stealing focus, the owner can explicitly close; dispose removes listeners). The native summary remains operable without that enhancement. Keep complex modal dialogs separate from nonmodal disclosures. In forced colors, the switch returns to native appearance; the DOM backdrop and solid policy are independent of control logic. The lab's `?baseline=1` uses the same controls with ordinary solid material; it is not an Apple interface or true displacement.
 
 The Chromium fixture verifies actual composed text contrast, reset/button/range/switch/radio states, real native anchors, focus restoration, outside dismissal, preferences, cleanup and absence of nested lens groups. It records matched 860/390 DPR1 whole and control/edge captures, a controlled source stripe-detail probe with/without backdrop blur, and rAF timing during real background changes. Actual browser/device support outside that fixture remains subject to A23.
+
+## Bounded shape and optical motion
+
+The [tidal dial](motion.html) is an opt-in study of one expanding owned-scene surface. A critically damped spring drives a normalized coordinate `p in [0,1]`; both the actual CSS dimensions/radius and optical strength come from `motionRecipe(p)`. For natural frequency `omega`, displacement from the current target `d`, initial velocity `v` and elapsed seconds `t`, the exact next displacement is `(d + (v + omega*d)*t) * exp(-omega*t)`. It works across uneven frame intervals without Euler integration instability. Bounds truncate outward velocity at the ends; reversing retains velocity rather than jumping to a fresh easing curve. The explicit reduced-motion policy snaps to the requested endpoint, also when the media preference changes mid-motion.
+
+```js
+import {mountGlassMotion, motionRecipe} from './motion.mjs';
+const motion = mountGlassMotion(({progress}) => {
+  const shape = motionRecipe(progress);
+  plane.style.width = shape.width + 'px';
+  plane.style.height = shape.height + 'px';
+  plane.dataset.radius = String(shape.radius);
+  optics.setStrength(shape.strength);
+});
+motion.setExpanded(true); // reverse with false; dispose on unmount
+```
+
+This example has one owned-scene lens because the existing optics strength setter is scene-wide. Do not mount it on arbitrary DOM or animate by scaling a pre-rendered bitmap. Use a reserved layout and one true focusable trigger; keep clipped choices out of tab order until the expanded shape settles, and return focus before hiding a focused choice. Pointer-cancel clears the existing shared touch-light state without activating an action. The solid/forced-color policy remains independent. The baseline uses instantaneous geometry and fixed strength 1, not a purported Apple animation; `?probe=0.5` is a static same-geometry comparison of the actual raster at midpoint strength. The browser test separately drives real rAF open/collapse/reversal and audits contrast, coverage, corner/edge difference, focus, reduced motion and CPU/frame timings. Full-density CPU frame cost is not guaranteed to meet 60Hz; A20/A21 handle caching and measured quality policy.
