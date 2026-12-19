@@ -95,9 +95,10 @@ async function frames(page){
    await page.keyboard.press('Tab');await page.locator('#glass-link').focus();
    assert(await page.locator('#glass-link').evaluate(e=>e.matches(':focus-visible')));
    const focus=await capture('focus','glass-link');assert(focus.find(v=>v.id==='glass-link').focusStroke>=3);
-   await page.keyboard.press('Enter');assert.equal(new URL(page.url()).hash,'#details');
+   // Same-document navigation may be reported asynchronously by the browser.
+   await Promise.all([page.waitForURL(u=>u.hash==='#details',{timeout:5000}),page.keyboard.press('Enter')]);assert.equal(new URL(page.url()).hash,'#details');
    await page.evaluate(()=>{history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)});
-   await page.locator('#under-link').click();assert.equal(new URL(page.url()).hash,'#details');
+   await Promise.all([page.waitForURL(u=>u.hash==='#details',{timeout:5000}),page.locator('#under-link').click()]);assert.equal(new URL(page.url()).hash,'#details');
    await page.evaluate(()=>{history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0)});
    const selectable=await page.locator('#selectable').boundingBox();
    await page.mouse.move(selectable.x+1,selectable.y+selectable.height/2);await page.mouse.down();await page.mouse.move(selectable.x+selectable.width-1,selectable.y+selectable.height/2,{steps:10});await page.mouse.up();
