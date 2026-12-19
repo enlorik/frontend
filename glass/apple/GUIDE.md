@@ -235,3 +235,20 @@ backend.dispose();
 ```
 
 A missing/failed/lost context or unsupported texture size falls back to CPU for the whole render, without mixing output pixels. `backend.getStatus()` distinguishes actual WebGL output from fallback; do not infer support from API presence. The laboratory's `material.html?backend=webgl2` is explicit opt-in only. It still uploads and synchronously reads back the frame each render and audits actual output contrast, so it may be slower than CPU; this measures the cost of the current synchronous backend contract rather than promising zero-copy video. Do not select GPU automatically or claim hardware/device acceleration from software Chromium. Compare the original CPU and WebGL images, including edge/corner and coverage errors, appearance state, composited contrast, native interaction, loss/disposal and end-to-end p50/p95. Owned media texture integration and real-device tests remain separate; no arbitrary DOM or cross-origin media capture.
+
+## Scroll edges and responsive floating chrome
+
+Keep reading surfaces as ordinary selectable HTML. The [field archive](scroll-chrome.html) uses two glass groups: one optional sticky header inside a native scrollport, and one stationary navigation group outside it. The same four native links form a desktop sidebar or compact toolbar below the reader at the 620px breakpoint; the grid reserves its real area, so it never covers the reading text. The scrollport owns anchor/focus navigation; the nav does not duplicate controls.
+
+```js
+import {mountScrollChrome} from './scroll-chrome.mjs';
+const scrollChrome = mountScrollChrome(shell, scrollport, {
+  header, content, pinned: true, fadeDepth: 24
+});
+// On unmount:
+scrollChrome.dispose();
+```
+
+Include `scroll-chrome.css` and mark the corresponding elements with `data-scroll-shell`, `data-scroll-viewport`, and `data-scroll-header`. Give the shell a plain reading background and set `--ag-scroll-edge-color` to its RGB components and (if the sticky header has top padding) `--ag-scroll-header-top-inset` to that padding, preventing clipped text from peeking above the glass. The pure edge state uses distance from each scroll limit to ramp the opacity from 0 to 1; the decorative gradient fades over 24 CSS px and has no pointer events. No mask is applied to the scroll content and there is no optical layer on an entry. One batched scroll listener and ResizeObserver update the header height, scrollbar gutter and edge strength. Sticky header blur is the independent native backdrop mount, not true refraction. Scroll padding and focus reveal reserve room for the header and fade; use `pinned:false` for the nonsticky variant. Set the application's solid preference on both the backdrop and scroll mounts; OS forced colors, more contrast and reduced transparency suppress the fades automatically. The scroll position and semantic controls remain unchanged when switching preference.
+
+The browser fixture compares the same scroll positions and viewport/DPR in the unfaded/nonsticky baseline and new treatment, then toggles only fades for isolated pixel measurements, counts composited glyph cores, checks anchor/focus and native text selection, and records rAF timing during real scrolling. This is a scoped laboratory, not production performance or physical-device certification.

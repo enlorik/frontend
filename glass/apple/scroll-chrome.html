@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glass · Field archive</title>
+<link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="backdrop.css"><link rel="stylesheet" href="scroll-chrome.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#233c47;background:linear-gradient(135deg,#e6eeed,#d1dfdf 55%,#c9d4e4);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:28px 22px 24px}h1{font-size:clamp(29px,4vw,39px);font-weight:620;letter-spacing:-.8px;line-height:1.15;margin:0 0 5px}main>p{margin:0 0 20px;color:#405e68}
+.layout{display:grid;grid-template-columns:176px minmax(0,1fr);gap:14px;align-items:start}
+.nav{display:flex;flex-direction:column;gap:4px;padding:13px;width:100%;border-radius:var(--ag-radius,24px)}
+.nav a{color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center;gap:9px;font-weight:600;padding:9px 10px;border-radius:12px}
+.nav a:hover,.nav a:focus-visible{background:rgba(38,99,110,.12);outline:2px solid #2b6978;outline-offset:-2px}
+.nav a span.icon{width:24px;text-align:center;color:#24545b;font-size:19px}
+.reader{--ag-scroll-header-top-inset:10px;background:#f3f7f6;border:1px solid #b5c8c8;border-radius:27px;overflow:hidden}
+.scrollport{height:clamp(360px,64vh,560px);border-radius:26px;overscroll-behavior:contain}
+.pinned{padding:10px 12px 9px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 14px;min-height:60px}
+.head h2{font-size:18px;line-height:1.15;margin:0;font-weight:650}.head small{display:block;font-size:12px;margin:2px 0 0}
+.head a{display:inline-flex;align-items:center;min-height:44px;border-radius:11px;padding:5px 10px;color:inherit;font-weight:650;text-underline-offset:3px;white-space:nowrap}
+.head a:focus-visible{outline:2px solid #256473;outline-offset:1px}
+.entries{padding:2px 28px 38px 46px;position:relative}
+.entries:before{content:'';position:absolute;top:0;bottom:0;left:29px;width:4px;background:#416778;pointer-events:none;border-radius:3px}
+.entry{padding:21px 0;border-bottom:1px solid #c6d6d5;scroll-margin-block:8px}
+.entry h3{margin:0 0 6px;font-size:21px;letter-spacing:-.3px;font-weight:640;color:#264957}.entry p{margin:0 0 9px;max-width:65ch}
+.entry time{font-size:12px;color:#486773;font-variant-numeric:tabular-nums}.entry a{color:#176174;font-weight:600;text-underline-offset:3px}.entry a:focus-visible{outline:2px solid #176174;outline-offset:3px}
+.entry:focus{outline:2px solid #176174;outline-offset:4px}
+.options{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;font-size:13px;color:#315460}
+.options input{width:18px;height:18px;accent-color:#246875}.hint{margin-top:7px!important;font-size:13px}
+@media(max-width:620px){main{padding:18px 12px}.layout{grid-template-columns:minmax(0,1fr);gap:11px}.reader{grid-row:1}.nav{grid-row:2;flex-direction:row;justify-content:space-between;padding:6px;gap:2px}.nav a{flex:1;flex-direction:column;gap:1px;font-size:13px;font-weight:650;padding:5px 2px;white-space:nowrap}.nav a span.icon{font-size:18px}.entries{padding-inline:43px 16px}.head{padding-inline:10px}.scrollport{height:clamp(340px,59vh,530px)}}
+@media(forced-colors:active){.reader{background:Canvas;border-color:CanvasText}.entries:before{background:CanvasText}.entry h3,.entry time,.nav a span.icon,.entry a{color:CanvasText}}
+</style></head>
+<body><main id="lab"><h1>Field archive</h1><p>Observations from the changing coast.</p>
+<div class="layout">
+<nav class="nav" data-glass data-lens="regular" data-dom-glass data-dom-appearance="light" data-radius="23" aria-label="Archive sections">
+<a href="#shore"><span class="icon" aria-hidden="true">◉</span><span>Shore</span></a>
+<a href="#garden"><span class="icon" aria-hidden="true">◇</span><span>Garden</span></a>
+<a href="#water"><span class="icon" aria-hidden="true">≈</span><span>Water</span></a>
+<a href="#night"><span class="icon" aria-hidden="true">☾</span><span>Night</span></a></nav>
+<section class="reader" data-scroll-shell aria-label="Field observations">
+<div class="scrollport" data-scroll-viewport tabindex="0" aria-label="Scrollable observations">
+<header class="pinned" data-scroll-header><div class="head" data-glass data-lens="regular" data-dom-glass data-dom-appearance="light" data-radius="20">
+<div><h2>Winter collection</h2><small>Four entries · coastal ecology</small></div><a id="header-link" href="#night">Latest entry</a></div></header>
+<div class="entries" id="entries">
+<article class="entry" id="shore" tabindex="-1"><time datetime="2026-12-03">03 December</time><h3>Shoreline paths</h3><p id="selectable">The sea wind has carried the little shells higher onto the path.</p><p>At low tide, channels of silver water catch the last warmth of the day. A quiet line of reeds shapes the north-facing bank.</p><a id="body-link" href="#garden">Continue to the salt gardens</a></article>
+<article class="entry" id="garden" tabindex="-1"><time datetime="2026-12-07">07 December</time><h3>Salt gardens</h3><p>Along the shallow pools the salt crystals settle into geometric forms. In the morning light, the outlines remain sharp while the colours drift from grey to rose.</p><p>We recorded differences in the water level at the eastern and western gates, then returned by the narrow path.</p><a href="#water">Read the water observations</a></article>
+<article class="entry" id="water" tabindex="-1"><time datetime="2026-12-11">11 December</time><h3>Water and reflection</h3><p>Small ripples break the reflected clouds into a repeating rhythm. The strongest highlights trace the outer edges of stones and disappear when the surface settles.</p><p>On the following visit, the river ran quieter. Pale winter grasses stood above a deep blue-grey bank.</p><a href="#night">Go to the evening notes</a></article>
+<article class="entry" id="night" tabindex="-1"><time datetime="2026-12-16">16 December</time><h3>Blue hour</h3><p>When the sky darkens, the stone keeps a little colour. Reflections along the waterline become brighter against the shadow.</p><p>The tide has completed its turn; the final observation closes this collection.</p><a href="#shore">Return to the first entry</a></article>
+</div></div></section></div>
+<label class="options"><input type="checkbox" id="solid"> Use solid surfaces</label><p class="hint">Select the ordinary text or use the section links; only the two floating groups use glass.</p></main>
+<script type="module">
+import {mountGlassGeometry} from './geometry.mjs';
+import {mountGlassBackdrop} from './backdrop.mjs';
+import {mountGlassInteraction} from './interaction.mjs';
+import {mountScrollChrome} from './scroll-chrome.mjs';
+const root=document.querySelector('#lab'),params=new URLSearchParams(location.search),baseline=params.has('baseline');
+const geometry=mountGlassGeometry(root),backdrop=mountGlassBackdrop(root,geometry,{allowBackdrop:!baseline}),interaction=mountGlassInteraction(root,backdrop);
+const chrome=mountScrollChrome(document.querySelector('[data-scroll-shell]'),document.querySelector('[data-scroll-viewport]'),{header:document.querySelector('[data-scroll-header]'),content:document.querySelector('#entries'),pinned:!params.has('unpinned'),enabled:!baseline});
+document.querySelector('#solid').addEventListener('change',e=>{backdrop.setOpaquePreference(e.target.checked);chrome.setOpaquePreference(e.target.checked)});
+window.scrollLab={chrome,geometry,backdrop,interaction};
+</script></body></html>
