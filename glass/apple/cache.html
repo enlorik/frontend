@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glass · Current meter</title><link rel="stylesheet" href="geometry.css"><link rel="stylesheet" href="material.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6eeed;color:#264855;font:15px/1.5 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:22px 18px}h1{font-size:32px;margin:0}p{margin:4px 0 16px}
+#stage{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;height:235px;transform:translate(0px,0px)}.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#lens{position:absolute;left:36px;top:56px;width:132px;height:52px;color:inherit;isolation:isolate;background:transparent;border-color:transparent;padding:0;white-space:nowrap;cursor:pointer;font:650 15px system-ui}
+.ag-optical-layer{position:absolute;z-index:-1;pointer-events:none}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{font:inherit;padding:8px 12px;border:1px solid #7998a4;background:white;border-radius:10px;color:inherit;cursor:pointer}
+</style></head><body><main><h1>Current meter</h1><p>Move the instrument across the scene, or change the current.</p><div id="stage" class="stage"><canvas class="scene" aria-hidden="true"></canvas><button id="lens" data-glass data-lens="regular" data-radius="26" type="button"><span data-ink>Observe</span></button></div><div class="actions"><button id="move">Move instrument</button><button id="change">Change current</button><button id="translate">Move scene and instrument</button></div><p id="status" role="status">Ready.</p></main>
+<script type="module">
+import {mountGlassGeometry} from './geometry.mjs';import {mountGlassOptics,cpuSceneBackend,createCachedCpuBackend} from './optics.mjs';import {mountGlassInteraction} from './interaction.mjs';
+const stage=document.querySelector('#stage'),scene=stage.querySelector('.scene'),lens=document.querySelector('#lens'),status=document.querySelector('#status'),baseline=new URLSearchParams(location.search).has('baseline');let phase=0,offset=0,shift=0;
+function paintScene(ctx,w,h){const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,phase?'#c5dfdf':'#e5e9d2');g.addColorStop(1,phase?'#b4d2dc':'#8cb3c4');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);for(let x=-16;x<w;x+=12){ctx.fillStyle=x%24?'#789da8':'#edf1e8';ctx.fillRect(x+phase*3,0,5,h)}for(let y=30;y<h;y+=35){ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(w*.44,y-23,w,y+8);ctx.strokeStyle='#63828e';ctx.lineWidth=2;ctx.stroke()}}
+const geometry=mountGlassGeometry(stage),backend=baseline?cpuSceneBackend:createCachedCpuBackend();
+const optics=mountGlassOptics(stage,scene,geometry,{paintScene,backend,cacheScene:!baseline}),interaction=mountGlassInteraction(stage,optics);
+document.querySelector('#move').onclick=()=>{offset=offset?0:18;lens.style.left=36+offset+'px';optics.invalidateGeometry();status.textContent='Instrument moved.';};
+document.querySelector('#change').onclick=()=>{phase=1-phase;optics.invalidateScene();status.textContent='Current changed.';};
+document.querySelector('#translate').onclick=()=>{shift=shift?0:8;stage.style.transform='translate('+shift+'px,0)';optics.invalidateGeometry();status.textContent='Scene and instrument moved.';};
+lens.onclick=()=>{status.textContent='Current observed.';};
+window.cacheLab={optics,backend,geometry,interaction,dispose(){interaction.dispose();optics.dispose();backend.dispose?.();geometry.dispose();}};
+</script></body></html>
