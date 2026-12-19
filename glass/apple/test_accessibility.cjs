@@ -22,12 +22,20 @@ async function audit(page,file,edgeFile,target){
  await settlePaint(page);
  const background=await page.screenshot();
  await page.evaluate(()=>{window.auditText.forEach(({n,value})=>n.data=value);delete window.auditText;});
- const maskStyle=await page.addStyleTag({content:'.stage [data-lens],.stage [data-lens][data-opaque=true]{forced-color-adjust:none!important;background:#000!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important;outline:none!important}.stage [data-lens] span{color:#fff!important}.stage [data-lens]::after,.stage [data-lens] canvas{visibility:hidden!important}'});
+ const forced=await page.evaluate(()=>matchMedia('(forced-colors: active)').matches);
+ // A Chromium forced-colors backplate can repaint a nested span black even
+ // when its parent's computed ink is white. Actual and background PNGs above
+ // retain forced colors; turn it off ONLY for the independent glyph mask.
+ if(forced)await page.emulateMedia({forcedColors:'none'});
+ const maskStyle=await page.addStyleTag({content:'.stage [data-lens],.stage [data-lens][data-opaque=true]{forced-color-adjust:none!important;background:#000!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important;outline:none!important} .stage [data-lens] span{forced-color-adjust:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:transparent!important;visibility:visible!important}.stage [data-lens]::after,.stage [data-lens] canvas{visibility:hidden!important}'});
  // Wait for the white-on-black mask to actually be committed, especially
  // when the browser has just switched its forced-colors palette.
  await page.waitForFunction(ids=>ids.every(id=>{const e=document.getElementById(id),s=getComputedStyle(e);return e.textContent.trim()&&s.forcedColorAdjust==='none'&&s.color==='rgb(255, 255, 255)'&&s.backgroundColor==='rgb(0, 0, 0)'}),selectors);
  await settlePaint(page);
- const mask=await page.screenshot();await maskStyle.evaluate(e=>e.remove());
+ // Reject glyph-mask layout changes; the mask must sample the same pixels.
+ const maskRects=await page.evaluate(ids=>ids.map(id=>{const e=document.getElementById(id),walk=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while(n=walk.nextNode())if(n.data.trim())break;const r=document.createRange();r.selectNodeContents(n);const b=r.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height};}),selectors);
+ assert.deepEqual(maskRects,labels.map(l=>l.rect),'mask text geometry changed');
+ const mask=await page.screenshot();await maskStyle.evaluate(e=>e.remove());if(forced)await page.emulateMedia({forcedColors:'active'});
  const result=await page.evaluate(async({images,labels,target})=>{
   const decode=async s=>{const im=new Image();im.src='data:image/png;base64,'+s;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return {w:c.width,h:c.height,data:ctx.getImageData(0,0,c.width,c.height).data};};
   const [a,b,m]=await Promise.all(images.map(decode)),pixel=(im,x,y)=>Array.from(im.data.slice((y*im.w+x)*4,(y*im.w+x)*4+3)),lum=rgb=>rgb.reduce((s,v,i)=>{v/=255;return s+(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)*[.2126,.7152,.0722][i]},0),ratio=(x,y)=>(Math.max(lum(x),lum(y))+.05)/(Math.min(lum(x),lum(y))+.05);
@@ -93,3 +101,4 @@ async function audit(page,file,edgeFile,target){
  fs.writeFileSync(path.join(out,'accessibility.json'),JSON.stringify(report,null,2)+'\n');
  console.log(JSON.stringify(report.cases.map(c=>({before:c.before,width:c.width,state:c.state,min:Math.min(...c.values.map(v=>v.contrast)),focus:c.values.find(v=>v.id===c.target).focusStroke}))));
  }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
+
