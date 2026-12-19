@@ -38,9 +38,9 @@ try{
    const item={width,dpr:1,scene,baseline};report.cases.push(item);
    const prefix=`showcase-${baseline?'before':'after'}-${width}-${scene}`,group=page.locator(scene==='notes'?'.reader-head':'.controls');
    const capture=async(name)=>{await page.mouse.move(1,1);const full=prefix+'-'+name+'.png',bytes=await page.screenshot({path:path.join(out,full)}),box=await group.boundingBox();
-    const contrast=await labelContrast(page,bytes);for(const l of contrast)assert(l.cores>=5&&l.minimum>=4.5,JSON.stringify({scene,width,baseline,name,...l}));
+    const contrast=await labelContrast(page,bytes);
     const crops=[];for(const [part,loc] of [['group',group],['navigation',page.locator('.nav')]]){const b=await loc.boundingBox(),f=prefix+'-'+name+'-'+part+'-rim.png';const x=Math.max(0,Math.floor(b.x)-4),y=Math.max(0,Math.floor(b.y)-4);await page.screenshot({path:path.join(out,f),clip:{x,y,width:Math.min(width-x,Math.ceil(b.width)+8),height:Math.min(900-y,Math.ceil(b.height)+8)}});crops.push(f);}
-    report.captures.push({width,dpr:1,scene,baseline,name,full,crops});return {box,contrast,optical:await metric(page,bytes,box)};};
+    report.captures.push({width,dpr:1,scene,baseline,name,full,crops});for(const l of contrast)assert(l.cores>=5&&l.minimum>=4.5,JSON.stringify({scene,width,baseline,name,...l}));return {box,contrast,optical:await metric(page,bytes,box)};};
    item.initial=await capture('initial');if(baseline)reference=item.initial;else{assert.deepEqual(item.initial.box,reference.box,'paired group geometry changed');if(scene==='stripes')assert(item.initial.optical.edge.detail>reference.optical.edge.detail+.5,'stripe transmission not visible');}
    assert.equal(await page.locator('[aria-current=page]').getAttribute('data-scene'),scene);
    assert.equal(await page.locator('.ag-optical-layer').count(),!baseline&&scene!=='notes'?1:0);
@@ -51,14 +51,15 @@ try{
     if(!baseline){await page.waitForFunction(()=>showcase.chrome.getState().start>0);item.scrolled=await capture('scrolled');await page.getByText('Latest note').click();assert.equal(await page.evaluate(()=>location.hash),'#log-3');}
    }else{
     const original=await page.locator('.scene').evaluate(c=>c.toDataURL());await page.locator('#alternate').focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#alternate').getAttribute('aria-pressed'),'true');assert.notEqual(await page.locator('.scene').evaluate(c=>c.toDataURL()),original);
-    item.changed=await capture('alternate');await page.locator('#save').focus();await page.keyboard.press('Space');assert.equal(await page.locator('#status').innerText(),'Saved to journal');await page.reload();await page.waitForFunction(()=>window.showcase);assert.equal(await page.locator('#save').getAttribute('aria-pressed'),'true');await page.locator('#save').click();
+    item.changed=await capture('alternate');await page.locator('#save').focus();await page.keyboard.press('Space');assert.equal(await page.locator('#status').innerText(),'Saved to journal');item.saved=await capture('saved');await page.reload();await page.waitForFunction(()=>window.showcase);assert.equal(await page.locator('#save').getAttribute('aria-pressed'),'true');await page.locator('#save').click();
     item.timing=stats(await page.evaluate(async()=>{const t=[];for(let i=0;i<8;i++){const a=await new Promise(requestAnimationFrame);document.querySelector('#alternate').click();const b=await new Promise(requestAnimationFrame);t.push(b-a);}return t;}));
     await page.locator('#alternate').dispatchEvent('pointerdown',{pointerId:1,bubbles:true,clientX:10,clientY:10});assert.equal(await group.getAttribute('data-pressed'),'true');await page.locator('#alternate').dispatchEvent('pointercancel',{pointerId:1,bubbles:true});assert.equal(await group.getAttribute('data-pressed'),null);
    }
-   await page.getByLabel('Use solid surfaces').check();await page.waitForFunction(()=>[...document.querySelectorAll('[data-glass]')].every(e=>e.dataset.opaque==='true'));if(scene==='notes')await page.waitForFunction(()=>showcase.chrome.getState().solid);
+   await page.getByLabel('Use solid surfaces').check();await page.waitForFunction(()=>[...document.querySelectorAll('[data-glass]')].every(e=>e.dataset.opaque==='true'));if(scene==='notes'){await page.waitForFunction(()=>showcase.chrome.getState().solid);await page.locator('.scrollport').evaluate(v=>v.scrollTop=0);await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(100);}if(scene!=='notes')assert.match(await group.evaluate(e=>getComputedStyle(e).backgroundColor),/^rgb\(\d+, \d+, \d+\)$/);item.solid=await capture('solid');
    await page.evaluate(()=>showcase.dispose());assert.equal(await page.locator('.ag-optical-layer').count(),0);assert.deepEqual(errors,[]);await page.close();
   }
   const fallback=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});await fallback.goto(url+'?scene='+scene+'&fallback=1');await fallback.waitForFunction(()=>window.showcase);assert.equal(await fallback.locator('.ag-optical-layer').count(),0);if(scene!=='notes')assert.equal(await fallback.locator('.controls').getAttribute('data-dom-mode'),'blur');await fallback.close();
  }
 }finally{await browser?.close();server.close();fs.writeFileSync(path.join(out,'showcase.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report.cases));}
 })().catch(err=>{console.error(err);server.close();process.exitCode=1;});
+
