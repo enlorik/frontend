@@ -212,3 +212,21 @@ interaction.dispose(); backdrop.dispose(); geometry.dispose();
 ```
 
 The mount uses CSS feature detection, and selects solid mode when blur is missing, explicitly disabled (`allowBackdrop:false`), manually requested, or the OS requests reduced transparency, increased contrast or forced colors. CSS starts from a solid surface even before script initialization. Do not mix the owned-scene canvas and native DOM mount on the same element. A descendant cannot reliably sample behind an opacity/filter/mask/backdrop-filter ancestor ([MDN backdrop roots](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter#backdrop_root)); mount floating chrome outside such an ancestor or use the solid policy. Syntax support is not proof of actual pixels or platform behavior: the companion lab `backdrop.html` compares the same viewport with explicit solid/no-filter baselines, measures striped detail and root boundaries in Chromium, audits actual glyph-core contrast and checks native navigation, selection and disposal. Cross-engine/device validation remains separate.
+
+
+### Scroll edges and responsive floating chrome
+
+Keep reading surfaces as ordinary selectable HTML. The [field archive](scroll-chrome.html) uses two glass groups: one optional sticky header inside a native scrollport, and one stationary navigation group outside it. The same four native links form a desktop sidebar or compact toolbar below the reader at the 620px breakpoint; the grid reserves its real area, so it never covers the reading text. The scrollport owns anchor/focus navigation; the nav does not duplicate controls.
+
+```js
+import {mountScrollChrome} from './scroll-chrome.mjs';
+const scrollChrome = mountScrollChrome(shell, scrollport, {
+  header, content, pinned: true, fadeDepth: 24
+});
+// On unmount:
+scrollChrome.dispose();
+```
+
+Include `scroll-chrome.css` and mark the corresponding elements with `data-scroll-shell`, `data-scroll-viewport`, and `data-scroll-header`. Give the shell a plain reading background and set `--ag-scroll-edge-color` to its RGB components. The pure edge state uses distance from each scroll limit to ramp the opacity from 0 to 1; the decorative gradient fades over 24 CSS px and has no pointer events. No mask is applied to the scroll content and there is no optical layer on an entry. One batched scroll listener and ResizeObserver update the header height, scrollbar gutter and edge strength. Sticky header blur is the independent native backdrop mount, not true refraction. Scroll padding and focus reveal reserve room for the header and fade; use `pinned:false` for the nonsticky variant. Set the application's solid preference on both the backdrop and scroll mounts; OS forced colors, more contrast and reduced transparency suppress the fades automatically. The scroll position and semantic controls remain unchanged when switching preference.
+
+The browser fixture compares the same scroll positions and viewport/DPR in the unfaded/nonsticky baseline and new treatment, then toggles only fades for isolated pixel measurements, counts composited glyph cores, checks anchor/focus and native text selection, and records rAF timing during real scrolling. This is a scoped laboratory, not production performance or physical-device certification.

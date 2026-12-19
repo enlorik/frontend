@@ -1,0 +1,30 @@
+/* One pair of decorative, noninteractive fades per scrollport. Content
+ * remains live HTML; no masks, captured DOM, or per-row optical layers. */
+[data-scroll-shell]{position:relative;--ag-scroll-edge-color:243,247,246}
+[data-scroll-viewport]{overflow:auto;scrollbar-gutter:stable;scroll-padding-block:8px}
+[data-scroll-header]{position:relative;z-index:3}
+[data-scroll-chrome=true][data-scroll-pinned=true] [data-scroll-header]{position:sticky;top:0}
+[data-scroll-chrome=true] [data-scroll-viewport]{
+ scroll-padding-block-start:calc(var(--ag-scroll-header,0px) + var(--ag-scroll-fade,24px) + 8px);
+ scroll-padding-block-end:calc(var(--ag-scroll-fade,24px) + 8px)
+}
+[data-scroll-chrome=true][data-scroll-solid=true] [data-scroll-viewport]{
+ scroll-padding-block-start:calc(var(--ag-scroll-header,0px) + 8px);scroll-padding-block-end:8px
+}
+[data-scroll-chrome=true][data-scroll-solid=false]::before,
+[data-scroll-chrome=true][data-scroll-solid=false]::after{
+ content:'';position:absolute;z-index:2;pointer-events:none;left:1px;right:var(--ag-scroll-gutter,16px);
+ height:var(--ag-scroll-fade,24px)
+}
+[data-scroll-chrome=true][data-scroll-solid=false]::before{
+ top:calc(var(--ag-scroll-header,0px) + 1px);background:linear-gradient(to bottom,rgba(var(--ag-scroll-edge-color),.82),rgba(var(--ag-scroll-edge-color),.30) 48%,rgba(var(--ag-scroll-edge-color),0));
+ opacity:var(--ag-scroll-start,0)
+}
+[data-scroll-chrome=true][data-scroll-solid=false]::after{
+ bottom:1px;background:linear-gradient(to top,rgba(var(--ag-scroll-edge-color),.82),rgba(var(--ag-scroll-edge-color),.30) 48%,rgba(var(--ag-scroll-edge-color),0));
+ opacity:var(--ag-scroll-end,0)
+}
+[data-scroll-shell][data-no-fades]::before,[data-scroll-shell][data-no-fades]::after{display:none!important}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+ [data-scroll-shell]::before,[data-scroll-shell]::after{display:none!important}
+}
