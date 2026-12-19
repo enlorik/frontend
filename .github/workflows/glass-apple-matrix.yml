@@ -1,0 +1,38 @@
+name: Optical glass browser matrix
+on:
+  push:
+    paths:
+      - 'glass/apple/**'
+      - '.github/workflows/glass-apple-matrix.yml'
+  pull_request:
+    paths:
+      - 'glass/apple/**'
+      - '.github/workflows/glass-apple-matrix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-matrix:
+    name: Optical glass (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix glass/apple --package-lock=false
+      - run: npx --prefix glass/apple playwright install --with-deps ${{ matrix.engine }}
+      - name: Capture actual browser pixels and native interaction states
+        env:
+          GLASS_MATRIX_ENGINE: ${{ matrix.engine }}
+        run: node glass/apple/test_showcase.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: optical-glass-matrix-${{ matrix.engine }}
+          path: glass/apple/results/
