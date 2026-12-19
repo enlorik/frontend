@@ -148,6 +148,8 @@ jobs:
         run: |
           node glass/apple/test_motion.mjs
           node glass/apple/test_motion.cjs
+      - name: Verify original responsive journal showcase
+        run: node glass/apple/test_showcase.cjs
       - name: Material preview artifacts
         if: always()
         uses: actions/upload-artifact@v4
