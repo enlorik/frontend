@@ -1,6 +1,6 @@
 # Optical glass: a practical web material tutorial
 
-This guide is the working engineering reference for [#47](https://github.com/enlorik/frontend/issues/47). Build a distinctive material with convincing light, geometry and interaction; do not reconstruct an Apple screen or treat Apple's design description as source code. The porcelain photographic benchmark and its SSIM/exact-RGB measurements belong to a separate material. No reference raster enters this renderer.
+For application integration, recipes, capabilities and limitations, start with [INTEGRATION.md](INTEGRATION.md). This guide is the working engineering reference for [#47](https://github.com/enlorik/frontend/issues/47). Build a distinctive material with convincing light, geometry and interaction; do not reconstruct an Apple screen or treat Apple's design description as source code. The porcelain photographic benchmark and its SSIM/exact-RGB measurements belong to a separate material. No reference raster enters this renderer.
 
 ## 1. Start with a surface, not a gradient
 
@@ -192,7 +192,7 @@ For explicit solid surfaces call `optics.setOpaquePreference(true)` (and `false`
 
 ### Owned-scene backend seam
 
-The established optics.mjs imports and mount API remain compatible. Pure appearance policy lives in appearance.mjs, sampled geometry and rim in optical-profile.mjs, and the reference CPU rasterizer in cpu-renderer.mjs. A mount may accept a synchronous backend with render(frame, rect, shape, options), returning the same result as renderLens. The host owns the scene canvas, CSS-pixel-relative rect, density and appearance history; the backend receives pixels, geometry and explicit scales and must not mutate the host or retain resources. The current backend is stateless; a future GPU renderer will need an explicit resource lifecycle contract before integration. This is not a DOM-capture or GPU implementation.
+The established optics.mjs imports and mount API remain compatible. Pure appearance policy lives in appearance.mjs, sampled geometry and rim in optical-profile.mjs, and the reference CPU rasterizer in cpu-renderer.mjs. A mount may accept a synchronous backend with render(frame, rect, shape, options), returning the same result as renderLens. The host owns the scene canvas, CSS-pixel-relative rect, density and appearance history; the backend receives pixels, geometry and explicit scales and must not mutate the host or retain resources. The reference CPU backend is stateless; the later opt-in cached CPU and WebGL2 backends use an explicit owner-disposed resource lifecycle (see below). None captures arbitrary DOM.
 
 ### Progressive native DOM fallback
 
@@ -259,7 +259,7 @@ The [Light instrument](native-controls.html) connects actual controls to an app-
 
 Use `native-controls.css` for the native form styling and `mountGlassDisclosure(details)` when the disclosure should behave like an anchored popover (Escape restores focus to summary, outside pointer closes without stealing focus, the owner can explicitly close; dispose removes listeners). The native summary remains operable without that enhancement. Keep complex modal dialogs separate from nonmodal disclosures. In forced colors, the switch returns to native appearance; the DOM backdrop and solid policy are independent of control logic. The lab's `?baseline=1` uses the same controls with ordinary solid material; it is not an Apple interface or true displacement.
 
-The Chromium fixture verifies actual composed text contrast, reset/button/range/switch/radio states, real native anchors, focus restoration, outside dismissal, preferences, cleanup and absence of nested lens groups. It records matched 860/390 DPR1 whole and control/edge captures, a controlled source stripe-detail probe with/without backdrop blur, and rAF timing during real background changes. Actual browser/device support outside that fixture remains subject to A23.
+The Chromium fixture verifies actual composed text contrast, reset/button/range/switch/radio states, real native anchors, focus restoration, outside dismissal, preferences, cleanup and absence of nested lens groups. It records matched 860/390 DPR1 whole and control/edge captures, a controlled source stripe-detail probe with/without backdrop blur, and rAF timing during real background changes. The later A23 matrix verifies desktop browser engines and densities; real-device support remains unqualified.
 
 ## Owned scene and exact ray-map caching
 
@@ -277,7 +277,7 @@ optics.dispose(); backend.dispose();
 
 The general `invalidate()` and `render()` calls retain their explicit repaint semantics. Stage/scene resizing, DPR changes and viewport resize refresh the source. Geometry-only observers and scroll batch updates into one rAF. Reuse an existing bitmap only when scene revision, **relative** lens position, exact geometry, material, strength, preference and DPR match; schedule pending appearance decisions even when the bitmap is reusable. Translating scene and lens together does not require repainting; translating just the lens does. The owner must declare dynamic source updates; do not enable scene caching for opaque callbacks whose inputs can change without notice. This is the deterministic CPU path, not an automatic GPU context-loss policy.
 
-The exact Float64 ray map stores distance, normals, displacement and Fresnel, independent of source colours/positions. It keys the actual CSS shape, raster registration and optical parameters, admits a key only after repetition, uses a byte-bounded LRU and drops retained maps on backend disposal. Very large or one-use animated shapes use the reference calculation; no lower-DPR approximation is silently introduced. The default CPU facade remains stateless. `cache.html` compares identical actual native scene/lens renders at 390/860 and DPR 1/2/3 over translation, moving geometry and source changes; CI records real PNGs, contrast, update timings, retained bytes, reads/renders/reuses and checks exact raster identity. The performance/fallback gate for simultaneous lenses remains A21.
+The exact Float64 ray map stores distance, normals, displacement and Fresnel, independent of source colours/positions. It keys the actual CSS shape, raster registration and optical parameters, admits a key only after repetition, uses a byte-bounded LRU and drops retained maps on backend disposal. Very large or one-use animated shapes use the reference calculation; no lower-DPR approximation is silently introduced. The default CPU facade remains stateless. `cache.html` compares identical actual native scene/lens renders at 390/860 and DPR 1/2/3 over translation, moving geometry and source changes; CI records real PNGs, contrast, update timings, retained bytes, reads/renders/reuses and checks exact raster identity. A21 measures simultaneous lenses and conservative fallback policy; caching alone does not establish a frame-rate guarantee.
 
 ## Bounded shape and optical motion
 

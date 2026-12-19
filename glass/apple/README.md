@@ -1,6 +1,6 @@
 # Apple-inspired material laboratory
 
-For the engineering tutorial, optics equations, implementation examples, renderer tradeoffs and verification guidelines, see [GUIDE.md](GUIDE.md). The single autonomous development roadmap is [issue #47](https://github.com/enlorik/frontend/issues/47).
+Start with the [reusable integration guide](INTEGRATION.md) for copyable DOM/owned-scene mounts, recipes, supported features and fallbacks. For engineering equations, individual experiments and verification guidelines, see [GUIDE.md](GUIDE.md). The single autonomous development roadmap is [issue #47](https://github.com/enlorik/frontend/issues/47).
 
 This is a parallel material, not a change to the original photographic benchmark. The existing renderer remains intact. See [Apple's design session](https://developer.apple.com/videos/play/wwdc2025/219/) for the principles, not an implementation specification.
 
@@ -11,21 +11,23 @@ This is a parallel material, not a change to the original photographic benchmark
 - Browser border-width snapping is measured, not assumed.
 - One CSS border; no pseudo-element bevels, inset shadows, or rim canvases.
 - Continuous tangents and normals at straight-to-arc joins (G1); curvature itself is not continuous (G2). Sharp corners and medial-axis points have nonunique normals.
-- Layout is for untransformed elements, with equal insets for nested children. Extremely tiny shapes, arbitrary transforms and dynamic insertion require future handling.
+- Layout is for untransformed elements, with equal insets for nested children. Dynamic insertion/removal and fractional untransformed geometry are tested; arbitrary transforms remain outside the registration contract.
 - Thickness is an explicit author token, not yet a size-adaptive optical effect.
 
 ## Verify
 Run node glass/apple/test_geometry.mjs and python glass/apple/test_browser.py after installing Playwright/Chromium. Open demo.html via a local static server. The browser test inlines the same files to run network-free and exports screenshots at 390, 600, and 860 CSS pixels.
 
-## Roadmap
+## Historical prototype phases (A01–A03)
+These descriptions record the starting experiments, not current limitations or a second roadmap.
+
 Phase 1: geometry and a quiet shell (this PR).
 Phase 2: actual backdrop refraction, shared normal-driven highlights, adaptive tint/contrast/shadows and ambient color.
 Phase 3: touch light, motion, morphing and size-dependent optics.
 Phase 4: evaluate those principles on unfamiliar backgrounds and shapes.
 
-This demo is deliberately not yet a Liquid Glass optical simulation. The unchanged photographic benchmark still guards the legacy material. No new reference-matching improvement is claimed.
+The initial geometry-only demo was deliberately not an optical simulation. The unchanged photographic benchmark still guards the legacy material. No new reference-matching improvement is claimed.
 
-## Phase 2 — first optical pass
+## Historical phase 2 — first optical pass
 Open optics.html via a static server. The renderer samples an explicit application-owned scene canvas; it cannot capture arbitrary DOM or video. Geometry normals drive a Snell-angle displacement, bilinear sampling, Fresnel-inspired narrow specular highlights, and a shallow scattering kernel. This is a screen-space approximation, not physical ray tracing or Apple's native implementation. Clear and regular variants differ in scatter and tint. Sampled background luminance/variance drives independent appearance, tint, shadow opacity and ambient shadow hue. Interior pixels are constrained to a 4.5:1 contrast floor against the assigned text color (not a general accessibility certification). Reduced-transparency preference selects an opaque fill. The demo redraws on resize or explicit invalidation, not continuous animation; scroll adaptivity, arbitrary DOM capture, device-pixel-resolution sampling and interaction physics remain future work.
 
 Run python glass/apple/test_optics.py; screenshots and real displacement on/off comparison are verified at 860 and 390 CSS pixels. Original photo benchmark remains unchanged.
