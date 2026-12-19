@@ -27,6 +27,7 @@ main{max-width:900px;margin:auto;padding:28px 20px}h1{font-size:clamp(29px,4vw,4
 import {mountGlassGeometry} from './geometry.mjs';
 import {mountGlassOptics,cpuSceneBackend} from './optics.mjs';
 import {mountGlassInteraction} from './interaction.mjs';
+import {createWebGLSceneBackend} from './webgl-renderer.mjs';
 import {mountGlassMotion,motionRecipe} from './motion.mjs';
 const stage=document.querySelector('#stage'),scene=stage.querySelector('.scene'),plane=document.querySelector('#plane'),trigger=document.querySelector('#trigger'),choices=document.querySelector('#choices');
 const q=new URLSearchParams(location.search),baseline=q.has('baseline'),probe=q.has('probe')?Number(q.get('probe')):null;
@@ -36,8 +37,11 @@ function paintScene(ctx,w,h){
  for(let x=0;x<w;x+=15){ctx.fillStyle=x%30?'#aabfc4':'#eaf1dd';ctx.fillRect(x,0,7,h*.64)}
  for(let y=20;y<h;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(w*.44,y-25,w,y+12);ctx.lineWidth=2;ctx.strokeStyle='#658c9b';ctx.stroke()}
 }
-const geometry=mountGlassGeometry(stage);let latestRender;
-const backend={render(...args){const result=cpuSceneBackend.render(...args);latestRender={width:result.width,height:result.height,minimumContrast:result.minimumContrast,pixels:result.pixels};return result}};
+const geometry=mountGlassGeometry(stage);let latestRender,motion=null;
+// The isolated animation lab explicitly opts into the measured A16 backend.
+// No support-by-syntax: the CPU fallback keeps controls instantaneous.
+const gpu=q.has('cpu')?null:createWebGLSceneBackend();
+const backend={render(...args){const result=(gpu??cpuSceneBackend).render(...args);if(gpu&&gpu.getStatus().lastUsed!=='webgl2')queueMicrotask(()=>motion?.setInstant(true));latestRender={width:result.width,height:result.height,minimumContrast:result.minimumContrast,pixels:result.pixels};return result}};
 const optics=mountGlassOptics(stage,scene,geometry,{paintScene,backend}),interaction=mountGlassInteraction(stage,optics);
 const history=[];let currentStrength=1;
 function apply(state){
@@ -49,7 +53,7 @@ function apply(state){
  history.push({...state,t:performance.now(),renderMs:performance.now()-start,...r,strength:currentStrength,boxWidth:plane.getBoundingClientRect().width,boxHeight:plane.getBoundingClientRect().height,minimumContrast:latestRender.minimumContrast});
  if(history.length>500)history.shift();
 }
-const motion=probe===null?mountGlassMotion(apply,{instant:baseline}):null;
+motion=probe===null?mountGlassMotion(apply,{instant:baseline||!gpu||gpu.getStatus().lastUsed!=='webgl2'}):null;
 if(probe!==null)apply({progress:probe,velocity:0,target:probe===1?1:0,settled:probe===0||probe===1});
 const controller=new AbortController(),options={signal:controller.signal};
 function setExpanded(open){if(!motion)return;if(!open){if(choices.contains(document.activeElement))trigger.focus();choices.hidden=true;trigger.setAttribute('aria-expanded','false');}motion.setExpanded(open);}
@@ -57,5 +61,5 @@ trigger.addEventListener('click',()=>setExpanded(motion?.getState().target===0),
 plane.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();setExpanded(false);trigger.focus();}},options);
 choices.addEventListener('click',e=>{const btn=e.target.closest('button');if(btn){document.querySelector('#status').textContent=btn.textContent+' selected.';setExpanded(false);trigger.focus();}},options);
 document.querySelector('#solid').addEventListener('change',e=>optics.setOpaquePreference(e.target.checked),options);
-window.motionLab={motion,history,geometry,optics,interaction,getRender:()=>({...latestRender,pixels:Array.from(latestRender.pixels)}),dispose(){controller.abort();motion?.dispose();interaction.dispose();optics.dispose();geometry.dispose();}};
+window.motionLab={motion,history,geometry,optics,interaction,status:()=>gpu?.getStatus()??{lastUsed:'cpu'},getRender:()=>({...latestRender,pixels:Array.from(latestRender.pixels)}),dispose(){controller.abort();motion?.dispose();interaction.dispose();optics.dispose();gpu?.dispose();geometry.dispose();}};
 </script></body></html>

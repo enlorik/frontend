@@ -52,7 +52,10 @@ export function mountGlassMotion(apply, {expanded = false, instant = false} = {}
   function preference() { if (!disposed && media.matches && !settled()) snap(); }
   media.addEventListener('change', preference);
   emit();
-  return {setExpanded, getState: snapshot, dispose() {
+  return {setExpanded, getState: snapshot, setInstant(value) {
+    if(typeof value !== 'boolean')throw new TypeError('Expected boolean instant policy');
+    if(disposed||instant===value)return;instant=value;if(instant&&!settled())snap();
+  }, dispose() {
     if (disposed) return; disposed = true; stop(); media.removeEventListener('change', preference);
   }};
 }

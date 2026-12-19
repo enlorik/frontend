@@ -34,7 +34,7 @@ function compare(a,b,radius){
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const report={platform:process.platform,commit:process.env.GITHUB_SHA??null,cases:[],captures:[],optics:[]};let browser;
 try{
- browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});report.browser=browser.version();const url=`http://127.0.0.1:${server.address().port}/motion.html`;
+ browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});report.browser=browser.version();const url=`http://127.0.0.1:${server.address().port}/motion.html`;
  for(const width of [860,390]){
   let before;
   for(const baseline of [true,false]){
@@ -49,7 +49,7 @@ try{
     const contrast=await labelContrast(page,actual);for(const l of contrast)assert(l.cores>=5&&l.minimum>=4.5,JSON.stringify(l));
     item.states.push({name,box,contrast});report.captures.push({width,dpr:1,baseline,name,full,crop});
    }
-   await load(.5);await capture('fixed-midpoint');
+   await load(.5);await capture('fixed-midpoint');assert.equal(await page.evaluate(()=>motionLab.status().lastUsed),'webgl2');
    const data=await page.evaluate(()=>({render:motionLab.getRender(),frame:motionLab.history.at(-1),geometry:motionLab.geometry.geometryOf(document.querySelector('#plane'))}));
    assert.equal(data.frame.progress,.5);assert.equal(data.frame.boxWidth,217);assert.equal(data.frame.boxHeight,108);
    if(baseline)before=data;else{
@@ -81,8 +81,15 @@ try{
    item.frames=history.length;item.renderTiming=stats(history.map(h=>h.renderMs));
    const intervals=history.slice(1).flatMap((h,i)=>history[i].settled?[]:[h.t-history[i].t]);if(intervals.length)item.frameTiming=stats(intervals);
    item.minInteriorContrast=Math.min(...history.map(h=>h.minimumContrast));
+   item.backend=await page.evaluate(()=>motionLab.status());assert.equal(item.backend.lastUsed,'webgl2');
+   if(!baseline){assert(item.frameTiming.p50<=34&&item.frameTiming.p95<=50,JSON.stringify(item.frameTiming));}
    await page.evaluate(()=>{motionLab.dispose();motionLab.dispose();});assert.equal(await plane.locator('canvas').count(),0);assert.deepEqual(errors,[]);await page.close();
   }
  }
+ const fallback=await browser.newPage({viewport:{width:390,height:700},deviceScaleFactor:1});
+ await fallback.goto(url+'?cpu=1');await fallback.waitForFunction(()=>window.motionLab);
+ await fallback.locator('#trigger').focus();await fallback.keyboard.press('Enter');
+ assert(await fallback.evaluate(()=>motionLab.status().lastUsed==='cpu'&&motionLab.motion.getState().settled&&motionLab.motion.getState().progress===1));
+ report.cpuFallback={instant:true,status:await fallback.evaluate(()=>motionLab.status())};await fallback.close();
 }finally{await browser?.close();server.close();fs.writeFileSync(path.join(out,'motion.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report.cases));}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});
