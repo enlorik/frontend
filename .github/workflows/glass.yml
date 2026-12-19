@@ -123,6 +123,11 @@ jobs:
         run: |
           node glass/apple/test_backdrop.mjs
           node glass/apple/test_backdrop.cjs
+      - name: Test controlled SVG displacement pixels in Chromium, WebKit and Firefox
+        run: |
+          node glass/apple/test_svg_displacement.mjs
+          npx --prefix glass/apple playwright install --with-deps webkit firefox
+          node glass/apple/test_svg_displacement.cjs
       - name: Verify native scroll edges and responsive chrome
         run: |
           node glass/apple/test_scroll_chrome.mjs

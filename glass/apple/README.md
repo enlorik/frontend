@@ -97,5 +97,6 @@ The [contrast laboratory](accessibility.html) offers a native checkbox calling `
 
 - [Native DOM fallback laboratory](backdrop.html): progressive CSS blur with explicit palette, solid preference and backdrop-root pixel fixtures; no true displacement. Run `node test_backdrop.mjs` and `node test_backdrop.cjs` (Playwright Chromium) for actual paired probes and interaction checks.
 
+- [Controlled SVG displacement lab](svg.html): experimental source-only shape map; run `node test_svg_displacement.mjs` and `node test_svg_displacement.cjs` after installing Playwright Chromium, WebKit and Firefox; inspect the actual pixel capability report before enabling.
 
 - [Field archive / scroll chrome](scroll-chrome.html): native selectable reading content with optional pinned header, localized top/bottom fades and one adaptive sidebar/toolbar group. `?baseline=1` shows the ordinary solid/nonsticky comparison; `?unpinned` retains fades with a nonsticky header. Run `node test_scroll_chrome.mjs` and `node test_scroll_chrome.cjs` for state, paired pixels, keyboard/selection, preferences and scroll timing. [Integration guide](GUIDE.md#scroll-edges-and-responsive-floating-chrome).
