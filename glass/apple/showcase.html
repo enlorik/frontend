@@ -25,8 +25,8 @@ import {mountGlassBackdrop} from './backdrop.mjs';
 import {mountGlassInteraction} from './interaction.mjs';
 import {mountScrollChrome} from './scroll-chrome.mjs';
 import {paintCoast,paintStripes} from './showcase-scenes.mjs';
-const q=new URLSearchParams(location.search),sceneName=['media','notes','stripes'].includes(q.get('scene'))?q.get('scene'):'media',baseline=q.has('baseline'),fallback=q.has('fallback'),optical=sceneName!=='notes'&&!baseline&&!fallback,root=document.querySelector('#app'),content=document.querySelector('#content');
-for(const a of document.querySelectorAll('[data-scene]')){const params=new URLSearchParams({scene:a.dataset.scene});if(baseline)params.set('baseline','1');if(fallback)params.set('fallback','1');a.href='?'+params;if(a.dataset.scene===sceneName)a.setAttribute('aria-current','page');}
+const q=new URLSearchParams(location.search),sceneName=['media','notes','stripes'].includes(q.get('scene'))?q.get('scene'):'media',baseline=q.has('baseline'),fallback=q.has('fallback'),nativeRequested=q.get('fallback')==='blur',optical=sceneName!=='notes'&&!baseline&&!fallback,root=document.querySelector('#app'),content=document.querySelector('#content');
+for(const a of document.querySelectorAll('[data-scene]')){const params=new URLSearchParams({scene:a.dataset.scene});if(baseline)params.set('baseline','1');if(fallback)params.set('fallback',nativeRequested?'blur':'1');a.href='?'+params;if(a.dataset.scene===sceneName)a.setAttribute('aria-current','page');}
 const captions={media:['Evening at the harbour','A painted study of the last light on the Adriatic.','Harbour light','Original procedural illustration.'],stripes:['Light through water','A high-contrast field for observing how the rim bends lines.','Directional field','Original geometric light chart.']};
 if(sceneName==='notes'){
  content.innerHTML='<h2>Field notes</h2><p class="subtitle">A record of observations along the coast.</p><div class="reader" data-scroll-shell><div class="scrollport" data-scroll-viewport tabindex="0" aria-label="Field observations"><header class="pinned" data-scroll-header><div class="reader-head" data-glass data-lens="regular" data-dom-glass data-radius="19"><span data-ink>December journal</span><a href="#log-3" data-ink>Latest note</a></div></header><div class="entries" id="entries">'+[
@@ -39,7 +39,7 @@ if(sceneName==='notes'){
 }
 // Clear transmission with the documented media policy: fixed pale ink and a coherent dark tint.
 const mediaRecipe=createMaterial('clear',{appearancePolicy:'media',tintOpacity:.30,tintLight:[18,27,42],tintDark:[18,27,42],inkLight:[255,255,255],inkDark:[255,255,255]});
-const geometry=mountGlassGeometry(root,{materialFor:element=>sceneName==='media'&&element.classList.contains('controls')?mediaRecipe:element.dataset.lens||'regular'}),backdrop=mountGlassBackdrop(root,geometry,{allowBackdrop:!baseline}),navInteraction=mountGlassInteraction(document.querySelector('.nav-wrap'),backdrop);
+const geometry=mountGlassGeometry(root,{materialFor:element=>sceneName==='media'&&element.classList.contains('controls')?mediaRecipe:element.dataset.lens||'regular'}),backdrop=mountGlassBackdrop(root,geometry,{allowBackdrop:!baseline&&(!fallback||nativeRequested)}),navInteraction=mountGlassInteraction(document.querySelector('.nav-wrap'),backdrop);
 let optics,backend,sceneInteraction,chrome,resize,phase=false;
 if(sceneName==='notes'){
  const shell=document.querySelector('.reader');chrome=mountScrollChrome(shell,shell.querySelector('[data-scroll-viewport]'),{header:shell.querySelector('[data-scroll-header]'),content:shell.querySelector('#entries'),pinned:true,enabled:!baseline});
@@ -57,9 +57,9 @@ if(sceneName==='notes'){
  save.addEventListener('click',()=>{const saved=save.getAttribute('aria-pressed')!=='true';try{localStorage.setItem(key,saved?'yes':'no');showSaved(saved);}catch{status.textContent='Saving unavailable';}});
 }
 const solidPreference=document.querySelector('#solid');
-function applySolid(checked){backdrop.setOpaquePreference(checked);optics?.setOpaquePreference(checked);chrome?.setOpaquePreference(checked);}
+function applySolid(checked){backdrop.setOpaquePreference(checked);optics?.setOpaquePreference(checked);chrome?.setOpaquePreference(checked||fallback&&!nativeRequested);}
 try{solidPreference.checked=localStorage.getItem('tidelight-solid')==='yes';}catch{}
 applySolid(solidPreference.checked);solidPreference.addEventListener('change',e=>{const checked=e.target.checked;applySolid(checked);try{localStorage.setItem('tidelight-solid',checked?'yes':'no');}catch{}});
-window.showcase={sceneName,baseline,fallback,optical,geometry,backdrop,optics,chrome,dispose(){resize?.disconnect();sceneInteraction?.dispose();navInteraction.dispose();chrome?.dispose();optics?.dispose();backend?.dispose();backdrop.dispose();geometry.dispose();}};
+window.showcase={sceneName,baseline,fallback,nativeRequested,optical,geometry,backdrop,optics,chrome,dispose(){resize?.disconnect();sceneInteraction?.dispose();navInteraction.dispose();chrome?.dispose();optics?.dispose();backend?.dispose();backdrop.dispose();geometry.dispose();}};
 </script></body></html>
 

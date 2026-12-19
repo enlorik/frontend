@@ -63,12 +63,12 @@ try{
    await page.getByLabel('Use solid surfaces').check();await page.waitForFunction(()=>[...document.querySelectorAll('[data-glass]')].every(e=>e.dataset.opaque==='true'));if(scene==='notes'){await page.waitForFunction(()=>showcase.chrome.getState().solid);await page.locator('.scrollport').evaluate(v=>v.scrollTop=0);await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(100);}if(scene!=='notes')assert.match(await group.evaluate(e=>getComputedStyle(e).backgroundColor),/^rgb\(\d+, \d+, \d+\)$/);item.solid=await capture('solid');
    await page.evaluate(()=>showcase.dispose());assert.equal(await page.locator('.ag-optical-layer').count(),0);if(matrixEngine&&!baseline&&scene==='stripes'){await page.locator('[data-scene=notes]').click();await page.waitForFunction(()=>window.showcase?.sceneName==='notes');assert(await page.getByLabel('Use solid surfaces').isChecked());await page.waitForFunction(()=>showcase.chrome.getState().solid);await page.evaluate(()=>showcase.dispose());}assert.deepEqual(errors,[]);await page.close();
   }
-  const fallback=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:dpr}),errors=[];fallback.on('pageerror',e=>errors.push(String(e)));await fallback.goto(url+'?scene='+scene+'&fallback=1');await fallback.waitForFunction(()=>window.showcase);assert.equal(await fallback.locator('.ag-optical-layer').count(),0);
+  const fallback=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:dpr}),errors=[];fallback.on('pageerror',e=>errors.push(String(e)));await fallback.goto(url+'?scene='+scene+'&fallback=blur');await fallback.waitForFunction(()=>window.showcase);assert.equal(await fallback.locator('.ag-optical-layer').count(),0);
   const target=fallback.locator(scene==='notes'?'.reader-head':'.controls');await fallback.waitForTimeout(100);
   if(!matrixEngine){if(scene!=='notes')assert.equal(await target.getAttribute('data-dom-mode'),'blur');}
   else{
    const row={width,dpr,scene,mode:await target.getAttribute('data-dom-mode'),syntax:await fallback.evaluate(()=>showcase.backdrop.supportsBlur)};
-   report.fallbacks.push(row);assert.equal(row.mode,row.syntax?'blur':'solid');
+   report.fallbacks.push(row);row.blurQualification=row.syntax?'not measured for this scene':'syntax unavailable; solid';assert.equal(row.mode,row.syntax?'blur':'solid');
    const prefix=`matrix-${engine}-fallback-${width}-dpr${dpr}-${scene}`;
    const box=await target.boundingBox(),full=prefix+'.png',bytes=await fallback.screenshot({path:path.join(out,full)});
    row.contrast=await labelContrast(fallback,bytes);for(const l of row.contrast)assert(l.cores>=5&&l.minimum>=4.5,JSON.stringify({engine,width,dpr,...l}));
@@ -78,12 +78,40 @@ try{
    if(scene==='stripes'&&row.mode==='blur'){
     const css=await fallback.addStyleTag({content:'[data-dom-glass]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'});await fallback.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const unfiltered=await fallback.screenshot({path:path.join(out,prefix+'-unfiltered.png')});row.unfiltered=await metric(fallback,unfiltered,box);await css.evaluate(e=>e.remove());
-    assert(row.unfiltered.center.detail>row.filtered.center.detail+.5,JSON.stringify({engine,width,dpr,reason:'syntax without measured blur',filtered:row.filtered,unfiltered:row.unfiltered}));
+    row.blurDetailReduction=row.unfiltered.center.detail-row.filtered.center.detail;
+    row.measuredBlur=row.blurDetailReduction>.5;
+    row.blurQualification=row.measuredBlur?'measured':'syntax-only; do not enable this deployment candidate';
+    // Chromium's previously measured blur is a regression gate. Other engines
+    // are qualified by actual pixels, not brand or a syntax-support claim.
+    if(engine==='chromium')assert(row.measuredBlur,JSON.stringify({engine,width,dpr,reason:'previously verified blur regressed',filtered:row.filtered,unfiltered:row.unfiltered}));
    }else if(row.mode==='solid')assert.match(await target.evaluate(e=>getComputedStyle(e).backgroundColor),/^rgb\(\d+, \d+, \d+\)$/);
    await fallback.getByLabel('Use solid surfaces').check();await fallback.waitForFunction(()=>[...document.querySelectorAll('[data-glass]')].every(e=>e.dataset.domMode==='solid'&&e.dataset.opaque==='true'));
    await fallback.evaluate(()=>showcase.dispose());assert.equal(await fallback.locator('.ag-optical-layer').count(),0);
   }
   assert.deepEqual(errors,[]);await fallback.close();
+  // The actual unqualified fallback is solid regardless of CSS syntax. It is
+  // a separate navigation path, not a relabelled screenshot of failed blur.
+  const safe=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:dpr}),safeErrors=[];
+  safe.on('pageerror',e=>safeErrors.push(String(e)));
+  await safe.goto(url+'?scene='+scene+'&fallback=1');await safe.waitForFunction(()=>window.showcase);
+  assert.equal(await safe.evaluate(()=>showcase.nativeRequested),false);
+  assert.equal(await safe.locator('.ag-optical-layer').count(),0);
+  assert(await safe.locator('[data-dom-glass]').evaluateAll(els=>els.every(e=>e.dataset.domMode==='solid'&&e.dataset.opaque==='true'&&['','none'].includes(getComputedStyle(e).getPropertyValue('backdrop-filter'))&&['','none'].includes(getComputedStyle(e).getPropertyValue('-webkit-backdrop-filter')))));
+  const safeTarget=safe.locator(scene==='notes'?'.reader-head':'.controls');
+  assert.match(await safeTarget.evaluate(e=>getComputedStyle(e).backgroundColor),/^rgb\(\d+, \d+, \d+\)$/);
+  if(matrixEngine){
+   const row=report.fallbacks.at(-1),prefix=`matrix-${engine}-safe-${width}-dpr${dpr}-${scene}`,box=await safeTarget.boundingBox(),full=prefix+'.png',bytes=await safe.screenshot({path:path.join(out,full)});
+   row.safe={mode:'solid',contrast:await labelContrast(safe,bytes),optical:await metric(safe,bytes,box)};
+   for(const l of row.safe.contrast)assert(l.cores>=5&&l.minimum>=4.5,JSON.stringify({engine,width,dpr,mode:'safe',...l}));
+   assert.deepEqual(row.safe.optical.imagePixels,[width*dpr,900*dpr]);
+   if(scene==='stripes')assert(row.safe.optical.center.detail<1,'solid fallback must not reveal stripe detail');
+   const crop=prefix+'-edge.png',x=Math.max(0,Math.floor(box.x)-4),y=Math.max(0,Math.floor(box.y)-4);
+   await safe.screenshot({path:path.join(out,crop),clip:{x,y,width:Math.min(width-x,Math.ceil(box.width)+8),height:Math.min(900-y,Math.ceil(box.height)+8)}});
+   report.captures.push({width,dpr,scene,mode:'safe',full,crops:[crop]});
+   if(scene!=='notes'){await safe.locator('#alternate').focus();await safe.keyboard.press('Enter');assert.equal(await safe.locator('#alternate').getAttribute('aria-pressed'),'true');}else{assert(await safe.evaluate(()=>showcase.chrome.getState().solid));await safe.getByText('Latest note').click();assert.equal(await safe.evaluate(()=>location.hash),'#log-3');}
+   await safe.evaluate(()=>showcase.dispose());assert.equal(await safe.locator('.ag-optical-layer').count(),0);
+  }
+  assert.deepEqual(safeErrors,[]);await safe.close();
  }
  if(matrixEngine){
   assert.equal(report.cases.length,22);assert.equal(report.fallbacks.length,11);
