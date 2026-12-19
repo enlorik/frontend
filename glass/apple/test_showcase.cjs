@@ -48,6 +48,7 @@ try{
     report.captures.push({width,dpr,scene,baseline,name,full,crops});for(const l of contrast)assert(l.cores>=5&&l.minimum>=4.5,JSON.stringify({scene,width,baseline,name,...l}));const optical=await metric(page,bytes,box);assert.deepEqual(optical.imagePixels,[width*dpr,900*dpr]);return {box,contrast,optical};};
    item.initial=await capture('initial');if(baseline)reference=item.initial;else{assert.deepEqual(item.initial.box,reference.box,'paired group geometry changed');if(scene==='stripes')assert(item.initial.optical.edge.detail>reference.optical.edge.detail+.5,'stripe transmission not visible');}
    assert.equal(await page.locator('[aria-current=page]').getAttribute('data-scene'),scene);
+   if(scene==='media'){const recipe=await group.evaluate(e=>showcase.geometry.materialOf(e));assert.equal(recipe.appearancePolicy,'media');assert.equal(recipe.tintOpacity,.65);assert.equal(recipe.scatter,0);if(!baseline)assert.equal(await group.getAttribute('data-appearance-policy'),'media');}
    assert.equal(await page.locator('.ag-optical-layer').count(),!baseline&&scene!=='notes'?1:0);
    if(scene==='notes'){
     await page.locator('.entry p').first().evaluate(e=>{const r=document.createRange();r.selectNodeContents(e);getSelection().removeAllRanges();getSelection().addRange(r);});assert((await page.evaluate(()=>getSelection().toString())).includes('Salt'));
