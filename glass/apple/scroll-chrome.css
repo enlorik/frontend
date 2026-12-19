@@ -36,6 +36,8 @@
  opacity:var(--ag-scroll-end,0)
 }
 [data-scroll-shell][data-no-fades]::before,[data-scroll-shell][data-no-fades]::after{display:none!important}
+[data-scroll-shell][data-scroll-solid=true]::before,
+[data-scroll-shell][data-scroll-solid=true]::after{content:none;display:none}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
- [data-scroll-shell]::before,[data-scroll-shell]::after{display:none!important}
+ [data-scroll-shell]::before,[data-scroll-shell]::after{content:none!important;display:none!important}
 }

@@ -36,7 +36,7 @@ async function frames(page){return page.evaluate(async()=>{
 });}
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const report={platform:process.platform,commit:process.env.GITHUB_SHA??null,cases:[],captures:[]};let browser;
 try{
- browser=await chromium.launch();report.browser=browser.version();const url=`http://127.0.0.1:${server.address().port}/scroll-chrome.html`;
+ browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});report.browser=browser.version();const url=`http://127.0.0.1:${server.address().port}/scroll-chrome.html`;
  for(const width of [860,390])for(const baseline of [true,false]){
   const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(url+(baseline?'?baseline=1':''));await page.waitForFunction(()=>window.scrollLab);
@@ -76,10 +76,10 @@ try{
    // The chrome preference is applied on the next batched frame, not
    // synchronously with the independently mounted DOM backdrop preference.
    const fadesNotPainted=()=>{const e=document.querySelector('[data-scroll-shell]');return e.dataset.scrollSolid==='true'&&['::before','::after'].every(p=>{const s=getComputedStyle(e,p);return s.content==='none'||s.display==='none';})&&[...document.querySelectorAll('[data-dom-glass]')].every(e=>e.dataset.domMode==='solid');};
-   await page.locator('#solid').check();await page.waitForFunction(fadesNotPainted);
+   await page.locator('#solid').check();await page.waitForFunction(fadesNotPainted);assert.equal(await shell.evaluate(e=>getComputedStyle(e,'::before').content),'none');
    await page.screenshot({path:path.join(out,`scroll-after-${width}-manual-solid.png`)});
    await page.locator('#solid').uncheck();await page.waitForFunction(()=>document.querySelector('[data-scroll-shell]').dataset.scrollSolid==='false');await page.emulateMedia({forcedColors:'active'});await page.waitForFunction(fadesNotPainted);
-   await page.screenshot({path:path.join(out,`scroll-after-${width}-forced-colors.png`)});await page.emulateMedia({forcedColors:'none'});
+   assert.equal(await shell.evaluate(e=>getComputedStyle(e,'::after').content),'none');await page.screenshot({path:path.join(out,`scroll-after-${width}-forced-colors.png`)});await page.emulateMedia({forcedColors:'none'});
   }
   await page.evaluate(()=>{scrollLab.chrome.dispose();scrollLab.chrome.dispose();scrollLab.interaction.dispose();scrollLab.backdrop.dispose();scrollLab.geometry.dispose();});
   assert.equal(await shell.getAttribute('data-scroll-chrome'),null);assert.equal(await shell.evaluate(e=>e.style.getPropertyValue('--ag-scroll-start')),'');assert.deepEqual(errors,[]);await page.close();

@@ -42,7 +42,9 @@ export function mountScrollChrome(shell,viewport,{header=null,content,pinned=!!h
   if(!disposed){active=value;schedule();}
  },setOpaquePreference(value){
   if(typeof value!=='boolean')throw new TypeError('Expected boolean opaque preference');
-  if(!disposed){solid=value;schedule();}
+  // Preference feedback must agree with the reported state immediately;
+  // ordinary scroll/resize work remains batched per animation frame.
+  if(!disposed){solid=value;if(raf)cancelAnimationFrame(raf);update();}
  },dispose(){
   if(disposed)return;disposed=true;if(raf)cancelAnimationFrame(raf);resize.disconnect();
   viewport.removeEventListener('scroll',schedule);viewport.removeEventListener('focusin',reveal);
