@@ -81,6 +81,7 @@ try{
    item.frames=history.length;item.renderTiming=stats(history.map(h=>h.renderMs));
    const intervals=history.slice(1).flatMap((h,i)=>history[i].settled?[]:[h.t-history[i].t]);if(intervals.length)item.frameTiming=stats(intervals);
    item.minInteriorContrast=Math.min(...history.map(h=>h.minimumContrast));
+   item.cache=await page.evaluate(()=>motionLab.optics.getCacheStats());assert(item.cache.sceneReads<item.cache.lensRenders&&item.cache.lensReuses>0,JSON.stringify(item.cache));
    item.backend=await page.evaluate(()=>motionLab.status());assert.equal(item.backend.lastUsed,'webgl2');
    if(!baseline){assert(item.frameTiming.p50<=34&&item.frameTiming.p95<=50,JSON.stringify(item.frameTiming));}
    await page.evaluate(()=>{motionLab.dispose();motionLab.dispose();});assert.equal(await plane.locator('canvas').count(),0);assert.deepEqual(errors,[]);await page.close();

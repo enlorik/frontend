@@ -42,13 +42,13 @@ const geometry=mountGlassGeometry(stage);let latestRender,motion=null;
 // No support-by-syntax: the CPU fallback keeps controls instantaneous.
 const gpu=q.has('cpu')?null:createWebGLSceneBackend();
 const backend={render(...args){const result=(gpu??cpuSceneBackend).render(...args);if(gpu&&gpu.getStatus().lastUsed!=='webgl2')queueMicrotask(()=>motion?.setInstant(true));latestRender={width:result.width,height:result.height,minimumContrast:result.minimumContrast,pixels:result.pixels};return result}};
-const optics=mountGlassOptics(stage,scene,geometry,{paintScene,backend}),interaction=mountGlassInteraction(stage,optics);
+const optics=mountGlassOptics(stage,scene,geometry,{paintScene,backend,cacheScene:true}),interaction=mountGlassInteraction(stage,optics);
 const history=[];let currentStrength=1;
 function apply(state){
  const start=performance.now(),r=motionRecipe(state.progress);
  // Same CSS box and radius consumed by the canonical geometry/renderer.
- plane.style.width=r.width+'px';plane.style.height=r.height+'px';plane.dataset.radius=String(r.radius);
- currentStrength=baseline?1:r.strength; choices.hidden=!(state.settled&&state.target===1);trigger.setAttribute('aria-expanded',String(!choices.hidden));trigger.lastElementChild.textContent=choices.hidden?'⌄':'⌃';
+ plane.style.width=r.width+'px';plane.style.height=r.height+'px';if(plane.dataset.radius!==String(r.radius))plane.dataset.radius=String(r.radius);
+ currentStrength=baseline?1:r.strength; const hidden=!(state.settled&&state.target===1);if(choices.hidden!==hidden)choices.hidden=hidden;const expanded=String(!hidden);if(trigger.getAttribute('aria-expanded')!==expanded)trigger.setAttribute('aria-expanded',expanded);const arrow=hidden?'⌄':'⌃';if(trigger.lastElementChild.textContent!==arrow)trigger.lastElementChild.textContent=arrow;
  optics.setStrength(currentStrength);
  history.push({...state,t:performance.now(),renderMs:performance.now()-start,...r,strength:currentStrength,boxWidth:plane.getBoundingClientRect().width,boxHeight:plane.getBoundingClientRect().height,minimumContrast:latestRender.minimumContrast});
  if(history.length>500)history.shift();
